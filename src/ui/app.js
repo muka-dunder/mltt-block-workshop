@@ -42,6 +42,7 @@ import { createCardEditor } from './cards/card-editor.js';
   let custom = null, sharing = null;
   let answerPreview = null;
   let cardEditor = null;
+  let cancelRefresh = () => {};
   const cards = createCardLibrary({ inspect: record => cardEditor.inspect(record),
     edit: record => cardEditor.open(record),
     requestDelete: record => deleteCard(record),
@@ -54,7 +55,7 @@ import { createCardEditor } from './cards/card-editor.js';
   const navigation = createSeriesNavigation({ getLevels: () => LEVELS, getIndex: () => state.index, loadLevel });
 
   const workshop = createWorkshop({ getWorkspace: () => workspace, getLevel: () => state.level,
-    ensureAnswer, goalText, toJson, cards, openCardEditor: kind => cardEditor.open(null, kind) });
+    ensureAnswer, goalText, goalTex, toJson, cards, openCardEditor: kind => cardEditor.open(null, kind) });
   const { toolboxXml, checkConstruction, renderSelection, refreshWorkshop } = workshop;
   const { refreshVars, highlightBinderFor, remapCreatedBindings } = createVariableTools({ getWorkspace: () => workspace,
     getBusy: () => state.busy, setBusy: value => { state.busy = value; } });
@@ -144,7 +145,9 @@ import { createCardEditor } from './cards/card-editor.js';
   }
   function debounce(fn, ms) {
     let t = null;
-    return function () { clearTimeout(t); t = setTimeout(fn, ms); };
+    const run = function () { clearTimeout(t); t = setTimeout(fn, ms); };
+    run.cancel = () => { clearTimeout(t); t = null; };
+    return run;
   }
 
   // ---------- Panel / header ----------
@@ -257,6 +260,10 @@ import { createCardEditor } from './cards/card-editor.js';
     try { return MLTT.show(ctxWithBinder(), state.level.goal); } catch (e) { return '?'; }
   }
 
+  function goalTex() {
+    try { return MLTT.showTex(ctxWithBinder(), state.level.goal); } catch (e) { return ''; }
+  }
+
   /** Every preset uses the same checking container as the custom canvas. */
   function ensureAnswer() {
     if (!workspace) return null;
@@ -299,6 +306,7 @@ import { createCardEditor } from './cards/card-editor.js';
 
   // ---------- Checking ----------
   function doCheck(showOverlay) {
+    cancelRefresh();
     state.checkingRequested = true;
     refreshVars();
     if (custom?.active) return custom.check();
@@ -432,6 +440,7 @@ import { createCardEditor } from './cards/card-editor.js';
         setStatus(() => t(state.level.inferTerm ? 'inferIdle' : 'idle'), 'idle');
       }
     }, 160);
+    cancelRefresh = scheduleRefresh.cancel;
 
     workspace.addChangeListener((e) => {
       if (e.type === Blockly.Events.SELECTED && !state.loading) { renderSelection(); highlightBinderFor(e.newElementId); }

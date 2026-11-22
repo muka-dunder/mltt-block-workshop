@@ -2,6 +2,7 @@ import * as Blockly from 'blockly/core';
 import * as en from 'blockly/msg/en';
 import * as zhCN from 'blockly/msg/zh-hans';
 import { LexicalVariablesPlugin } from '@mit-app-inventor/blockly-block-lexical-variables/core';
+import { loadMathJax, texToImage, whenMathReady } from './ui/mathjax.js';
 import './ui/style.css';
 
 // Existing app modules also serve the Node checker/demo. Initialize their
@@ -10,6 +11,7 @@ window.Blockly = Blockly;
 window.LexicalVariablesPlugin = LexicalVariablesPlugin;
 window.BLOCKLY_MESSAGES = { en, 'zh-CN': zhCN };
 window.BLOCKLY_MEDIA = window.MLTT_MEDIA_PATH || `${import.meta.env.BASE_URL}media/`;
+window.MLTTMath = { texToImage, whenReady: whenMathReady };
 
 async function start() {
   await import('./i18n/locales/blocks.js');
@@ -31,6 +33,8 @@ async function start() {
   await import('./levels/journey.js');
   await import('./levels/index.js');
   await import('./blockly/palette.js');
+  loadMathJax().catch(() => {});
+  await import('./blockly/math-field.js');
   await import('./blockly/scope.js');
   await import('./blockly/blocks.js');
   await import('./blockly/sequences.js');

@@ -99,6 +99,95 @@
     }
   }
 
+  const TEX_SPECIAL = /[\\{}$&#^_%~]/g;
+  const texEscape = (s) => String(s).replace(TEX_SPECIAL, (c) => '\\' + c);
+  const texName = (s) => '\\mathit{' + texEscape(s) + '}';
+  const texParen = (s) => '\\left(' + s + '\\right)';
+
+  function showTex(ctx, tm, min) {
+    const s = showTexRaw(ctx, tm);
+    return (min && precOf(tm) > 0 && precOf(tm) < min) ? texParen(s) : s;
+  }
+
+  function showTexRaw(ctx, tm) {
+    const show = (t, m) => showTex(ctx, t, m);
+    const showIn = (names, t, m) => showTex(ctx.concat(names), t, m);
+    switch (tm.t) {
+      case 'var': {
+        const k = ctx.length - 1 - tm.i;
+        return texName((k >= 0 && ctx[k] && ctx[k].name) ? ctx[k].name : ('x' + tm.i));
+      }
+      case 'ref': case 'const': case 'symbol': return texName(tm.name);
+      case 'U': return tm.l === 0 ? '\\mathsf{Type}' : '\\mathsf{Type}_{' + tm.l + '}';
+      case 'nat': return '\\mathbb{N}';
+      case 'bool': return '\\mathsf{Bool}';
+      case 'empty': return '\\mathbb{0}';
+      case 'unit': return '\\mathbb{1}';
+      case 'zero': return '0';
+      case 'suc': {
+        const lit = natLit(tm);
+        if (lit !== null) return String(lit);
+        return '\\mathsf{suc}\\,' + show(tm.n, 2);
+      }
+      case 'true': return '\\mathsf{true}';
+      case 'false': return '\\mathsf{false}';
+      case 'star': return '\\star';
+      case 'refl': return '\\mathsf{refl}';
+      case 'pi': {
+        if (tm.cod.t === 'empty') {
+          const d = tm.dom;
+          const needParen = (d.t === 'pi' && d.cod.t !== 'empty') || d.t === 'app' || d.t === 'lam';
+          return '\\neg ' + (needParen ? texParen(show(d)) : show(d));
+        }
+        if (!usesVar0(tm.cod)) {
+          const d = tm.dom;
+          const isNeg = d.t === 'pi' && d.cod.t === 'empty';
+          return show(d, isNeg ? 2 : 3) + ' \\to ' +
+            showIn([{ name: tm.name || '_' }], tm.cod, 2);
+        }
+        const nm = tm.name || 'x';
+        return '\\Pi\\, ' + texName(nm) + ' : ' + show(tm.dom, 3) + '.\\; ' +
+          showIn([{ name: nm }], tm.cod);
+      }
+      case 'sigma': {
+        if (!usesVar0(tm.cod)) {
+          return show(tm.dom, 3) + ' \\times ' +
+            showIn([{ name: tm.name || '_' }], tm.cod, 2);
+        }
+        const nm = tm.name || 'x';
+        return '\\Sigma\\, ' + texName(nm) + ' : ' + show(tm.dom, 3) + '.\\; ' +
+          showIn([{ name: nm }], tm.cod);
+      }
+      case 'lam': {
+        const nm = tm.name || 'x';
+        const ann = tm.ty ? ' : ' + show(tm.ty) : '';
+        return '\\lambda ' + texName(nm) + ann + '.\\; ' +
+          showIn([{ name: nm }], tm.body);
+      }
+      case 'app': return show(tm.f, 1) + '\\, ' + show(tm.a, 2);
+      case 'pair': return '\\langle ' + show(tm.a) + ', ' + show(tm.b) + ' \\rangle';
+      case 'fst': return '\\mathsf{fst}\\, ' + show(tm.p, 2);
+      case 'snd': return '\\mathsf{snd}\\, ' + show(tm.p, 2);
+      case 'id': return '\\mathsf{Id}_{' + show(tm.ty, 3) + '}(' + show(tm.l, 2) + ', ' + show(tm.r, 2) + ')';
+      case 'natrec': {
+        const nm = tm.mot.name || 'm';
+        return '\\mathsf{natrec}\\, ' + show(tm.n, 2) + '\\, [\\,' + texName(nm) + '.\\; ' +
+          showIn([{ name: nm }], tm.mot.body) + '\\,],\\; ' + show(tm.z, 2) + '\\, [\\,' + show(tm.s) + '\\,]';
+      }
+      case 'if': return '\\mathsf{if}\\, ' + show(tm.b) + '\\; \\mathsf{then}\\; ' + show(tm.x) + '\\; \\mathsf{else}\\; ' + show(tm.y);
+      case 'absurd': return '\\mathsf{absurd}\\, ' + show(tm.e, 2);
+      case 'unitrec': return '\\mathsf{unitrec}\\, ' + show(tm.u, 2) + '\\, ' + show(tm.mot, 2) + '\\, ' + show(tm.base, 2);
+      case 'sigind': return '\\mathsf{sigma\\_ind}\\, ' + show(tm.p, 2) + '\\, ' + show(tm.mot, 2) + '\\, ' + show(tm.step, 2);
+      case 'J': return '\\mathsf{J}(' + show(tm.a) + '; ' + show(tm.mot) + '; ' + show(tm.d) + '; ' +
+        show(tm.b) + '; ' + show(tm.p) + ')';
+      case 'annot': return '(' + show(tm.term) + ' : ' + show(tm.ty) + ')';
+      case 'hole': return '\\mathord{?}';
+      default: return '\\langle ? \\rangle';
+    }
+  }
+
+  function showValTex(ctx, v) { return showTex(ctx, quote(ctx.length, v)); }
+
   function natLit(tm) {
     let n = 0, t = tm;
     while (t && t.t === 'suc') { n++; t = t.n; }
@@ -135,6 +224,6 @@
 
 
   return {
-    show, showVal,
+    show, showVal, showTex, showValTex,
   };
 });

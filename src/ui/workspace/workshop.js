@@ -1,6 +1,7 @@
 /* Block library and selection feedback. */
 import { refreshRuleCards } from './rule-feedback.js';
 import { cardPaletteXml } from '../cards/card-palette.js';
+import { clearMath, renderMath, renderMathIn } from '../mathjax.js';
 
 const workshopMessages = {
   'zh-CN': {
@@ -18,7 +19,7 @@ const workshopMessages = {
 };
 export const wt = (key) => workshopMessages[window.I18N.locale][key];
 
-export function createWorkshop({ getWorkspace, getLevel, ensureAnswer, goalText, toJson, cards, openCardEditor }) {
+export function createWorkshop({ getWorkspace, getLevel, ensureAnswer, goalText, goalTex, toJson, cards, openCardEditor }) {
   const $ = s => document.querySelector(s);
   const MLTT = window.MLTT;
   const t = window.I18N.t;
@@ -113,10 +114,17 @@ export function createWorkshop({ getWorkspace, getLevel, ensureAnswer, goalText,
   function renderSelection() {
     const selected = Blockly.getSelected();
     const el = $('#selectionInfo');
-    if (!selected || selected.workspace !== getWorkspace()) { el.textContent = wt('select'); return; }
+    if (!selected || selected.workspace !== getWorkspace()) {
+      const fallback = wt('select') + '\n' + wt('selected') + goalText();
+      const tex = goalTex?.();
+      if (tex) renderMathIn(el, esc(wt('select')) + '<br>' + esc(wt('selected')) + '\\(' + tex + '\\)', fallback);
+      else clearMath(el, fallback);
+      return;
+    }
     if (getLevel().custom && selected.type === 'tt_problem') {
       const r = MLTT.checkCustomProblem(toJson(selected), declarationJson());
-      el.textContent = r.goalV ? MLTT.showVal(r.ctx, r.goalV) : r.error ? window.I18N.error(r.error) : wt('pending');
+      if (!r.goalV) { clearMath(el, r.error ? window.I18N.error(r.error) : wt('pending')); return; }
+      renderMath(el, r.goalVTex || MLTT.showValTex(r.ctx, r.goalV), MLTT.showVal(r.ctx, r.goalV));
       return;
     }
     if (MLTT.inspectWorkshop) {
@@ -126,10 +134,16 @@ export function createWorkshop({ getWorkspace, getLevel, ensureAnswer, goalText,
       const root = getLevel().custom && owner.type === 'tt_problem' ? toJson(owner) : ans && !getLevel().custom ? toJson(ans)
         : { type: 'tt_answer', inputs: { TERM: { type: 'tt_hole', id: 'inspect-empty' } } };
       const r = MLTT.inspectWorkshop(level, root, declarationJson(), selected.id, toJson(selected));
-      if (r.selectedType) { el.textContent = r.selectedType; return; }
-      if (r.selectedError) { el.textContent = window.I18N.error(r.selectedError); return; }
+      if (r.selectedType) { renderMath(el, r.selectedTypeTex, r.selectedType); return; }
+      if (r.selectedError) { clearMath(el, window.I18N.error(r.selectedError)); return; }
     }
-    el.textContent = wt('selected') + goalText() + '\n' + wt('cannotInfer');
+    const fallback = wt('selected') + goalText() + '\n' + wt('cannotInfer');
+    const tex = goalTex?.();
+    if (tex) {
+      renderMathIn(el, esc(wt('selected')) + '\\(' + tex + '\\)<br>' + esc(wt('cannotInfer')), fallback);
+    } else {
+      clearMath(el, fallback);
+    }
   }
 
   function refreshWorkshop() {

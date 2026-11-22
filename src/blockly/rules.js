@@ -4,6 +4,7 @@
   const B = global.Blockly;
   if (!B) return;
   const P = global.BlockPalette;
+  const M = global.mathField;
   const text = (zh, en) => global.I18N.locale === 'zh-CN' ? zh : en;
 
   class FieldRuleBar extends B.Field {
@@ -29,7 +30,7 @@
   }
 
   function initApplicationRule() {
-      this.appendDummyInput('CONTEXT_HEADER').appendField('Γ', 'CONTEXT_LABEL').appendField('∅', 'EMPTY_CONTEXT');
+      this.appendDummyInput('CONTEXT_HEADER').appendField(M('\\Gamma', 'Γ'), 'CONTEXT_LABEL').appendField(M('\\varnothing', '∅'), 'EMPTY_CONTEXT');
       this.appendEndRowInput('CONTEXT_END');
       this.appendDummyInput('BAR_ROW').appendField(new FieldRuleBar(), 'BAR');
       this.appendValueInput('RULE').setCheck('InferenceRule');
@@ -68,7 +69,7 @@
   B.Blocks['tt_rule_judgments'] = B.Blocks['tt_rule_app'];
   B.Blocks['tt_rule_pi_elim'] = {
     init() {
-      this.appendDummyInput().appendField('Π-elim');
+      this.appendDummyInput().appendField(M('\\Pi\\text{-elim}', 'Π-elim'));
       this.setOutput(true, 'InferenceRule');
       this.setColour(P.rule);
       this.setTooltip(() => text('函数应用规则：从 f : A → B 和 x : A 得到 f x : B。', 'Application: from f : A → B and x : A obtain f x : B.'));

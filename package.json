@@ -30,6 +30,7 @@
   "dependencies": {
     "@mit-app-inventor/blockly-block-lexical-variables": "11.0.3",
     "blockly": "11.2.2",
-    "fflate": "0.8.3"
+    "fflate": "0.8.3",
+    "mathjax": "3.2.2"
   }
 }

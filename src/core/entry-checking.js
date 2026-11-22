@@ -165,7 +165,7 @@
       validateEntry(entry, ctx, scope, opts);
       term = elabBlock(entry, scope, opts);
       const inferred = infer(ctx, term);
-      result = { ok: true, ctx, term, inferred, goalV: inferred };
+      result = { ok: true, ctx, term, inferred, goalV: inferred, goalVTex: printing.showValTex(ctx, inferred) };
     } catch (error) {
       if (!(error instanceof CheckError)) throw error;
       result = { ok: false, error, ctx, term, phase: 'entry' };
@@ -183,8 +183,11 @@
         find(root);
         const location = selection.location;
         const selectedCtx = location?.ctx || ctx, selectedScope = location?.scope || scope, selectedOpts = location?.opts || opts;
-        if (selected?.type === 'tt_binding') result.selectedType = printing.show(selectedCtx, elabBlock(selected.inputs?.TYPE, selectedScope, selectedOpts));
-        else {
+        if (selected?.type === 'tt_binding') {
+          const selectedType = elabBlock(selected.inputs?.TYPE, selectedScope, selectedOpts);
+          result.selectedType = printing.show(selectedCtx, selectedType);
+          result.selectedTypeTex = printing.showTex(selectedCtx, selectedType);
+        } else {
           const needsExpected = ['tt_lam', 'tt_pair', 'tt_refl', 'tt_hole', 'tt_if', 'tt_absurd'].includes(selected?.type);
           let type = needsExpected ? location?.expected : undefined;
           if (!type) {
@@ -193,6 +196,7 @@
           }
           if (type) {
             result.selectedType = printing.showVal(selectedCtx, type);
+            result.selectedTypeTex = printing.showValTex(selectedCtx, type);
             result.selectedTypeValue = type; result.selectedScope = selectedScope; result.selectedCtx = selectedCtx;
           }
         }

@@ -1,7 +1,7 @@
 import { defineConfig, build } from 'vite';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 
@@ -9,6 +9,9 @@ const require = createRequire(import.meta.url);
 const mediaRoot = join(dirname(require.resolve('blockly')), 'media');
 const mediaFiles = readdirSync(mediaRoot);
 const lexicalNotices = `${require.resolve('@mit-app-inventor/blockly-block-lexical-variables/core')}.LICENSE.txt`;
+const mathjaxRoot = dirname(require.resolve('mathjax/es5/tex-svg.js'));
+const mathjaxScript = join(mathjaxRoot, 'tex-svg.js');
+const mathjaxLicense = join(mathjaxRoot, '..', 'LICENSE');
 const contentTypes = { '.png': 'image/png', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg' };
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 const vendorGlobals = {
@@ -34,6 +37,14 @@ export default defineConfig(({ command }) => ({
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const pathname = new URL(req.url, 'http://localhost').pathname;
+        if (pathname.startsWith('/mathjax/')) {
+          const relative = pathname.slice('/mathjax/'.length);
+          const file = join(mathjaxRoot, relative);
+          if (relative.includes('..') || !existsSync(file)) return next();
+          res.setHeader('Content-Type', relative.endsWith('.js') ? 'application/javascript' : 'application/octet-stream');
+          res.end(readFileSync(file));
+          return;
+        }
         if (!pathname.startsWith('/media/')) return next();
         const name = pathname.slice('/media/'.length);
         if (!mediaFiles.includes(name)) return next();
@@ -43,6 +54,8 @@ export default defineConfig(({ command }) => ({
     },
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: 'build.json', source: JSON.stringify({ version, commit: process.env.GITHUB_SHA || null }) + '\n' });
+      this.emitFile({ type: 'asset', fileName: 'mathjax/tex-svg.js', source: readFileSync(mathjaxScript) });
+      this.emitFile({ type: 'asset', fileName: 'licenses/mathjax.txt', source: readFileSync(mathjaxLicense) });
       this.emitFile({ type: 'asset', fileName: 'licenses/lexical-variables.txt', source: readFileSync(lexicalNotices) });
       for (const name of mediaFiles) {
         this.emitFile({ type: 'asset', fileName: `media/${name}`, source: readFileSync(join(mediaRoot, name)) });

@@ -267,6 +267,9 @@ details li b { color: var(--text); }
 .workshop-content h2 { margin: 0 0 10px; color: var(--text); font-size: 12px; font-weight: 650; }
 .workshop-content small { display: block; color: var(--muted); font-size: 11px; line-height: 1.7; margin-top: 9px; }
 #selectionInfo { color: var(--muted); font-family: var(--mono); font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; white-space: pre-wrap; }
+#selectionInfo mjx-container { max-width: 100%; font-size: 1.2em; }
+#selectionInfo mjx-container[display="true"] { display: block; margin: 4px 0; overflow-x: auto; overflow-y: hidden; text-align: left; }
+#selectionInfo mjx-container svg { max-width: 100%; height: auto; }
 button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
 
 /* lexical-variables flydown background (the plugin CSS only applies inside the block canvas) */

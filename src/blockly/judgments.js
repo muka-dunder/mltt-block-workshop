@@ -3,6 +3,7 @@
   'use strict';
   const B = global.Blockly;
   const P = global.BlockPalette;
+  const M = global.mathField;
   const text = (zh, en) => global.I18N.locale === 'zh-CN' ? zh : en;
   const modes = ['auto', 'inline', 'stacked'];
 
@@ -69,12 +70,12 @@
 
   B.Blocks.tt_judgment = {
     init() {
-      this.appendDummyInput('CONTEXT_HEADER').appendField('Γ', 'CTX').appendField('∅', 'EMPTY_CONTEXT');
+      this.appendDummyInput('CONTEXT_HEADER').appendField(M('\\Gamma', 'Γ'), 'CTX').appendField(M('\\varnothing', '∅'), 'EMPTY_CONTEXT');
       this.appendEndRowInput('LAYOUT_BREAK_CONTEXT');
-      this.appendDummyInput('TURNSTILE').appendField('⊢');
+      this.appendDummyInput('TURNSTILE').appendField(M('\\vdash', '⊢'));
       this.appendEndRowInput('LAYOUT_BREAK_TURNSTILE');
       this.appendValueInput('TERM');
-      this.appendValueInput('TYPE').appendField(':');
+      this.appendValueInput('TYPE').appendField(M(':', ':'));
       this.setInputsInline(true);
       this.setOutput(true, null);
       this.setColour(P.rule);

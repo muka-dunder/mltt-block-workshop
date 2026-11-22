@@ -4,6 +4,7 @@
   const B = global.Blockly;
   if (!B) return;
   const P = global.BlockPalette;
+  const M = global.mathField;
   const t = global.I18N.t;
   if (!global.BlockBinding) throw new Error('Load scope.js before blocks.js');
   const { declareBinder, nameField } = global.BlockBinding;
@@ -26,7 +27,7 @@
 
   // Variable
   const workshopText = (zh, en) => global.I18N.locale === 'zh-CN' ? zh : en;
-  class FieldSymbolRef extends B.FieldDropdown {
+  class FieldSymbolRef extends global.BlocklyMathDropdown {
     constructor() {
       super(() => {
         const symbols = global.GAME_SYMBOLS || [];
@@ -60,8 +61,8 @@
           return value;
         }), 'KIND')
         .appendField(new B.FieldTextInput('mySymbol'), 'NAME');
-      this.appendValueInput('TYPE').appendField(':');
-      this.appendValueInput('VALUE').appendField(':=');
+      this.appendValueInput('TYPE').appendField(M(':', ':'));
+      this.appendValueInput('VALUE').appendField(M(':=', ':='));
       this.setColour(P.variables);
       this.updateDeclarationShape('axiom');
       this.setTooltip(workshopText('公理填写类型；定理还需要提供符合类型的构造。使用的公理会显示在检查结果中。', 'An axiom supplies a type; a theorem also supplies a checked construction. Axiom dependencies are tracked.'));
@@ -87,7 +88,7 @@
     init() {
       declareBinder(this, { BODY: 'x' }, P.functions);
       this.appendDummyInput()
-        .appendField('λ')
+        .appendField(M('\\lambda', 'λ'))
         .appendField(nameField('x'), 'XNAME')
         .appendField('.');
       this.appendValueInput('BODY');
@@ -102,12 +103,12 @@
     init() {
       declareBinder(this, { BODY: 'x' }, P.functions);
       this.appendValueInput('DOM')
-        .appendField('Π (')
+        .appendField(M('\\Pi\\,(', 'Π ('))
         .appendField(nameField('x'), 'XNAME')
-        .appendField(':');
+        .appendField(M(':', ':'));
       this.appendDummyInput('PARAM_END').appendField(')');
       this.appendEndRowInput('TYPE_BREAK').setVisible(false);
-      this.appendValueInput('BODY').appendField('→');
+      this.appendValueInput('BODY').appendField(M('\\to', '→'));
       this.setInputsInline(true);
       this.setOutput(true, null);
       this.setTooltip(() => t('block.piTooltip'));
@@ -131,12 +132,12 @@
     init() {
       declareBinder(this, { BODY: 'x' }, P.sigma);
       this.appendValueInput('DOM')
-        .appendField('Σ (')
+        .appendField(M('\\Sigma\\,(', 'Σ ('))
         .appendField(nameField('x'), 'XNAME')
-        .appendField(':');
+        .appendField(M(':', ':'));
       this.appendDummyInput('PARAM_END').appendField(')');
       this.appendEndRowInput('TYPE_BREAK').setVisible(false);
-      this.appendValueInput('BODY').appendField('×');
+      this.appendValueInput('BODY').appendField(M('\\times', '×'));
       this.setInputsInline(true);
       this.setOutput(true, null);
       this.setTooltip(() => t('block.sigmaTooltip'));
@@ -161,11 +162,11 @@
     init() {
       declareBinder(this, { BODY: 'x' }, P.functions);
       this.appendDummyInput()
-        .appendField('let')
+        .appendField(M('\\mathsf{let}', 'let'))
         .appendField(nameField('x'), 'XNAME')
         .appendField('=');
       this.appendValueInput('VALUE');
-      this.appendDummyInput().appendField('in');
+      this.appendDummyInput().appendField(M('\\mathsf{in}', 'in'));
       this.appendValueInput('BODY');
       inlineRows(this);
       this.setOutput(true, null);
@@ -180,7 +181,7 @@
       const opts = givens.length
         ? givens.map((g, i) => [g.name || g.label.split(':')[0].trim(), String(i)])
         : [['∅', '0']];
-      const f = new B.FieldDropdown(opts);
+      const f = new global.BlocklyMathDropdown(opts);
       this.appendDummyInput().appendField(f, 'IDX');
       this.setOutput(true, null);
       this.setColour(P.variables);
@@ -199,75 +200,88 @@
       tooltipKey: 'appTooltip'
     },
     {
-      type: 'tt_pair', message0: '⟨ %1 , %2 ⟩',
-      args0: [{ type: 'input_value', name: 'A' }, { type: 'input_value', name: 'B' }],
-      inputsInline: true, output: null, category: 'sigma',
-      tooltipKey: 'pairTooltip'
+      type: 'tt_pair', output: null, category: 'sigma', tooltipKey: 'pairTooltip',
+      parts: [
+        { tex: '\\langle', label: '⟨' },
+        { input: 'A' },
+        { tex: ',', label: ',' },
+        { input: 'B' },
+        { tex: '\\rangle', label: '⟩' }
+      ]
     },
     {
-      type: 'tt_fst', message0: 'fst %1',
-      args0: [{ type: 'input_value', name: 'P' }],
-      inputsInline: true, output: null, category: 'sigma'
+      type: 'tt_fst', output: null, category: 'sigma',
+      parts: [{ tex: '\\mathsf{fst}', label: 'fst' }, { input: 'P' }]
     },
     {
-      type: 'tt_snd', message0: 'snd %1',
-      args0: [{ type: 'input_value', name: 'P' }],
-      inputsInline: true, output: null, category: 'sigma'
+      type: 'tt_snd', output: null, category: 'sigma',
+      parts: [{ tex: '\\mathsf{snd}', label: 'snd' }, { input: 'P' }]
     },
     {
-      type: 'tt_id', message0: 'Id %1 (%2, %3)',
-      args0: [
-        { type: 'input_value', name: 'TY' },
-        { type: 'input_value', name: 'L' },
-        { type: 'input_value', name: 'R' }
-      ],
-      inputsInline: true, output: null, category: 'identity',
-      tooltipKey: 'idTooltip'
+      type: 'tt_id', output: null, category: 'identity', tooltipKey: 'idTooltip',
+      parts: [
+        { tex: '\\mathsf{Id}', label: 'Id' },
+        { input: 'TY' },
+        { tex: '(', label: '(' },
+        { input: 'L' },
+        { tex: ',', label: ',' },
+        { input: 'R' },
+        { tex: ')', label: ')' }
+      ]
     },
     {
-      type: 'tt_annot', message0: '( %1 : %2 )',
-      args0: [{ type: 'input_value', name: 'TERM' }, { type: 'input_value', name: 'TYPE' }],
-      inputsInline: true, output: null, category: 'types',
-      tooltipKey: 'annotTooltip'
+      type: 'tt_annot', output: null, category: 'types', tooltipKey: 'annotTooltip',
+      parts: [
+        { tex: '(', label: '(' },
+        { input: 'TERM' },
+        { tex: ':', label: ':' },
+        { input: 'TYPE' },
+        { tex: ')', label: ')' }
+      ]
     },
     {
-      type: 'tt_refl', message0: 'refl',
-      output: null, category: 'identity',
-      tooltipKey: 'reflTooltip'
+      type: 'tt_refl', output: null, category: 'identity', tooltipKey: 'reflTooltip',
+      parts: [{ tex: '\\mathsf{refl}', label: 'refl' }]
     },
     {
-      type: 'tt_zero', message0: '0', output: null, category: 'nat'
+      type: 'tt_zero', output: null, category: 'nat',
+      parts: [{ tex: '0', label: '0' }]
     },
     {
-      type: 'tt_suc', message0: 'suc %1',
-      args0: [{ type: 'input_value', name: 'N' }],
-      inputsInline: true, output: null, category: 'nat'
+      type: 'tt_suc', output: null, category: 'nat',
+      parts: [{ tex: '\\mathsf{suc}', label: 'suc' }, { input: 'N' }]
     },
     {
-      type: 'tt_nat', message0: 'ℕ', output: null, category: 'nat'
+      type: 'tt_nat', output: null, category: 'nat',
+      parts: [{ tex: '\\mathbb{N}', label: 'ℕ' }]
     },
     {
-      type: 'tt_bool', message0: 'Bool', output: null, category: 'bool'
+      type: 'tt_bool', output: null, category: 'bool',
+      parts: [{ tex: '\\mathsf{Bool}', label: 'Bool' }]
     },
     {
-      type: 'tt_true', message0: 'true', output: null, category: 'bool'
+      type: 'tt_true', output: null, category: 'bool',
+      parts: [{ tex: '\\mathsf{true}', label: 'true' }]
     },
     {
-      type: 'tt_false', message0: 'false', output: null, category: 'bool'
+      type: 'tt_false', output: null, category: 'bool',
+      parts: [{ tex: '\\mathsf{false}', label: 'false' }]
     },
     {
-      type: 'tt_empty', message0: '𝟘', output: null, category: 'empty'
+      type: 'tt_empty', output: null, category: 'empty',
+      parts: [{ tex: '\\mathbb{0}', label: '𝟘' }]
     },
     {
-      type: 'tt_unit', message0: '𝟙', output: null, category: 'unit'
+      type: 'tt_unit', output: null, category: 'unit',
+      parts: [{ tex: '\\mathbb{1}', label: '𝟙' }]
     },
     {
-      type: 'tt_star', message0: '★', output: null, category: 'unit'
+      type: 'tt_star', output: null, category: 'unit',
+      parts: [{ tex: '\\star', label: '★' }]
     },
     {
-      type: 'tt_absurd', message0: 'absurd %1',
-      args0: [{ type: 'input_value', name: 'E' }],
-      inputsInline: true, output: null, category: 'empty'
+      type: 'tt_absurd', output: null, category: 'empty',
+      parts: [{ tex: '\\mathsf{absurd}', label: 'absurd' }, { input: 'E' }]
     },
     {
       type: 'tt_if', message0: 'if %1 then %2 else %3', messageKey: 'ifMessage',
@@ -279,24 +293,42 @@
       inputsInline: true, output: null, category: 'bool'
     },
     {
-      type: 'tt_hole', message0: '?', output: null, category: 'types',
-      tooltipKey: 'holeTooltip'
+      type: 'tt_hole', output: null, category: 'types', tooltipKey: 'holeTooltip',
+      parts: [{ tex: '?', label: '?' }]
     },
     {
-      type: 'tt_U', message0: 'Type %1',
-      args0: [{
-        type: 'field_dropdown', name: 'LEVEL',
-        options: [['0', '0'], ['1', '1']]
-      }],
-      output: null, category: 'types'
+      type: 'tt_U', output: null, category: 'types',
+      parts: [
+        { tex: '\\mathsf{Type}', label: 'Type' },
+        { field: () => new global.BlocklyMathDropdown([['0', '0'], ['1', '1']]), name: 'LEVEL' }
+      ]
     }
   ];
   for (const definition of simpleBlocks) {
-    const { tooltipKey, messageKey, category, ...json } = definition;
+    const { tooltipKey, messageKey, category, parts, ...json } = definition;
     B.Blocks[json.type] = {
       init() {
-        const base = messageKey ? { ...json, message0: t('block.' + messageKey) } : json;
-        this.jsonInit({ ...base, colour: P[category] });
+        if (parts) {
+          let row = null;
+          for (const part of parts) {
+            if (part.input) {
+              row = null;
+              const input = this.appendValueInput(part.input);
+              if (part.check) input.setCheck(part.check);
+            } else {
+              if (!row) row = this.appendDummyInput();
+              if (part.field) row.appendField(part.field(), part.name);
+              else if (part.tex) row.appendField(M(part.tex, part.label || part.tex));
+              else if (part.text) row.appendField(part.text);
+            }
+          }
+          this.setInputsInline(true);
+          this.setOutput(true, json.output ?? null);
+          this.setColour(P[category]);
+        } else {
+          const base = messageKey ? { ...json, message0: t('block.' + messageKey) } : json;
+          this.jsonInit({ ...base, colour: P[category] });
+        }
         if (tooltipKey) this.setTooltip(() => t('block.' + tooltipKey));
       }
     };

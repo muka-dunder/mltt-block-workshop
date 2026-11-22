@@ -8,7 +8,7 @@
   const { Var, U, Pi, Sigma, Lam, App, Pair, Fst, Snd, Id, If, Absurd, Annot, Hole, Const,
     NAT, ZERO, SUC, BOOL, TRUE, FALSE, EMPTY, UNIT, STAR, REFL, vNe, evalTm, envOf, CheckError, fail } = runtime;
   const { infer, check, sortOf, buildCtx, checkLevel } = checking;
-  const { showVal } = printing;
+  const { showVal, showValTex } = printing;
   const eliminators = (typeof window === 'undefined' && typeof module === 'object' && module.exports
     ? require('./eliminators.js') : globalThis.MLTTCreateEliminators)(runtime, checking);
   const eliminatorTerms = (typeof window === 'undefined' && typeof module === 'object' && module.exports
@@ -248,7 +248,7 @@
           value = evalTm(envOf(ctx), term);
         } else value = vNe({ h: 'const', name }, []);
         symbols.set(id, { name, tyValue, value });
-        declarations.push({ id, name, kind, typeText: showVal(ctx, tyValue) });
+        declarations.push({ id, name, kind, typeText: showVal(ctx, tyValue), typeTextTex: showValTex(ctx, tyValue) });
         visiting.delete(id);
       }
       for (const id of byId.keys()) resolve(id);
@@ -299,7 +299,7 @@
       const output = Object.assign(result, { term: tm, declarations, assumptions, symbols });
       if (inspection) {
         const declaration = declarations.find(d => d.id === inspection.id);
-        if (declaration) output.selectedType = declaration.typeText;
+        if (declaration) { output.selectedType = declaration.typeText; output.selectedTypeTex = declaration.typeTextTex; }
         else {
           let selected = inspection.json, nestedScope = false;
           function find(j, nested = false) {
@@ -313,10 +313,14 @@
           try {
             if (nestedScope) fail('E_SCOPE', 'Select the complete expression to check its local bindings', { src: inspection.id });
             if (result.ok && (selected === blockJson || selected && selected.id === (blockJson.inputs && blockJson.inputs.TERM && blockJson.inputs.TERM.id))) {
-              output.selectedType = showVal(ctx, level.inferTerm || level.entry ? infer(ctx, tm) : evalTm(envOf(ctx), level.goal));
+              const selectedValue = level.inferTerm || level.entry ? infer(ctx, tm) : evalTm(envOf(ctx), level.goal);
+              output.selectedType = showVal(ctx, selectedValue);
+              output.selectedTypeTex = showValTex(ctx, selectedValue);
             } else if (selected) {
               const selectedTm = selected === blockJson ? tm : elabBlock(selected, answerScope, opts);
-              output.selectedType = showVal(ctx, infer(ctx, selectedTm));
+              const selectedValue = infer(ctx, selectedTm);
+              output.selectedType = showVal(ctx, selectedValue);
+              output.selectedTypeTex = showValTex(ctx, selectedValue);
             }
           } catch (e) { output.selectedError = e; }
         }

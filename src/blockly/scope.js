@@ -118,7 +118,7 @@
     return { uid: s.slice(0, i), name: s.slice(i + 1) };
   }
 
-  class FieldBinderRef extends B.FieldDropdown {
+  class FieldBinderRef extends global.BlocklyMathDropdown {
     constructor(value) {
       super(function () { return FieldBinderRef.menuFor(this); }, undefined, { value: value || '' });
     }
@@ -157,6 +157,19 @@
   const FieldLocalVar = (LEX && LEX.FieldFlydown) ? class extends LEX.FieldFlydown {
     constructor(value) {
       super(value, true);
+    }
+    render_() {
+      super.render_();
+      if (this.htmlInput_) return;
+      global.renderMathFieldText(this, this.getText());
+    }
+    showEditor_() {
+      if (this.mathImage_) { this.mathImage_.remove(); this.mathImage_ = null; }
+      if (this.textElement_) {
+        this.textElement_.style.display = '';
+        this.textElement_.style.removeProperty('fill');
+      }
+      super.showEditor_();
     }
     flydownBlocksXML_() {
       const block = this.getSourceBlock();

@@ -256,10 +256,10 @@
       type: 'tt_false', message0: 'false', output: null, category: 'bool'
     },
     {
-      type: 'tt_empty', message0: '0', output: null, category: 'empty'
+      type: 'tt_empty', message0: '𝟘', output: null, category: 'empty'
     },
     {
-      type: 'tt_unit', message0: '1', output: null, category: 'unit'
+      type: 'tt_unit', message0: '𝟙', output: null, category: 'unit'
     },
     {
       type: 'tt_star', message0: '★', output: null, category: 'unit'

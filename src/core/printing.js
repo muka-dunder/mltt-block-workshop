@@ -36,8 +36,8 @@
       case 'U': return tm.l === 0 ? 'Type' : 'Type ' + tm.l;
       case 'nat': return 'ℕ';
       case 'bool': return 'Bool';
-      case 'empty': return '0';
-      case 'unit': return '1';
+      case 'empty': return '𝟘';
+      case 'unit': return '𝟙';
       case 'zero': return '0';
       case 'suc': {
         const lit = natLit(tm);

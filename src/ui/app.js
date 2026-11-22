@@ -265,7 +265,7 @@ import { createCardEditor } from './cards/card-editor.js';
     if (list.length > 1) {
       for (const duplicate of list.slice(1)) {
         duplicate.setWarningText(t('duplicate'));
-        duplicate.setColour('#5b6475');
+        duplicate.setColour(window.BlockPalette.duplicate);
       }
     }
     let problem = list[0];
@@ -371,7 +371,7 @@ import { createCardEditor } from './cards/card-editor.js';
       renderer: 'thrasos',
       plugins: { connectionChecker: 'mltt_freeze_checker' },
       theme: makeTheme(),
-      grid: { spacing: 26, length: 3, colour: '#1d2430', snap: false },
+      grid: { spacing: 26, length: 3, colour: '#d8dee9', snap: false },
       zoom: { controls: true, wheel: true, startScale: 1, minScale: 0.35, maxScale: 1.6 },
       trashcan: true,
       move: { scrollbars: true, drag: true, wheel: false },

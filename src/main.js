@@ -30,6 +30,7 @@ async function start() {
   await import('./levels/proofs.js');
   await import('./levels/journey.js');
   await import('./levels/index.js');
+  await import('./blockly/palette.js');
   await import('./blockly/scope.js');
   await import('./blockly/blocks.js');
   await import('./blockly/sequences.js');

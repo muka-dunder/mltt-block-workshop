@@ -3,6 +3,7 @@
   'use strict';
   const B = global.Blockly;
   if (!B) return;
+  const P = global.BlockPalette;
   const t = global.I18N.t;
   if (!global.BlockBinding) throw new Error('Load scope.js before blocks.js');
   const { declareBinder, nameField } = global.BlockBinding;
@@ -43,7 +44,7 @@
     init() {
       this.appendDummyInput().appendField(new FieldSymbolRef(), 'REF');
       this.setOutput(true, null);
-      this.setColour('#c3b5e5');
+      this.setColour(P.variables);
       this.setTooltip(workshopText('引用自定义声明；重命名后仍引用同一声明。', 'Reference a declaration by its stable identity.'));
     }
   };
@@ -61,7 +62,7 @@
         .appendField(new B.FieldTextInput('mySymbol'), 'NAME');
       this.appendValueInput('TYPE').appendField(':');
       this.appendValueInput('VALUE').appendField(':=');
-      this.setColour('#7b6aa8');
+      this.setColour(P.variables);
       this.updateDeclarationShape('axiom');
       this.setTooltip(workshopText('公理填写类型；定理还需要提供符合类型的构造。使用的公理会显示在检查结果中。', 'An axiom supplies a type; a theorem also supplies a checked construction. Axiom dependencies are tracked.'));
     },
@@ -75,7 +76,7 @@
     init() {
       this.appendDummyInput().appendField(new FieldBinderRef(''), 'REF');
       this.setOutput(true, null);
-      this.setColour('#d7ccc8');
+      this.setColour(P.variables);
       this.setTooltip(() => t('block.varTooltip'));
       this.ttIsVar = true;
     }
@@ -84,7 +85,7 @@
   // lambda (no type slot: the checker supplies the expected type; use tt_annot for annotations)
   B.Blocks['tt_lam'] = {
     init() {
-      declareBinder(this, { BODY: 'x' });
+      declareBinder(this, { BODY: 'x' }, P.functions);
       this.appendDummyInput()
         .appendField('λ')
         .appendField(nameField('x'), 'XNAME')
@@ -92,7 +93,6 @@
       this.appendValueInput('BODY');
       this.setInputsInline(true);
       this.setOutput(true, null);
-      this.setColour('#d7ccc8');
       this.setTooltip(() => t('block.lamTooltip'));
     }
   };
@@ -100,7 +100,7 @@
   // Pi
   B.Blocks['tt_pi'] = {
     init() {
-      declareBinder(this, { BODY: 'x' });
+      declareBinder(this, { BODY: 'x' }, P.functions);
       this.appendValueInput('DOM')
         .appendField('Π (')
         .appendField(nameField('x'), 'XNAME')
@@ -129,7 +129,7 @@
   // Sigma
   B.Blocks['tt_sigma'] = {
     init() {
-      declareBinder(this, { BODY: 'x' });
+      declareBinder(this, { BODY: 'x' }, P.sigma);
       this.appendValueInput('DOM')
         .appendField('Σ (')
         .appendField(nameField('x'), 'XNAME')
@@ -159,7 +159,7 @@
   // let
   B.Blocks['tt_let'] = {
     init() {
-      declareBinder(this, { BODY: 'x' });
+      declareBinder(this, { BODY: 'x' }, P.functions);
       this.appendDummyInput()
         .appendField('let')
         .appendField(nameField('x'), 'XNAME')
@@ -183,7 +183,7 @@
       const f = new B.FieldDropdown(opts);
       this.appendDummyInput().appendField(f, 'IDX');
       this.setOutput(true, null);
-      this.setColour('#d7ccc8');
+      this.setColour(P.variables);
       this.setTooltip(() => givens[Number(this.getFieldValue('IDX'))]?.label || t('block.givenTooltip'));
     }
   };
@@ -195,24 +195,24 @@
     {
       type: 'tt_app', message0: '%1 %2',
       args0: [{ type: 'input_value', name: 'F' }, { type: 'input_value', name: 'A' }],
-      inputsInline: true, output: null, colour: '#d7ccc8',
+      inputsInline: true, output: null, category: 'functions',
       tooltipKey: 'appTooltip'
     },
     {
       type: 'tt_pair', message0: '⟨ %1 , %2 ⟩',
       args0: [{ type: 'input_value', name: 'A' }, { type: 'input_value', name: 'B' }],
-      inputsInline: true, output: null, colour: '#d7ccc8',
+      inputsInline: true, output: null, category: 'sigma',
       tooltipKey: 'pairTooltip'
     },
     {
       type: 'tt_fst', message0: 'fst %1',
       args0: [{ type: 'input_value', name: 'P' }],
-      inputsInline: true, output: null, colour: '#d7ccc8'
+      inputsInline: true, output: null, category: 'sigma'
     },
     {
       type: 'tt_snd', message0: 'snd %1',
       args0: [{ type: 'input_value', name: 'P' }],
-      inputsInline: true, output: null, colour: '#d7ccc8'
+      inputsInline: true, output: null, category: 'sigma'
     },
     {
       type: 'tt_id', message0: 'Id %1 (%2, %3)',
@@ -221,55 +221,54 @@
         { type: 'input_value', name: 'L' },
         { type: 'input_value', name: 'R' }
       ],
-      inputsInline: true, output: null, colour: '#d7ccc8',
+      inputsInline: true, output: null, category: 'identity',
       tooltipKey: 'idTooltip'
     },
     {
       type: 'tt_annot', message0: '( %1 : %2 )',
       args0: [{ type: 'input_value', name: 'TERM' }, { type: 'input_value', name: 'TYPE' }],
-      inputsInline: true, output: null, colour: '#d7ccc8',
+      inputsInline: true, output: null, category: 'types',
       tooltipKey: 'annotTooltip'
     },
     {
       type: 'tt_refl', message0: 'refl',
-      output: null, colour: '#d7ccc8',
+      output: null, category: 'identity',
       tooltipKey: 'reflTooltip'
     },
     {
-      type: 'tt_zero', message0: '0', output: null, colour: '#d7ccc8'
+      type: 'tt_zero', message0: '0', output: null, category: 'nat'
     },
     {
       type: 'tt_suc', message0: 'suc %1',
       args0: [{ type: 'input_value', name: 'N' }],
-      inputsInline: true, output: null, colour: '#d7ccc8'
+      inputsInline: true, output: null, category: 'nat'
     },
     {
-      type: 'tt_nat', message0: 'ℕ', output: null, colour: '#d7ccc8'
+      type: 'tt_nat', message0: 'ℕ', output: null, category: 'nat'
     },
     {
-      type: 'tt_bool', message0: 'Bool', output: null, colour: '#d7ccc8'
+      type: 'tt_bool', message0: 'Bool', output: null, category: 'bool'
     },
     {
-      type: 'tt_true', message0: 'true', output: null, colour: '#d7ccc8'
+      type: 'tt_true', message0: 'true', output: null, category: 'bool'
     },
     {
-      type: 'tt_false', message0: 'false', output: null, colour: '#d7ccc8'
+      type: 'tt_false', message0: 'false', output: null, category: 'bool'
     },
     {
-      type: 'tt_empty', message0: '0', output: null, colour: '#d7ccc8'
+      type: 'tt_empty', message0: '0', output: null, category: 'empty'
     },
     {
-      type: 'tt_unit', message0: '1', output: null, colour: '#d7ccc8'
+      type: 'tt_unit', message0: '1', output: null, category: 'unit'
     },
     {
-      type: 'tt_star', message0: '★', output: null, colour: '#d7ccc8'
+      type: 'tt_star', message0: '★', output: null, category: 'unit'
     },
     {
       type: 'tt_absurd', message0: 'absurd %1',
       args0: [{ type: 'input_value', name: 'E' }],
-      inputsInline: true, output: null, colour: '#d7ccc8'
+      inputsInline: true, output: null, category: 'empty'
     },
-
     {
       type: 'tt_if', message0: 'if %1 then %2 else %3', messageKey: 'ifMessage',
       args0: [
@@ -277,10 +276,10 @@
         { type: 'input_value', name: 'X' },
         { type: 'input_value', name: 'Y' }
       ],
-      inputsInline: true, output: null, colour: '#d7ccc8'
+      inputsInline: true, output: null, category: 'bool'
     },
     {
-      type: 'tt_hole', message0: '?', output: null, colour: '#d7ccc8',
+      type: 'tt_hole', message0: '?', output: null, category: 'types',
       tooltipKey: 'holeTooltip'
     },
     {
@@ -289,14 +288,15 @@
         type: 'field_dropdown', name: 'LEVEL',
         options: [['0', '0'], ['1', '1']]
       }],
-      output: null, colour: '#d7ccc8'
+      output: null, category: 'types'
     }
   ];
   for (const definition of simpleBlocks) {
-    const { tooltipKey, messageKey, ...json } = definition;
+    const { tooltipKey, messageKey, category, ...json } = definition;
     B.Blocks[json.type] = {
       init() {
-        this.jsonInit(messageKey ? { ...json, message0: t('block.' + messageKey) } : json);
+        const base = messageKey ? { ...json, message0: t('block.' + messageKey) } : json;
+        this.jsonInit({ ...base, colour: P[category] });
         if (tooltipKey) this.setTooltip(() => t('block.' + tooltipKey));
       }
     };

@@ -177,8 +177,8 @@
   global.FieldLocalVar = FieldLocalVar;
 
   // ---------- Shared: scope declaration ----------
-  function declareBinder(block, inputs) {
-    // inputs maps each scoped input to its binder tags, e.g. {BODY:'x'}.
+  function declareBinder(block, inputs, colour) {
+    // inputs: {BODY:'b', STEP_BODY:['k','ih']}
     const binds = {}, names = {};
     for (const [input, spec] of Object.entries(inputs)) {
       const tags = Array.isArray(spec) ? spec : [spec];
@@ -193,7 +193,7 @@
         block.ttNameFields[uid] = upper + 'NAME';
       });
     }
-    block.ttColour = '#d7ccc8';
+    block.ttColour = colour || global.BlockPalette.functions;
     block.setColour(block.ttColour);
   }
 

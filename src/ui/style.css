@@ -1,15 +1,16 @@
 :root {
-  --bg: #0b0e13;
-  --bg2: #11151d;
-  --panel: #151a23;
-  --line: #232b39;
-  --text: #dfe6f0;
-  --muted: #8b96a8;
-  --accent: #8fd0a8;
-  --accent2: #7b9cf7;
-  --warn: #e0b45c;
-  --err: #ef7b7b;
-  --ok: #7fd6a0;
+  color-scheme: light;
+  --bg: #eceff4;
+  --bg2: #e5e9f0;
+  --panel: #ffffff;
+  --line: #d8dee9;
+  --text: #2e3440;
+  --muted: #4c566a;
+  --accent: #4a6b95;
+  --accent2: #4a6b95;
+  --warn: #8a5a00;
+  --err: #a33a4a;
+  --ok: #2f6b3f;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Noto Sans Mono", monospace;
 }
 
@@ -33,7 +34,7 @@ body {
 header {
   padding: 0 20px;
   border-bottom: 1px solid var(--line);
-  background: linear-gradient(180deg, #121722, #0e1219);
+  background: linear-gradient(180deg, #f7f9fb, #eceff4);
   flex: 0 0 auto;
 }
 .app-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 50px; border-bottom: 1px solid var(--line); }
@@ -81,7 +82,7 @@ header {
 .nav.is-custom #seriesSelect, .nav.is-custom .level-navigation { display: none; }
 
 select {
-  background: #1a2130;
+  background: #ffffff;
   color: var(--text);
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -111,7 +112,7 @@ main {
 .view-answer { margin-top: 12px; padding: 7px 12px; font-size: 12px; }
 
 .sequent {
-  background: #10151f;
+  background: #ffffff;
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 10px 12px;
@@ -128,10 +129,10 @@ main {
 }
 
 .givens { display: flex; flex-direction: column; gap: 3px; }
-.given { color: #c8d3e4; }
+.given { color: #3b4252; }
 .given .name { color: var(--accent2); }
 .given .colon { color: var(--muted); margin: 0 6px; }
-.given .ty { color: #c8d3e4; }
+.given .ty { color: #3b4252; }
 .given.empty { color: var(--muted); font-style: italic; }
 
 .turnstile {
@@ -157,7 +158,7 @@ main {
 
 button {
   border: 1px solid var(--line);
-  background: #1a2130;
+  background: #ffffff;
   color: var(--text);
   border-radius: 10px;
   padding: 9px 12px;
@@ -165,21 +166,21 @@ button {
   cursor: pointer;
   transition: 0.15s ease;
 }
-button:hover { border-color: #33405a; background: #202a3c; }
+button:hover { border-color: #81a1c1; background: #f2f5f9; }
 button:disabled { opacity: 0.45; cursor: default; }
 button.primary {
-  background: #273244;
-  border-color: #69788f;
-  color: #f3f6fb;
+  background: linear-gradient(180deg, #4c6f9c, #3f5f88);
+  border-color: #3f5f88;
+  color: #ffffff;
   font-weight: 600;
 }
-button.primary:hover { background: #344157; }
+button.primary:hover { background: linear-gradient(180deg, #3f5f88, #365277); }
 button.ghost { background: transparent; }
 kbd {
   font-family: var(--mono);
   font-size: 10px;
   opacity: 0.7;
-  border: 1px solid rgba(255,255,255,0.25);
+  border: 1px solid rgba(46,52,64,0.25);
   border-radius: 4px;
   padding: 1px 4px;
   margin-left: 4px;
@@ -202,8 +203,8 @@ kbd {
   border-radius: 10px;
   padding: 9px 12px;
   border: 1px solid transparent;
-  background: rgba(18, 24, 36, 0.94);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 10px 30px rgba(46, 52, 64, 0.18);
   backdrop-filter: blur(6px);
 }
 .status[hidden] { display: none; }
@@ -211,9 +212,9 @@ kbd {
 .canvas-native-control { pointer-events: auto; }
 
 .status.idle { color: var(--muted); }
-.status.ok { color: var(--ok); border-color: rgba(127,214,160,0.3); background: #16291f; }
-.status.warn { color: var(--warn); border-color: rgba(224,180,92,0.3); background: #2b261a; }
-.status.err { color: #ffb3b3; border-color: rgba(239,123,123,0.35); background: #2d1c21; }
+.status.ok { color: var(--ok); border-color: rgba(47,107,63,0.3); background: #edf7ef; }
+.status.warn { color: var(--warn); border-color: rgba(138,90,0,0.3); background: #fff7e0; }
+.status.err { color: var(--err); border-color: rgba(163,58,74,0.3); background: #fdeef0; }
 .status .meta { color: var(--muted); font-size: 11px; }
 .status b { letter-spacing: 0.5px; }
 
@@ -221,10 +222,10 @@ details {
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 8px 10px;
-  background: #121722;
+  background: #ffffff;
   font-size: 12.5px;
 }
-details summary { cursor: pointer; color: #c4cfdf; }
+details summary { cursor: pointer; color: var(--text); }
 details summary::marker { color: var(--muted); }
 details ul, details ol { margin: 8px 0 2px; padding-left: 18px; color: var(--muted); line-height: 1.7; }
 details li b { color: var(--text); }
@@ -233,7 +234,7 @@ details li b { color: var(--text); }
 .help code {
   font-family: var(--mono);
   font-size: 11px;
-  background: #0b0f16;
+  background: #e5e9f0;
   padding: 1px 4px;
   border-radius: 4px;
 }
@@ -263,17 +264,26 @@ details li b { color: var(--text); }
 }
 .workshop-content { padding: 16px; }
 .workshop-content section { padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--line); }
-.workshop-content h2 { margin: 0 0 10px; color: #cbd6e6; font-size: 12px; font-weight: 650; }
+.workshop-content h2 { margin: 0 0 10px; color: var(--text); font-size: 12px; font-weight: 650; }
 .workshop-content small { display: block; color: var(--muted); font-size: 11px; line-height: 1.7; margin-top: 9px; }
 #selectionInfo { color: var(--muted); font-family: var(--mono); font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; white-space: pre-wrap; }
 button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
 
 /* lexical-variables flydown background (the plugin CSS only applies inside the block canvas) */
-.blocklyFieldFlydownFlydown { fill: #1a202b; stroke: #39445a; stroke-width: 1px; }
+.blocklyFieldFlydownFlydown { fill: #eceff4; stroke: #81a1c1; stroke-width: 1px; }
 
-/* Block font is black */
-.thrasos-renderer.mlttdark-theme .blocklyText { fill: #000 !important; }
-.thrasos-renderer.mlttdark-theme .blocklyHtmlInput { color: #000; }
+/* Block font is a soft near-black so every pastel fill keeps AA contrast. */
+.thrasos-renderer.mlttlight-theme .blocklyText { fill: #111111 !important; }
+.thrasos-renderer.mlttlight-theme .blocklyHtmlInput { color: #111111; }
+
+/* Blockly's sprite controls are designed for a dark canvas; darken them for the light theme. */
+.thrasos-renderer.mlttlight-theme .blocklyZoom > image { opacity: 0.9; filter: brightness(0.35); }
+.thrasos-renderer.mlttlight-theme .blocklyTrash { opacity: 0.9 !important; }
+.thrasos-renderer.mlttlight-theme .blocklyTrash > image { filter: brightness(0.35); }
+
+/* Flyout buttons such as "定位题目" use a light frost fill instead of Blockly's gray. */
+.thrasos-renderer.mlttlight-theme .blocklyFlyoutButtonBackground { fill: #88c0d0; }
+.thrasos-renderer.mlttlight-theme .blocklyFlyoutButtonShadow { fill: #81a1c1; }
 
 /* Win overlay */
 .overlay {
@@ -282,28 +292,28 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent2);
   display: none;
   align-items: center;
   justify-content: center;
-  background: rgba(5, 8, 12, 0.66);
+  background: rgba(46, 52, 64, 0.35);
   backdrop-filter: blur(4px);
   z-index: 20;
 }
 .overlay.show { display: flex; }
 .win {
   width: min(86vw, 380px);
-  background: #141b26;
-  border: 1px solid #2b3749;
+  background: #ffffff;
+  border: 1px solid var(--line);
   border-radius: 18px;
   padding: 22px;
   text-align: center;
-  box-shadow: 0 24px 80px rgba(0,0,0,0.55);
+  box-shadow: 0 24px 80px rgba(46, 52, 64, 0.25);
 }
-.win-text { margin: 10px 0 18px; font-size: 13px; line-height: 1.8; color: #cfd9e8; }
+.win-text { margin: 10px 0 18px; font-size: 13px; line-height: 1.8; color: var(--text); }
 .win-text .mono { font-family: var(--mono); font-size: 12px; color: var(--accent); }
 .win-actions { display: flex; gap: 10px; }
 .win-actions button { flex: 1; }
 
 .fatal {
   padding: 30px;
-  color: #ffb3b3;
+  color: var(--err);
   font-size: 13px;
   line-height: 1.7;
 }

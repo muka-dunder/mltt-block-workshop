@@ -2,20 +2,20 @@
 // ---------- Theme ----------
 export function makeTheme() {
   const base = (Blockly.Themes && Blockly.Themes.Classic) || undefined;
-  return Blockly.Theme.defineTheme('mlttDark', {
+  return Blockly.Theme.defineTheme('mlttLight', {
     base,
     componentStyles: {
-      workspaceBackgroundColour: '#0f1218',
-      toolboxBackgroundColour: '#151a23',
-      toolboxForegroundColour: '#dfe6f0',
-      flyoutBackgroundColour: '#1a202b',
-      flyoutForegroundColour: '#dfe6f0',
+      workspaceBackgroundColour: '#eceff4',
+      toolboxBackgroundColour: '#e5e9f0',
+      toolboxForegroundColour: '#2e3440',
+      flyoutBackgroundColour: '#e5e9f0',
+      flyoutForegroundColour: '#2e3440',
       flyoutOpacity: 1,
-      scrollbarColour: '#39445a',
-      scrollbarOpacity: 0.7,
-      insertionMarkerColour: '#8fd0a8',
-      insertionMarkerOpacity: 0.4,
-      cursorColour: '#8fd0a8',
+      scrollbarColour: '#81a1c1',
+      scrollbarOpacity: 0.6,
+      insertionMarkerColour: '#5e81ac',
+      insertionMarkerOpacity: 0.35,
+      cursorColour: '#5e81ac',
     },
     fontStyle: { family: 'ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Noto Sans SC", sans-serif', size: 14 },
   });
@@ -104,11 +104,11 @@ export function createVariableTools({ getWorkspace, getBusy, setBusy }) {
           (ref.name ? list.find((x) => x.name === ref.name) : null);
         if (found) {
           b.setWarningText(null);
-          b.setColour('#d7ccc8');
+          b.setColour(window.BlockPalette.variables);
           b.setTooltip(t('variable', { name: found.name, binder: found.block.type || 'binder' }));
         } else if (ref.uid || ref.name) {
           b.setWarningText(t('scope', { name: ref.name || '?' }));
-          b.setColour('#8b93a1');
+          b.setColour(window.BlockPalette.invalid);
         }
         try { f.forceRerender(); } catch (e) { /* older API */ }
       }

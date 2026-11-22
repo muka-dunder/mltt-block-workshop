@@ -2,6 +2,7 @@
 (function (global) {
   'use strict';
   const B = global.Blockly;
+  const P = global.BlockPalette;
   const text = (zh, en) => global.I18N.locale === 'zh-CN' ? zh : en;
   const problem = {
     init() {
@@ -9,7 +10,7 @@
       this.appendEndRowInput('TITLE').appendField(text('题目', 'Problem'))
         .appendField(new B.FieldTextInput(text('我的题目', 'My problem')), 'NAME');
       this.appendValueInput('TERM');
-      this.setInputsInline(true); this.setColour('#c7b6e2');
+      this.setInputsInline(true); this.setColour(P.rule);
       this.setTooltip(() => text('把要检查的卡片放入入口。冻结的积木不能编辑或从父元素拆开。',
         'Place a card in the checking entry. Frozen blocks cannot be edited or detached.'));
     },
@@ -40,14 +41,14 @@
   B.Blocks.tt_requirement_type = {
     init() {
       this.appendValueInput('TYPE').appendField(text('构造项：类型', 'Construct a term of type'));
-      this.setOutput(true, 'CheckRequirement'); this.setColour('#8cb3d6');
+      this.setOutput(true, 'CheckRequirement'); this.setColour(P.rule);
       this.setTooltip(() => text('提交一个具有此类型的项。', 'Submit a term of this type.'));
     },
   };
   B.Blocks.tt_requirement_infer = {
     init() {
       this.appendValueInput('EXPR').appendField(text('推断类型：项', 'Infer the type of'));
-      this.setOutput(true, 'CheckRequirement'); this.setColour('#8cb3d6');
+      this.setOutput(true, 'CheckRequirement'); this.setColour(P.rule);
       this.setTooltip(() => text('提交这里给出的项的类型。', 'Submit the type of the given term.'));
     },
   };
@@ -57,7 +58,7 @@
         .appendField(new B.FieldDropdown([[text('函数应用', 'Function application'), 'application'],
           [text('任意推导', 'Any derivation'), 'any']]), 'RULE_KIND');
       this.appendValueInput('TYPE').appendField(text('结论类型', 'Conclusion type'));
-      this.setOutput(true, 'CheckRequirement'); this.setColour('#8cb3d6');
+      this.setOutput(true, 'CheckRequirement'); this.setColour(P.rule);
       this.setTooltip(() => text('提交推导卡，使其结论具有指定类型。', 'Submit an inference card with the specified conclusion type.'));
     },
   };

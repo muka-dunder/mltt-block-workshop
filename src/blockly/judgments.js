@@ -2,6 +2,7 @@
 (function (global) {
   'use strict';
   const B = global.Blockly;
+  const P = global.BlockPalette;
   const text = (zh, en) => global.I18N.locale === 'zh-CN' ? zh : en;
   const modes = ['auto', 'inline', 'stacked'];
 
@@ -76,7 +77,7 @@
       this.appendValueInput('TYPE').appendField(':');
       this.setInputsInline(true);
       this.setOutput(true, null);
-      this.setColour('#d1c4e9');
+      this.setColour(P.rule);
       this.setTooltip(() => text('在给定条件下构造一个项。右键可增删上下文，也可选择自动、单行或分行排版。', 'Construct a term in its context. Right-click to add or remove context entries, or choose automatic, inline, or stacked layout.'));
       installLayout(this);
       global.BlockSequence.installContexts(this, 'LAYOUT_BREAK_CONTEXT');

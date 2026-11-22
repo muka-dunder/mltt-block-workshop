@@ -2,6 +2,7 @@
 (function (global) {
   'use strict';
   const B = global.Blockly;
+  const P = global.BlockPalette;
   const text = (zh, en) => global.I18N.locale === 'zh-CN' ? zh : en;
   const frozen = block => global.BlockFreeze?.isFrozen?.(block) ||
     block && !block.isEditable() && !block.isMovable() && !block.isDeletable();
@@ -152,7 +153,7 @@
       const field = new Field('x');
       field.setValidator(value => String(value || 'x').trim().replace(/\s+/g, '').slice(0, 32) || 'x');
       this.appendValueInput('TYPE').appendField(field, 'NAME').appendField(':');
-      this.setInputsInline(true); this.setOutput(true, 'ContextDeclaration'); this.setColour('#d7ccc8');
+      this.setInputsInline(true); this.setOutput(true, 'ContextDeclaration'); this.setColour(P.variables);
       this.setTooltip(() => text('声明一个局部名字及其类型。悬停名字可拖出引用。', 'Declare a local name and its type. Hover over the name to drag a reference.'));
     },
   };

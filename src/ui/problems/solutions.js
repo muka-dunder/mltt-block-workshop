@@ -51,7 +51,7 @@ export function createAnswerPreview({ getWorkspace, getLevel, locale, status, ex
       const rule = workspace.newBlock('tt_rule_pi_elim'); rule.initSvg(); rule.render();
       connect(entry, 'RULE', rule);
       connect(entry.getInputTargetBlock('RESULT'), 'TERM', createTerm(workspace, level.solution, scope));
-    } else connect(entry, level.inferTerm ? 'TYPE' : 'TERM', createTerm(workspace, level.solution, scope));
+    } else connect(entry, level.equationLeft ? 'RIGHT' : level.inferTerm ? 'TYPE' : 'TERM', createTerm(workspace, level.solution, scope));
     const json = toJson(root);
     const result = window.MLTT.checkCustomProblem(json, cards.declarations(json));
     if (!result.ok) throw result.error || new Error('Incomplete reference answer');

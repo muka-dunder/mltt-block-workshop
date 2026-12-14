@@ -19,14 +19,14 @@ Try clicking the x block on the canvas to inspect its type. Notice the key disti
   L1: {
     'zh-CN': `画布上展示的答案是 λx. x——这就是大名鼎鼎的“恒等函数（Identity Function）”。一步步来看它是怎么满足目标 A → A 的：
 
-1. 为什么一定要用 λ？题目条件里只给了类型 A，一个 A 类型的项都没给，我们不可能无中生有。但目标类型 A → A（即 Π (x : A) → A）代表一台函数机器：“只要给我一个 A，我就还你一个 A。”用 λ 积木就能把“假设未来会收到的那个输入”先请进门来。
+1. 为什么一定要用 λ？题目条件里只给了类型 A，一个 A 类型的项都没给，我们不可能无中生有。但目标类型 A → A（即 Π x : A. A）代表一台函数机器：“只要给我一个 A，我就还你一个 A。”用 λ 积木就能把“假设未来会收到的那个输入”先请进门来。
 2. 参数类型从哪来？当你把 λ 放进目标为 A → A 的答案槽时，类型检查器会自动推导出这个参数 x 的类型就是 A，并在 λ 内部开放一个局部变量 x。
 3. 函数体里填什么？既然我们已经拿到了输入 x : A，而机器又要求吐出一个 A 类型的结果，最直接的做法就是把收到的 x 原封不动地交出去！
 
 于是就组成了 λx. x：“收到什么，就返回什么”。顺便留意作用域规则：这个 x 只在 λ 的函数体里面有效；如果你把 x 拖到 λ 外面，它立刻就会失效，因为离开机器内部就再也看不见这个局部参数了。`,
     en: `The answer on the canvas is λx. x—the famous “identity function”. Let's walk through how each piece satisfies the goal A → A:
 
-1. Why start with λ? The context only declares the type A and gives us no elements of A. However, the goal A → A (short for Π (x : A) → A) asks for a function machine: “Give me an A, and I will return an A.” Putting a λ block in the answer slot creates that machine and gives us access to its future input.
+1. Why start with λ? The context only declares the type A and gives us no elements of A. However, the goal A → A (short for Π x : A. A) asks for a function machine: “Give me an A, and I will return an A.” Putting a λ block in the answer slot creates that machine and gives us access to its future input.
 2. Where does x get its type? Because the goal expects A → A, the type checker automatically knows that the parameter x bound by λ must have type A, and makes x available inside the λ body.
 3. What goes in the body? Inside the body, we now have x : A in scope and need to return a term of type A—so we simply hand x straight back!
 
@@ -96,13 +96,13 @@ Keeping the two positions straight is essential: the function always goes on the
 Click the inner f x block and then the outer application block on the canvas to watch the type change from B → C to C. And notice why we could never combine x and y first as x y: x has type A, not a function type, so it cannot take y as an argument.`
   },
   L5: {
-    'zh-CN': `看看画布上的答案：只有一块应用积木，里面拼着 f x。比上一关还要简洁！为什么只用喂一个参数就大功告成了呢？
+    'zh-CN': `看看画布上的答案：只有一块应用积木，里面拼着 f x。比连续两次应用还要简洁！为什么只用喂一个参数就大功告成了呢？
 
 1. 读懂条件和目标：f 的类型是 A → B → C，按右结合展开就是 A → (B → C)。而本关的目标类型恰恰就是括号里的那半截：B → C！
 2. 观察“部分应用”的威力：当你用应用积木把 x : A 喂给 f 时，f 吃掉了第一个参数 A，吐出来的返回值正好就是一个类型为 B → C 的函数！既然这已经完全符合目标要求，我们就不需要多此一举再去套一层 λ，也不用去找本来就不存在的 y。
 
 在类型论和函数式编程中，把接收多个参数的函数拆成“一次接收一个参数、并交出等待下一个参数的函数”的技巧，叫作“柯里化（Currying）”；而像 f x 这样只传了一部分参数的写法，叫作“部分应用（Partial Application）”。这说明：一个应用表达式的结果，同样可以是一台正儿八经的函数！`,
-    en: `Look at the completed answer: just a single application block forming f x—even simpler than the previous level! Why is one application already enough?
+    en: `Look at the completed answer: just a single application block forming f x—even simpler than the two-application build! Why is one application already enough?
 
 1. Match the goal to the arrows: f has type A → B → C, which means A → (B → C). Meanwhile, our goal is B → C—literally the second half of f's type!
 2. Partial application in action: applying f to x : A satisfies the first input A and immediately returns a function of type B → C. Because that already matches the target type B → C, we don't need to invent a y or wrap everything in a λ.
@@ -129,7 +129,7 @@ Always notice which side of the colon is empty: the left side asks you to build 
     'zh-CN': `画布上冒号右边的答案，是一块由 B 和 a 组成的应用积木：B a。为什么一个“类型”位置里也会出现“函数应用”呢？这正是依赖类型的精彩之处！
 
 我们按步骤追踪一下类型检查器是怎么算的：
-1. 先看函数 f 的接口：f : Π (x : A) → B x。和普通箭头 A → B 不同，这里的返回类型写着“B x”——它用到了输入变量 x 的名字！
+1. 先看函数 f 的接口：f : Π x : A. B x。和普通箭头 A → B 不同，这里的返回类型写着“B x”——它用到了输入变量 x 的名字！
 2. 进行参数替换：当左侧给定的项把具体参数 a 传给 f（写成 f a）时，f 的返回类型也要同步把 x 替换成实际传入的参数 a，于是结果类型就变成了 B a。
 3. 为什么不能只填一个单独的 B？看看条件区 B 的类型：B : A → Type。这说明单独的 B 还只是一台“吃进 A 才能产出类型”的类型族（函数），它自己并不是一个具体类型（Type 0）。只有用应用积木把 a 喂给 B，组成的 B a 才真正产出一个具体的类型！
 
@@ -137,7 +137,7 @@ Always notice which side of the colon is empty: the left side asks you to build 
     en: `In the type slot on the right of the colon, the answer is the application block B a. Seeing a function application inside a TYPE slot might look surprising at first—that is the magic of dependent types!
 
 Let's trace how the type checker computes it:
-1. Read f's dependent type: f : Π (x : A) → B x. Unlike an ordinary arrow A → B, the return type B x mentions the input variable x.
+1. Read f's dependent type: f : Π x : A. B x. Unlike an ordinary arrow A → B, the return type B x mentions the input variable x.
 2. Substitute the actual argument: in the given term f a, the function f is being applied to the specific argument a. Replacing x with a in the return type B x tells us that f a has type B a.
 3. Why isn't bare B enough? Look at B's declaration: B : A → Type. B is a type family—a machine waiting for an A before it produces a type! Only when you apply B to a using an application block do you get the concrete type B a.
 
@@ -159,7 +159,7 @@ Let's connect the roles on both sides of the colon:
 2. The empty slot on the left side asks for a term belonging to 1. By the unit introduction rule ★ : 1, the star ★ is that canonical element.
 3. Dragging ★ into the answer slot gives the valid judgment ★ : 1.
 
-Watch out for a common mix-up: the toolbox contains both 1 and ★. The block 1 is the type itself (which has type Type 0), whereas ★ is the element inside it (which has type 1). Remember this pair—the next two levels will show how to consume and compute with it!`
+Watch out for a common mix-up: the toolbox contains both 1 and ★. The block 1 is the type itself (which has type Type 0), whereas ★ is the element inside it (which has type 1). Remember this pair—the unit-type lessons will show how to consume and compute with it!`
   },
   L9: {
     'zh-CN': `画布上的答案是 ind_unit u C c，由三层普通的函数应用积木嵌套而成。它就像把一个未知的单元值 u，安全地翻译成我们在 ★ 处早就准备好的答案 c。让我们从最内层开始，一步步向外读懂类型是如何变化的：
@@ -198,71 +198,51 @@ That means ind_unit ★ C c and c both have type C ★ and are definitionally eq
 Notice how clean the machinery is: instead of needing a dedicated multi-slot eliminator card, ordinary function application around ind_unit captures the entire interaction between introduction (★) and elimination.`
   },
   L11: {
-    'zh-CN': `这关的答案非常干脆：一块 absurd 积木，里面接上条件区的假设 e，组成 absurd e。
+    'zh-CN': `这关的答案非常干脆：一块空类型消去积木 ind_empty（也叫 absurd，积木上显示为 ind_{0}），里面接上条件区的假设 e，组成 ind_empty e。
 
 让我们理清这背后的逻辑美感：
 1. 空类型 0 没有任何构造函数，所以你永远不可能亲手捏出一个 0 类型的项。
 2. 但本题的条件区给你提供了一个“反证假设” e : 0（就好像在反证法里，我们先假设推出了一条矛盾）。
-3. 拿到 e : 0 后，把它放进 absurd 积木里，absurd 就会利用“空类型没有需要讨论的情况（0 个分支）”这条消去规则，直接变出目标位置所要求的任意类型 A 的项！
+3. 拿到 e : 0 后，把它放进 ind_empty 里，ind_empty 就会利用“空类型没有需要讨论的情况（0 个分支）”这条消去规则，直接变出目标位置所要求的任意类型 A 的项！
 
-你可以试着点选答案槽里的 absurd e，看看它推断出的类型是不是已经自动变成了 A。记得分清两件事：absurd 负责“使用”一个已有的空类型假设 e，而不是“凭空造出”一个 0 类型的元素；如果没有条件区给你的 e : 0，任何人都填不出 absurd 的插槽哦。`,
-    en: `The completed answer is short and crisp: absurd e.
+你可以试着点选答案槽里的 ind_empty e，看看它推断出的类型是不是已经自动变成了 A。记得分清两件事：ind_empty 负责“使用”一个已有的空类型假设 e，而不是“凭空造出”一个 0 类型的元素；如果没有条件区给你的 e : 0，任何人都填不出它的插槽哦。`,
+    en: `The completed answer is short and crisp: ind_empty e.
 
 Let's appreciate why this works:
 1. Because the empty type 0 has no introduction rule, you can never construct an element of 0 from nothing.
 2. However, the context supplies a hypothesis e : 0—much like assuming a contradiction in a proof by contradiction.
-3. Passing e to the absurd block invokes empty elimination: since type 0 has zero possible constructors, there are zero cases to handle, so absurd e immediately produces a term of whatever target type A the judgment requests!
+3. Passing e to ind_empty (also called absurd; shown on the block as ind_{0}) invokes empty elimination: since type 0 has zero possible constructors, there are zero cases to handle, so ind_empty e immediately produces a term of whatever target type A the judgment requests!
 
-Click the absurd e block on the canvas and watch its checked type match A. Keep the boundary clear too: absurd consumes an existing contradiction e : 0 from your context; it can never create an element of 0 out of thin air.`
+Click the ind_empty e block on the canvas and watch its checked type match A. Keep the boundary clear too: ind_empty consumes an existing contradiction e : 0 from your context; it can never create an element of 0 out of thin air.`
   },
   L12: {
     'zh-CN': `参考答案用配对积木 ⟨ , ⟩ 把 a 和 b 装在了一起：左槽放 a，右槽放 b，组成 ⟨a, b⟩。
 
 对照一下目标类型 A × B，看看为什么顺序和积木都不能错：
 1. 为什么用配对积木 ⟨ , ⟩ 而不用 Σ 积木？因为空槽在冒号左边（项的位置），我们要交出一份“打包好的实物”，而不是“打包盒的规格书（类型）”。Σ 积木是用来写类型 A × B 的，⟨ , ⟩ 才是用来造序对的！
-2. 为什么 a 在左、b 在右？目标 A × B（即 Σ (_ : A) × B）明确规定第一部分必须具有类型 A，第二部分必须具有类型 B。条件里恰好给了 a : A 和 b : B，对号入座放进左右两格，类型检查就顺利通过了。
+2. 为什么 a 在左、b 在右？目标 A × B（即非依赖的 Σ _ : A. B）明确规定第一部分必须具有类型 A，第二部分必须具有类型 B。条件里恰好给了 a : A 和 b : B，对号入座放进左右两格，类型检查就顺利通过了。
 
-就像逻辑里的“且（合取）”一样：想要证明 A × B 成立，就必须把 A 的证据 a 和 B 的证据 b 一起打包呈上来。下一关我们就要把这样打包好的包裹拆开了！`,
+就像逻辑里的“且（合取）”一样：想要证明 A × B 成立，就必须把 A 的证据 a 和 B 的证据 b 一起打包呈上来。在后面的拆包课里，我们就会把这样打包好的包裹拆开！`,
     en: `The reference answer uses a pair block ⟨ , ⟩ with a on the left and b on the right, forming ⟨a, b⟩.
 
 Let's check why both the choice of block and the order of its slots matter:
 1. Why the pair block ⟨ , ⟩ instead of Σ? The empty slot is on the left of the colon, so we need a term (an actual pair), not a type specification! Σ builds the pair type A × B, whereas ⟨ , ⟩ constructs an element of that type.
 2. Why a on the left and b on the right? The goal A × B specifies an A in the first position and a B in the second position. Matching a : A to the left slot and b : B to the right slot satisfies both requirements.
 
-Just like logical conjunction (“A and B”), proving A × B means bundling together a proof of A and a proof of B. In the next level, we'll learn how to unpack a pair back into its pieces!`
-  },
-  L13: {
-    'zh-CN': `这关的答案写成：λp. ind_sigma A B p (λ_. A) (λa. λb. a)。别看一长串应用套在一起，我们从外到内按 5 步拆开，每一块积木的用意都非常清楚：
-
-1. 外层 λ 引入参数 p：目标是函数类型 (Σ x : A. B x) → A，所以先用 λ 接收传入的依赖对，命名为 p : Σ x : A. B x。
-2. 传入包裹的规格（第 1、2 个实参 A 和 B）：把 ind_sigma 作为函数头，先用两层应用依次传入第一项类型 A 和第二项类型族 B，这样 ind_sigma 就知道待会儿要拆的包裹长什么样了（积木上的层级数字都保持默认的 0）。
-3. 传入要拆的包裹（第 3 个实参 p）：把最外层 λ 收到的 p 传进去。
-4. 传入目标族（第 4 个实参 λ_. A）：它是一个接收任意包裹、说明最终结果类型的函数。无论拆哪个包裹，本关都要返回类型 A，所以用一块普通的 λ 忽略参数、直接返回 A 即可。
-5. 传入分支函数（第 5 个实参 λa. λb. a）：用两层普通、可编辑的 λ 积木依次接收拆包出来的第一项 a : A 和第二项 b : B a，然后把第一项 a 返回出去！
-
-整段程序合起来，就用纯正的 λ 和函数应用实现了“第一投影函数 fst”，把任意依赖对的第一部分安全地取出来。你还可以试着点选前面只传了 1～4 个参数的应用前缀，看看部分应用是如何一步步收窄到目标类型 A 的！`,
-    en: `The completed answer is λp. ind_sigma A B p (λ_. A) (λa. λb. a). Even though five applications are nested inside, each piece has a simple, clear role when we read from outside in:
-
-1. Outer λ binds p: because the goal is the function type (Σ x : A. B x) → A, we start with λ to accept the incoming dependent pair as p : Σ x : A. B x.
-2. Supply the pair's types (arguments 1 & 2: A and B): keeping the universe fields on ind_sigma at 0, we pass A and the family B first so ind_sigma knows the shape of the pair it is about to unpack.
-3. Supply the pair itself (argument 3: p): pass in the p received by the outer λ.
-4. Supply the motive (argument 4: λ_. A): a function stating what result type each unpacked pair should yield. Since we always want an A, an ordinary λ ignoring its input and returning A does the job.
-5. Supply the branch (argument 5: λa. λb. a): built with two ordinary, editable λ blocks that receive the unpacked components a : A and b : B a in turn, and return the first component a!
-
-Altogether, this defines the first projection fst using nothing beyond ordinary lambdas and applications. Try clicking shorter application prefixes on the canvas to inspect how partial application narrows the type step by step!`
+Just like logical conjunction (“A and B”), proving A × B means bundling together a proof of A and a proof of B. Later, we'll learn how to unpack a pair back into its pieces!`
   },
   L14: {
-    'zh-CN': `对比一下上一关，本关的答案是 λp. ind_sigma A (λ_. B) p (λ_. B) (λa. λb. b)。整体骨架还是那一套，只做了两处关键调整：
+    'zh-CN': `这一课的答案是 λp. ind_sigma A (λ_. B) p (λ_. B) (λa. λb. b)。我们用底层的 ind_sigma 直接完成了“第二投影函数 snd”：
 
-1. 用常量族包装第 2 个实参（λ_. B）：和上一关不同，条件区里的 B 只是一个固定类型，不是 A → Type 的类型族。但 ind_sigma 的第 2 个参数仍然需要一个“给定第一项、返回第二项类型”的函数，所以我们用一块普通的 λ 构造出常量族 λ_. B（“不管第一项是谁，第二项的类型永远是 B”）。
+1. 用常量族包装第 2 个实参（λ_. B）：条件区里的 B 只是一个固定类型，不是 A → Type 的类型族。但 ind_sigma 的第 2 个参数仍然需要一个“给定第一项、返回第二项类型”的函数，所以我们用一块普通的 λ 构造出常量族 λ_. B（“不管第一项是谁，第二项的类型永远是 B”）。
 2. 第 3 个实参传入外层 λ 收到的序对 p。
-3. 修改第 4 个实参（目标族 λ_. B）：本关目标是 (A × B) → B，因此声明整个消去过程的结果类型也是 B。
-4. 修改第 5 个实参（分支函数 λa. λb. b）：两层 λ 依次接收拆出来的 a : A 和 b : B 后，这次返回第二项 b！
+3. 第 4 个实参（目标族 λ_. B）：本关目标是 (A × B) → B，因此声明整个消去过程的结果类型也是 B。
+4. 第 5 个实参（分支函数 λa. λb. b）：两层 λ 依次接收拆出来的 a : A 和 b : B 后，这次返回第二项 b！
 
 仔细欣赏一下那两个长得一模一样的 λ_. B：第 2 个实参描述的是“序对包裹内部的第二格结构”，而第 4 个实参描述的是“整个消去函数最终想输出的目标类型”——一个管内部结构，一个管外部目标！通过普通 λ 和应用积木的组合，我们顺利定义出了“第二投影函数 snd”。`,
-    en: `Compare this answer with the previous level: λp. ind_sigma A (λ_. B) p (λ_. B) (λa. λb. b) follows the exact same pattern, with two key updates:
+    en: `This lesson's answer is λp. ind_sigma A (λ_. B) p (λ_. B) (λa. λb. b). We use the underlying ind_sigma directly to define the second projection snd:
 
-1. Wrap B as a constant family for argument 2 (λ_. B): unlike the last level, B in the context is a plain type rather than a family A → Type. Because ind_sigma's second argument still expects a family taking the first component, we build the constant family λ_. B with an ordinary λ (“no matter what the first component is, the second component has type B”).
+1. Wrap B as a constant family for argument 2 (λ_. B): B in the context is a plain type rather than a family A → Type. Because ind_sigma's second argument still expects a family taking the first component, we build the constant family λ_. B with an ordinary λ (“no matter what the first component is, the second component has type B”).
 2. Argument 3 passes the pair p received by the outer λ.
 3. Argument 4 (the motive λ_. B) states that the entire elimination returns a result of type B, matching our goal (A × B) → B.
 4. Argument 5 (the branch λa. λb. b) uses two ordinary λs to receive a : A and b : B, and returns the second component b!
@@ -301,6 +281,22 @@ Fun fact: refl doesn't only work when both sides look identical character-for-ch
 
 Try changing the block's level from 0 to 1 on the canvas and watch its checked type jump to Type 2 (which would no longer match Type 1). By stepping up one level at a time, MLTT lets us treat types as first-class terms without falling into self-referential paradoxes.`
   },
+  L18: {
+    'zh-CN': `一句话：答案就是一块 refl。
+
+1. 目标：Id ℕ (add 2 2) 4。这是“在自然数类型里，add 2 2 与 4 相等”的命题类型。
+2. 让 add 计算：add 递归第一个参数，所以 add 2 2 会展开成 suc (add 1 2) → suc (suc (add 0 2)) → suc (suc 2) = suc (suc (suc (suc 0)))，正好是 4。
+3. refl 收尾：检查器把等式两边都化成同一个规范形式后，refl 自动通过。
+
+注意：这不是用归纳证明“对所有 n，add n 0 = n”；这里两个端点都是具体的数，计算就能完成。`,
+    en: `In one line: the answer is just refl.
+
+1. Goal: Id ℕ (add 2 2) 4—the type of proofs that add 2 2 equals 4 in ℕ.
+2. Let add compute: add recurses on its first argument, so add 2 2 unfolds as suc (add 1 2) → suc (suc (add 0 2)) → suc (suc 2) = suc (suc (suc (suc 0))), exactly 4.
+3. refl finishes: once the checker normalizes both endpoints to the same canonical form, refl passes automatically.
+
+Note: this is not an induction proof of “for all n, add n 0 = n”; both endpoints here are concrete numbers, so computation suffices.`
+  },
   R0: {
     'zh-CN': `画布上呈现的是一步完整搭建好的“函数应用推导图”。我们像读一张逻辑清单一样，从上往下走一遍它是如何通过检查的：
 
@@ -320,7 +316,7 @@ Try changing the block's level from 0 to 1 on the canvas and watch its checked t
 Whereas regular levels run this check behind the scenes, this inference card puts the premises, the rule, and the resulting conclusion right out in the open.`
   },
   R1: {
-    'zh-CN': `和上一关 R0 相比，这一关的答案把横线上方的两个前提升级成了完整的紫色判断卡，展现了形式逻辑中最标准的推导写法：
+    'zh-CN': `和 R0 相比，这一课的答案把横线上方的两个前提升级成了完整的紫色判断卡，展现了形式逻辑中最标准的推导写法：
 
 1. 上方第一张前提判断：Γ ⊢ f : A → B。它不仅指出了要用 f，还明确检查了“在条件 Γ 下，f 确实具有函数类型 A → B”。
 2. 上方第二张前提判断：Γ ⊢ x : A。它明确检查了“在同样的条件 Γ 下，x 确实具有参数类型 A”。

@@ -81,14 +81,20 @@ header {
 .nav.is-custom { display: block; }
 .nav.is-custom #seriesSelect, .nav.is-custom .level-navigation { display: none; }
 
-select {
+select, textarea, input {
   background: #ffffff;
   color: var(--text);
-  border: 1px solid var(--line);
+  border: 1px solid #7c8494;
   border-radius: 8px;
   padding: 6px 8px;
   font-size: 12px;
   max-width: 42vw;
+  font-family: inherit;
+}
+select:focus-visible, textarea:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent2);
+  outline-offset: 2px;
+  border-color: var(--accent2);
 }
 
 
@@ -141,6 +147,9 @@ main {
   font-size: 12px;
 }
 
+#selectionInfo.is-match { color: var(--ok); }
+#selectionInfo.is-mismatch { color: var(--err); }
+.goal-line { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; font-family: var(--mono); }
 .goal {
   color: var(--accent);
   font-size: 15px;
@@ -149,25 +158,28 @@ main {
 }
 
 .actions { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.actions button, .actions button.ghost { padding: 7px 16px; white-space: nowrap; background: #171e29; border-color: #303b4d; }
-.actions button:hover { background: #232d3d; border-color: #536178; }
-.actions #checkBtn { border-color: #69788f; color: #f3f6fb; font-weight: 650; }
+.actions button, .actions button.ghost { padding: 7px 16px; white-space: nowrap; background: #ffffff; border-color: #7c8494; }
+.actions button.ghost { background: transparent; color: var(--muted); }
+.actions button:hover { background: #f2f5f9; border-color: #81a1c1; }
+.actions #checkBtn { background: linear-gradient(180deg, #4c6f9c, #3f5f88); border-color: #3f5f88; color: #ffffff; font-weight: 650; }
+.actions #checkBtn:hover { background: linear-gradient(180deg, #3f5f88, #365277); }
 .github-link { color: var(--muted); font-size: 12px; white-space: nowrap; text-decoration: none; padding: 7px 4px; text-align: center; }
 .github-link:hover { color: var(--text); text-decoration: underline; }
 .github-link:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; border-radius: 4px; }
 
 button {
-  border: 1px solid var(--line);
+  border: 1px solid #7c8494;
   background: #ffffff;
   color: var(--text);
   border-radius: 10px;
   padding: 9px 12px;
   font-size: 13px;
+  font-family: inherit;
   cursor: pointer;
   transition: 0.15s ease;
 }
+button:disabled, select:disabled { opacity: 0.45; cursor: default; }
 button:hover { border-color: #81a1c1; background: #f2f5f9; }
-button:disabled { opacity: 0.45; cursor: default; }
 button.primary {
   background: linear-gradient(180deg, #4c6f9c, #3f5f88);
   border-color: #3f5f88;
@@ -187,10 +199,10 @@ kbd {
 }
 
 .status {
-  position: fixed;
+  position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  top: 16px;
+  top: 12px;
   bottom: auto;
   z-index: 100;
   width: max-content;
@@ -244,8 +256,15 @@ details li b { color: var(--text); }
   height: 100%;
   min-width: 0;
   min-height: 0;
+  position: relative;
 }
 #blocksToggle { position: absolute; top: 8px; left: 8px; z-index: 25; padding: 8px 12px; background: var(--panel); box-shadow: 0 4px 14px #0004; }
+
+/* Mobile: reserve a top strip so the block toggle and the collapsed
+   workshop chip never sit over the canvas content. */
+@media (max-width: 900px) {
+  main { padding-top: 64px; }
+}
 
 /* Workshop controls stay beside the canvas. */
 #workshopPanel {
@@ -336,7 +355,6 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent2);
   .workshop-details > summary { padding: 10px 14px; }
   .workshop-content { padding: 12px 14px; }
   .workshop-content section { margin-top: 12px; padding-top: 12px; }
-  .status { top: 12px; }
 }
 
 @media (max-width: 600px) {
@@ -348,9 +366,10 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent2);
   .nav { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .nav #seriesSelect { max-width: none; }
   .lesson-actions { gap: 10px; }
-  .lesson-actions #librarySelect { width: 130px; min-width: 0; }
+  .lesson-actions #librarySelect { width: 130px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .actions { gap: 5px; }
-  .actions button { padding: 7px 10px; min-width: 0; font-size: 12px; }
+  .actions button { padding: 10px 12px; min-height: 42px; min-width: 0; font-size: 12.5px; }
+  .nav button { min-height: 42px; padding: 10px 0; }
   .status { font-size: 12px; }
 }
 @media (max-width: 719px) {

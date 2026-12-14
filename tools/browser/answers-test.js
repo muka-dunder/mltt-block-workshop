@@ -2,14 +2,24 @@
 const assert = require('node:assert/strict');
 const { chooseLanguage } = require('./header-controls.cjs');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 
 (async () => {
   const { createServer } = await import('vite');
-  const server = await createServer({ root: path.resolve(__dirname, '../..'), server: { host: '127.0.0.1', port: 18752, strictPort: true } });
+  const { CONCISE_GUIDES } = await import(pathToFileURL(path.resolve(__dirname, '../../src/ui/notes/concise-guides.js')).href);
+  const concise = new Set(Object.keys(CONCISE_GUIDES));
+  // Detailed walkthroughs keep the 100-character floor; concise lessons are
+  // complete English sentences, not stubs, so require at least 36 characters.
+  const answerFloor = id => concise.has(id) ? 36 : 100;
+  const PLACEHOLDER = /TODO|TBD|FIXME|coming soon|lorem ipsum|待补|暂无|占位/i;
+  // HMR is irrelevant here and a concurrent source edit must not reload the
+  // page halfway through the sweep.
+  const server = await createServer({ root: path.resolve(__dirname, '../..'), server: { host: '127.0.0.1', port: 0, hmr: false } });
   let browser;
   try {
-    await server.listen(); browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || 'msedge' });
+    await server.listen(); browser = await chromium.launch(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {});
+    const origin = `http://127.0.0.1:${server.httpServer.address().port}`;
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, permissions: ['clipboard-read', 'clipboard-write'] });
     await context.addInitScript(() => {
       const replace = history.replaceState;
@@ -19,9 +29,10 @@ const { chromium } = require('playwright');
     });
     const page = await context.newPage(), errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto('http://127.0.0.1:18752/?level=L0');
+    await page.goto(origin + '/?level=L0');
     await page.waitForFunction(() => window.__mltt?.custom);
     await chooseLanguage(page, 'en');
+    const catalog = await page.evaluate(() => window.LEVELS.levels.map(level => ({ id: level.id, series: level.series })));
 
     async function scene(tab) {
       return tab.evaluate(async () => {
@@ -33,7 +44,6 @@ const { chromium } = require('playwright');
           (!block.pathObject.svgPath.getAttribute('d') || block.getHeightWidth().width === 0));
         if (missing.length) throw new Error('Restored blocks were not drawn: ' + missing.map(block => block.type + ':' + block.id).join(', '));
         const session = __mltt.exportSession();
-        delete session.answerState;
         // Automatic wrapping and right-side tutorial coordinates are derived
         // from freshly rendered dimensions, not authored puzzle data.
         function authored(value) {
@@ -72,14 +82,28 @@ const { chromium } = require('playwright');
       }, { active, originalBlock });
     }
 
-    const course = [];
-    for (const series of ['journey', 'functions', 'dependent']) {
-      await page.selectOption('#seriesSelect', series);
-      for (const value of await page.locator('#levelSelect option').evaluateAll(items => items.map(item => item.value))) course.push({ series, value });
+    // Derive the exposed series and levels from the rendered navigation so the
+    // sweep never drifts from the level catalog.
+    const options = await page.locator('#seriesSelect option:not([disabled])').evaluateAll(items => items.map(item => item.value));
+    const series = [], course = [];
+    for (const name of options) {
+      await page.selectOption('#seriesSelect', name);
+      // A series with no levels is refused by the navigation and snaps back;
+      // only series that actually expose levels belong in the sweep.
+      if (await page.locator('#seriesSelect').inputValue() !== name) continue;
+      const values = await page.locator('#levelSelect option').evaluateAll(items => items.map(item => item.value));
+      if (!values.length) continue;
+      series.push(name);
+      for (const value of values) course.push({ series: name, value });
     }
-    assert.equal(course.length, 19);
+    const expected = catalog.filter(level => series.includes(level.series));
+    assert.deepEqual([...new Set(course.map(item => item.series))], series, 'Every exposed series is swept');
+    assert.deepEqual(course.map(item => item.series + ':' + item.value).sort(),
+      expected.map(level => level.series + ':' + catalog.indexOf(level)).sort());
     for (let i = 0; i < course.length; i++) {
       const { series, value } = course[i];
+      const level = catalog[Number(value)];
+      assert(level, 'Rendered level index ' + value + ' is missing from the catalog');
       await page.selectOption('#seriesSelect', series);
       await page.selectOption('#levelSelect', value);
       if (i === 0) {
@@ -98,7 +122,7 @@ const { chromium } = require('playwright');
       await page.evaluate(() => { const w = __mltt.workspace; w.scroll(w.scrollX + 5, w.scrollY + 4); });
       await page.evaluate(() => Blockly.common.setSelected(__mltt.workspace.getBlocksByType('tt_problem')[0]));
       const before = await scene(page);
-      const questionExplanation = await page.locator('.note-card[data-kind="tutorial"] textarea').inputValue();
+      const questionExplanation = await page.locator('.note-card[data-kind="tutorial"] .note-prose').textContent();
       await page.click('#viewAnswerBtn');
       assert.equal(await page.locator('#viewAnswerBtn').textContent(), 'Back to work');
       const result = await page.evaluate(async () => {
@@ -119,9 +143,12 @@ const { chromium } = require('playwright');
       assert.equal(result.workspaceId, before.workspaceId); assert.equal(result.workspaces, before.workspaces);
       assert(result.feedback && !/Select a block|E_SCOPE|E_EMPTY/.test(result.feedback), result.feedback);
       assert(result.references.every(text => !text.includes('⚠')), JSON.stringify(result));
-      const answerExplanation = await page.locator('.note-card[data-kind="tutorial"] textarea').inputValue();
+      const answerExplanation = await page.locator('.note-card[data-kind="tutorial"] .note-prose').textContent();
       assert.notEqual(answerExplanation, questionExplanation, 'Answer explanations should explain the completed construction');
-      assert.equal(await page.locator('.note-card[data-kind="tutorial"] textarea').isVisible(), true);
+      assert(answerExplanation.length >= answerFloor(level.id),
+        'Answer explanation for ' + level.id + ' needs at least ' + answerFloor(level.id) + ' characters, got ' + answerExplanation.length);
+      assert(!PLACEHOLDER.test(answerExplanation), 'Answer explanation for ' + level.id + ' is a placeholder: ' + JSON.stringify(answerExplanation));
+      assert.equal(await page.locator('.note-card[data-kind="tutorial"] .note-prose').isVisible(), true);
       if (i === 0) {
         assert.equal(await page.evaluate(async () => {
           const { toJson } = await import('/src/ui/workspace/workspace-tools.js');
@@ -135,8 +162,8 @@ const { chromium } = require('playwright');
       await page.click('#viewAnswerBtn');
       assert.equal(await page.locator('#viewAnswerBtn').textContent(), 'View answer');
       assert.equal((await scene(page)).session, before.session, 'Returning must restore all player blocks, notes and view');
-      assert.equal(await page.locator('.note-card[data-kind="tutorial"] textarea').inputValue(), questionExplanation);
-      if (i === 0) assert.equal(await page.locator('.note-card[data-kind="tutorial"] textarea').isVisible(), false);
+      assert.equal(await page.locator('.note-card[data-kind="tutorial"] .note-prose').textContent(), questionExplanation);
+      if (i === 0) assert.equal(await page.locator('.note-card[data-kind="tutorial"] .note-prose').isVisible(), false);
       assert.equal(await page.locator('.solution-dialog').count(), 0);
     }
 
@@ -151,7 +178,34 @@ const { chromium } = require('playwright');
     await page.reload();
     await page.waitForFunction(() => window.__mltt?.custom && document.querySelector('#viewAnswerBtn')?.textContent === 'Back to work');
     await page.click('#viewAnswerBtn');
-    assert.equal((await scene(page)).session, original.session, 'Answer URL reload must retain the original work');
+    // Let the debounced reload auto-fit settle before sampling the viewport.
+    await page.waitForTimeout(300);
+    // Reloading the answer URL restores the saved original work. A page load
+    // also auto-fits and re-centers the canvas, so the reloaded scroll offset
+    // may legitimately differ from the pre-answer view; that is why the view
+    // is checked as a fitted viewport instead of byte-for-byte. The in-page
+    // return above still proves exact view restoration.
+    const reloadedSession = JSON.parse((await scene(page)).session);
+    const originalSession = JSON.parse(original.session);
+    const originalView = originalSession.view, reloadedView = reloadedSession.view;
+    assert(originalView && reloadedView && [originalView, reloadedView].every(view =>
+      ['scale', 'x', 'y'].every(key => typeof view[key] === 'number' && Number.isFinite(view[key]))),
+    'Both sessions must retain numeric view scale/x/y');
+    const originalWork = { ...originalSession }, reloadedWork = { ...reloadedSession };
+    delete originalWork.view; delete reloadedWork.view;
+    assert.deepEqual(reloadedWork, originalWork, 'Answer URL reload must retain blocks, notes, cards and answer state exactly');
+    const canvas = await page.evaluate(() => {
+      const w = __mltt.workspace, host = document.querySelector('#blocklyDiv').getBoundingClientRect();
+      const root = w.getBlocksByType('tt_problem')[0], rect = root.getSvgRoot().getBoundingClientRect();
+      return { scale: w.scale, x: w.scrollX, y: w.scrollY,
+        visible: rect.width > 0 && rect.height > 0 && rect.right > host.left && rect.left < host.right && rect.bottom > host.top && rect.top < host.bottom };
+    });
+    assert(canvas.scale >= 0.35 && canvas.scale <= 1, 'Reloaded canvas is fitted to a usable zoom: ' + canvas.scale);
+    assert(Number.isFinite(canvas.x) && Number.isFinite(canvas.y), 'Reloaded canvas scroll is finite: ' + JSON.stringify(canvas));
+    assert(canvas.visible, 'The problem must remain visible after an answer URL reload');
+    assert.equal(Math.round(canvas.scale * 1e5) / 1e5, reloadedView.scale, 'Session view must describe the actual canvas zoom');
+    assert.equal(Math.round(canvas.x * 1e5) / 1e5, reloadedView.x, 'Session view must describe the actual canvas scroll');
+    assert.equal(Math.round(canvas.y * 1e5) / 1e5, reloadedView.y, 'Session view must describe the actual canvas scroll');
     const visitor = await context.newPage(); visitor.on('pageerror', error => errors.push(error.message));
     await visitor.goto(url);
     await visitor.waitForFunction(() => window.__mltt?.custom && document.querySelector('#viewAnswerBtn')?.textContent === 'Back to work');
@@ -173,6 +227,6 @@ const { chromium } = require('playwright');
     const button = await page.locator('#viewAnswerBtn').boundingBox(); assert(button.x >= 0 && button.x + button.width <= 320);
     await page.screenshot({ path: path.join(require('node:os').tmpdir(), 'mltt-reference-answer.png') });
     assert.deepEqual(errors, []);
-    console.log('PASS: all 19 main-canvas answers, editable checked diagrams, original blocks/notes/view restoration, answer URL reload, mode/reset/locale and dual explanations');
+    console.log('PASS: all ' + course.length + ' main-canvas answers, editable checked diagrams, original blocks/notes/view restoration, answer URL reload, mode/reset/locale and dual explanations');
   } finally { if (browser) await browser.close(); await server.close(); }
 })().then(() => process.exit(0), error => { console.error(error); process.exit(1); });

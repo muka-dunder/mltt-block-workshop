@@ -8,6 +8,7 @@
       'block.varTooltip': 'Local variable. The dropdown only lists binders that are actually in scope.',
       'block.lamTooltip': 'Function. The name is visible only in the body (after the .).',
       'block.piTooltip': 'Dependent function type. x is visible only after →, not in the domain.',
+      'block.arrowTooltip': 'Non-dependent function type: input type on the left, output type on the right.',
       'block.sigmaTooltip': 'Dependent pair type.',
       'block.letTooltip': 'Local definition.',
       'block.givenTooltip': 'A variable from the level context (A, x, p, ...).',
@@ -20,7 +21,8 @@
       'block.annotTooltip': 'Type annotation: write the judgment into the term.',
       'block.reflTooltip': 'Proof of definitional equality.',
       'block.holeTooltip': 'Hole: the expected type is recorded when checking.',
-      'block.ifMessage': 'if %1 then %2 else %3'
+      'block.ifThen': ' then ',
+      'block.ifElse': ' else '
     },
     'zh-CN': {
       'block.noVariables': '∅ 没有变量',
@@ -29,6 +31,7 @@
       'block.varTooltip': '局部变量。下拉菜单只列出当前作用域内的绑定变量。',
       'block.lamTooltip': '函数。名称只在函数体中（点号之后）可见。',
       'block.piTooltip': '依赖函数类型。x 只在 → 之后可见，在定义域中不可见。',
+      'block.arrowTooltip': '非依赖函数类型：左侧为输入类型，右侧为输出类型。',
       'block.sigmaTooltip': '依赖对类型。',
       'block.letTooltip': '局部定义。',
       'block.givenTooltip': '关卡上下文中的变量（A、x、p 等）。',
@@ -41,7 +44,8 @@
       'block.annotTooltip': '类型标注：将类型判断写入项中。',
       'block.reflTooltip': '定义相等的证明。',
       'block.holeTooltip': '空位：检查时会记录预期类型。',
-      'block.ifMessage': '如果 %1 那么 %2 否则 %3'
+      'block.ifThen': ' 则 ',
+      'block.ifElse': ' 否则 '
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -4,6 +4,8 @@ const SERIES = {
   journey: ['主线旅程', 'Journey'],
   functions: ['函数工坊', 'Function workshop'],
   dependent: ['依赖类型', 'Dependent types'],
+  numbers: ['数字与归纳', 'Numbers & induction'],
+  logic: ['逻辑工坊', 'Logic workshop'],
 };
 
 /** Selection uses stable global indices; each series remembers its own last level. */

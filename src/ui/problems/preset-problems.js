@@ -3,6 +3,9 @@ import { toJson } from '../workspace/workspace-tools.js';
 
 const freshId = () => Blockly.utils.idGenerator.genUid();
 const ref = (uid, name) => window.LBM.encodeRef(uid, name);
+// Printing owns de Bruijn offset handling; preset shape decisions must use the same traversal.
+const usesFree = (term, target) => window.MLTTCreatePrinting.usesFree(term, target);
+
 const bindingUid = id => 'b' + id + ':decl';
 const presetCheck = window.MLTT.checkWorkshop({ givens: [], entry: true },
   { type: 'tt_answer', inputs: { TERM: { type: 'tt_zero' } } }, window.LEVELS.cards.map(card => card.declaration));
@@ -37,8 +40,18 @@ export function termState(term, scope) {
     if (!card) throw new Error('Missing preset card: ' + term.name);
     state.type = 'tt_card'; state.fields.CARD = card.id;
   }
-  else if (['pi', 'sigma'].includes(term.t)) {
-    state.type = term.t === 'pi' ? 'tt_pi' : 'tt_sigma';
+  else if (term.t === 'pi') {
+    if (usesFree(term.cod, 0)) {
+      state.type = 'tt_pi';
+      add('DOM', term.dom); add('BODY', term.cod, bind('BODY', [term.name], ['x']));
+    } else {
+      state.type = 'tt_arrow';
+      // The codomain is closed under the arrow's own binder, so resolve its outer
+      // variables through a dummy scope entry even though the block has no binder.
+      add('DOM', term.dom); add('COD', term.cod, scope.concat([{ uid: null, name: '_' }]));
+    }
+  } else if (term.t === 'sigma') {
+    state.type = 'tt_sigma';
     add('DOM', term.dom); add('BODY', term.cod, bind('BODY', [term.name], ['x']));
   } else if (term.t === 'lam') {
     state.type = 'tt_lam'; add('BODY', term.body, bind('BODY', [term.name], ['x']));
@@ -100,10 +113,11 @@ function ensurePreset(workspace, level, problem) {
     parent.getInput(input).connection.connect(block.outputConnection);
   }
   let entry = problem.getInputTargetBlock('TERM');
-  const kind = level.starterBlock ? 'tt_rule_app' : 'tt_judgment';
+  const kind = level.equationLeft ? 'tt_equation' : level.starterBlock ? 'tt_rule_app' : 'tt_judgment';
   if (entry?.type !== kind && !(kind === 'tt_rule_app' && entry?.type === 'tt_rule_judgments')) {
     const old = entry; entry = make(kind); attach(problem, 'TERM', entry);
     if (old && kind === 'tt_judgment') attach(entry, level.inferTerm ? 'TYPE' : 'TERM', old);
+    if (old && kind === 'tt_equation') attach(entry, 'RIGHT', old);
   }
   let conditions = entry.contextChildren();
   let scope = [];
@@ -159,6 +173,8 @@ function ensurePreset(workspace, level, problem) {
       const prior = context.slice(0, level.givens.length + i);
       judgment(entry, input, M.quote(context.length, M.evalTm(M.envOf(prior), level.answerBinders[i].ty)));
     }
+  } else if (level.equationLeft) {
+    fixedExpression(entry, 'LEFT', level.equationLeft);
   } else {
     fixedExpression(entry, level.inferTerm ? 'TERM' : 'TYPE', level.inferTerm || level.goal);
     if ((level.requireBlock || level.requireEliminator) && !level.inferTerm) {
@@ -190,6 +206,14 @@ function ensurePreset(workspace, level, problem) {
       }
       const block = Blockly.serialization.blocks.append(scaffold, workspace);
       attach(entry, 'TERM', block); freeze(block, true, true);
+    }
+  }
+  if (level.answerHoleShadow && !level.starterBlock) {
+    const input = level.equationLeft ? 'RIGHT' : level.inferTerm ? 'TYPE' : 'TERM';
+    if (!entry.getInputTargetBlock(input)) {
+      const hole = workspace.newBlock('tt_hole');
+      hole.initSvg(); hole.render(); hole.setShadow(true);
+      entry.getInput(input).connection.connect(hole.outputConnection);
     }
   }
   return problem;

@@ -16,7 +16,7 @@
   const eliminatorBlockNames = Object.fromEntries(Object.keys(eliminators.definitions).map(name => ['tt_eliminator_' + name, name]));
   const entryChecking = (typeof window === 'undefined' && typeof module === 'object' && module.exports
     ? require('./entry-checking.js') : globalThis.MLTTCreateEntryChecking)(runtime, printing, checking, elabBlock);
-  const { validateEntry, checkExplicitEntry, premiseNames } = entryChecking;
+  const { validateEntry, checkExplicitEntry, premiseNames, openContext, stripContext, hasContext } = entryChecking;
 
   // ---------------- Block JSON -> core terms ----------------
   // j = {type, id, fields:{}, binds:{input:[uid]}, names:{uid:name}, inputs:{input:j}}
@@ -33,7 +33,11 @@
         const name = String(binding.fields?.NAME || '').trim();
         const target = [...scope].reverse().find(entry => entry.name === name);
         if (!target) fail('E_SCOPE', 'A context cannot escape its card', { src: binding.id }, null, 'contextEscapes');
-        aliases.set('b' + binding.id + ':decl', target.uid);
+        const uid = 'b' + binding.id + ':decl';
+        // A legacy answer binder may not carry a UID; adopt this declaration's
+        // UID so the card's own references resolve to the outer binding.
+        if (!target.uid) target.uid = uid;
+        aliases.set(uid, target.uid);
       }
       opts = { ...opts, bindingAliases: aliases };
     }
@@ -85,7 +89,10 @@
         const idx = parseInt((j.fields && j.fields.IDX) || '-1', 10);
         const n = opts.nGivens || 0;
         if (!(idx >= 0 && idx < n)) fail('E_SCOPE', 'This given is not in the current level context', { src }, null, 'givenScope');
-        return Var(scope.length + (n - 1 - idx), src);
+        // Workshop scopes that include the givens need no extra offset; the
+        // binder-only scopes used elsewhere still measure from the answer slot.
+        const pos = opts.givensInScope ? scope.length - 1 - idx : scope.length + (n - 1 - idx);
+        return Var(pos, src);
       }
       case 'tt_nat': return Object.assign({}, NAT, { src });
       case 'tt_bool': return Object.assign({}, BOOL, { src });
@@ -110,6 +117,7 @@
       }
       case 'tt_annot': return Annot(el('TERM'), el('TYPE'), src);
       case 'tt_judgment': return inp('TYPE') ? Annot(el('TERM'), el('TYPE'), src) : el('TERM');
+      case 'tt_equation': return el('RIGHT');
       case 'tt_rule_judgments': return applyRule();
       case 'tt_suc': return Object.assign(SUC(el('N')), { src });
       case 'tt_fst': return Fst(el('P'), src);
@@ -123,6 +131,8 @@
         const uid = binds.BODY && binds.BODY[0];
         return Pi(nameOf(uid), el('DOM'), el('BODY', push(uid)), src);
       }
+      case 'tt_arrow':
+        return Pi('_', el('DOM'), el('COD', scope.concat([{ uid: null, name: '_' }])), src);
       case 'tt_sigma': {
         const uid = binds.BODY && binds.BODY[0];
         return Sigma(nameOf(uid), el('DOM'), el('BODY', push(uid)), src);
@@ -186,8 +196,12 @@
   function checkWorkshop(level, blockJson, declarationBlocks, inspection) {
     declarationBlocks = declarationBlocks || [];
     const declarations = [], symbols = new Map(), dependencies = new Map();
-    const canonical = blockJson?.entryVersion === 2 || entryChecking.hasContext(blockJson) ||
-      (level.entry && blockJson?.type === 'tt_problem' && !Object.hasOwn(blockJson.inputs || {}, 'TYPE'));
+    // A submitted custom requirement still needs the level goal check, so it
+    // takes the non-canonical path even when its card tree is canonical.
+    const hasCustomTarget = Object.prototype.hasOwnProperty.call(level, 'customGoalJson') ||
+      Object.prototype.hasOwnProperty.call(level, 'customInferJson');
+    const canonical = !hasCustomTarget && (blockJson?.entryVersion === 2 || hasContext(blockJson) ||
+      (level.entry && blockJson?.type === 'tt_problem' && !Object.hasOwn(blockJson.inputs || {}, 'TYPE')));
     try {
       const ctx = canonical ? [] : buildCtx(level.givens);
       const binders = canonical ? [] : level.answerBinders || (level.answerBinder ? [level.answerBinder] : []);
@@ -196,11 +210,18 @@
         ctx.push({ name: b.name, ty: evalTm(envOf(ctx), b.ty) });
       }
       const answerUids = blockJson && blockJson.binds && blockJson.binds.TERM || [];
-      const answerScope = binders.map((b, i) => ({
+      // In non-canonical mode ctx already contains the level givens. Mirror them
+      // at the front of the answer scope so ctx and scope stay index-parallel and
+      // a context declaration that redeclares a given aliases that given.
+      const givenScope = canonical ? [] : (level.givens || []).map((g, i) => ({
+        uid: '\u0000given\u0000' + i,
+        name: g.name,
+      }));
+      const answerScope = [...givenScope, ...binders.map((b, i) => ({
         uid: answerUids[i],
         name: blockJson && blockJson.names && blockJson.names[answerUids[i]] || b.name,
-      }));
-      const opts = { nGivens: canonical ? 0 : level.givens.length, symbols };
+      }))];
+      const opts = { nGivens: canonical ? 0 : level.givens.length, givensInScope: !canonical, symbols };
       const names = new Set(ctx.map(c => c.name));
       for (const entry of answerScope) names.add(entry.name);
       const byId = new Map();
@@ -252,14 +273,6 @@
         visiting.delete(id);
       }
       for (const id of byId.keys()) resolve(id);
-      if (Object.prototype.hasOwnProperty.call(level, 'customGoalJson')) {
-        const goal = elabBlock(level.customGoalJson, answerScope, opts);
-        sortOf(ctx, goal);
-        level = { ...level, goal };
-      }
-      if (Object.prototype.hasOwnProperty.call(level, 'customInferJson')) {
-        level = { ...level, inferTerm: elabBlock(level.customInferJson, answerScope, opts) };
-      }
       const used = references(blockJson);
       if (level.customGoalJson) references(level.customGoalJson, used);
       if (level.customInferJson) references(level.customInferJson, used);
@@ -270,17 +283,51 @@
       }
       for (const id of used) includeDependencies(id);
       const assumptions = declarations.filter(d => d.kind !== 'definition' && used.has(d.id));
-      if (canonical) return Object.assign(checkExplicitEntry(blockJson, opts, inspection), { declarations, assumptions, symbols });
-      const entry = blockJson?.inputs?.TERM;
-      const strictEntry = blockJson?.type === 'tt_problem' && !blockJson.inputs?.TYPE;
-      let tm = elabBlock(blockJson, [], { ...opts, answerBinder: !!binders.length });
-      if (strictEntry) validateEntry(entry, ctx, answerScope, opts, level.entry ? undefined : level.inferTerm ? undefined : evalTm(envOf(ctx), level.goal));
-      if (strictEntry && level.inferTerm && entry?.type === 'tt_judgment') {
-        tm = elabBlock(entry.inputs.TYPE, answerScope, opts);
+      let result, tm;
+      let activeCtx = ctx, activeScope = answerScope;
+      let activeOpts = { ...opts, contextual: true };
+      if (canonical) {
+        result = checkExplicitEntry(blockJson, opts, inspection);
+        tm = result.term;
+      } else {
+        const entry = blockJson?.inputs?.TERM;
+        const strictEntry = blockJson?.type === 'tt_problem' && !blockJson.inputs?.TYPE;
+        // The submitted card tree may open its own context even when the
+        // wrapper is not canonical; mirror checkExplicitEntry so requirement
+        // checks see the same bindings as the canonical path.
+        let entryJson = entry;
+        if (entry && hasContext(entry)) {
+          const opened = openContext(entry, ctx, answerScope, activeOpts, true);
+          activeCtx = opened.ctx; activeScope = opened.scope; activeOpts = opened.opts;
+          entryJson = stripContext(entry);
+        }
+        // The entry may introduce the bindings its requirement mentions, so
+        // elaborate the requirement only after the entry context is open.
+        if (Object.prototype.hasOwnProperty.call(level, 'customGoalJson')) {
+          const goal = elabBlock(level.customGoalJson, activeScope, activeOpts);
+          sortOf(activeCtx, goal);
+          level = { ...level, goal };
+        }
+        if (Object.prototype.hasOwnProperty.call(level, 'customInferJson')) {
+          level = { ...level, inferTerm: elabBlock(level.customInferJson, activeScope, activeOpts) };
+        }
+        if (strictEntry) {
+          validateEntry(entryJson, activeCtx, activeScope, activeOpts,
+            level.entry || level.inferTerm || level.equationLeft ? undefined : evalTm(envOf(activeCtx), level.goal));
+        }
+        if (strictEntry && level.inferTerm && entryJson?.type === 'tt_judgment') {
+          tm = elabBlock(entryJson.inputs.TYPE, activeScope, activeOpts);
+        } else if (entryJson) {
+          tm = elabBlock(entryJson, activeScope, activeOpts);
+        } else {
+          // This fallback starts from an empty scope, so it must use the
+          // binder-only given indexing even though the workshop scope has givens.
+          tm = elabBlock(blockJson, [], { ...opts, givensInScope: false, answerBinder: !!binders.length });
+        }
+        result = level.entry
+          ? { ok: true, ctx: activeCtx, inferred: infer(activeCtx, tm) }
+          : checkLevel(level, tm, activeCtx);
       }
-      const result = level.entry
-        ? { ok: true, ctx, inferred: infer(ctx, tm) }
-        : checkLevel(level, tm);
       if (result.ok && level.requireDerivation) {
         let submitted = blockJson.inputs && blockJson.inputs.TERM;
         while (submitted && submitted.type === 'tt_judgment') submitted = submitted.inputs && submitted.inputs.TERM;
@@ -297,7 +344,8 @@
         result.error = new CheckError('E_REQUIRE', 'This level requires the ' + (level.requireBlockName || level.requireEliminator || level.requireBlock) + ' block', null, null, 'requiredBlock', { name: level.requireBlockName || level.requireEliminator || level.requireBlock });
       }
       const output = Object.assign(result, { term: tm, declarations, assumptions, symbols });
-      if (inspection) {
+      // Canonical entries already reported inspection details from checkExplicitEntry.
+      if (!canonical && inspection) {
         const declaration = declarations.find(d => d.id === inspection.id);
         if (declaration) { output.selectedType = declaration.typeText; output.selectedTypeTex = declaration.typeTextTex; }
         else {
@@ -313,14 +361,14 @@
           try {
             if (nestedScope) fail('E_SCOPE', 'Select the complete expression to check its local bindings', { src: inspection.id });
             if (result.ok && (selected === blockJson || selected && selected.id === (blockJson.inputs && blockJson.inputs.TERM && blockJson.inputs.TERM.id))) {
-              const selectedValue = level.inferTerm || level.entry ? infer(ctx, tm) : evalTm(envOf(ctx), level.goal);
-              output.selectedType = showVal(ctx, selectedValue);
-              output.selectedTypeTex = showValTex(ctx, selectedValue);
+              const selectedValue = level.inferTerm || level.entry ? infer(activeCtx, tm) : evalTm(envOf(activeCtx), level.goal);
+              output.selectedType = showVal(activeCtx, selectedValue);
+              output.selectedTypeTex = showValTex(activeCtx, selectedValue);
             } else if (selected) {
-              const selectedTm = selected === blockJson ? tm : elabBlock(selected, answerScope, opts);
-              const selectedValue = infer(ctx, selectedTm);
-              output.selectedType = showVal(ctx, selectedValue);
-              output.selectedTypeTex = showValTex(ctx, selectedValue);
+              const selectedTm = selected === blockJson ? tm : elabBlock(selected, activeScope, activeOpts);
+              const selectedValue = infer(activeCtx, selectedTm);
+              output.selectedType = showVal(activeCtx, selectedValue);
+              output.selectedTypeTex = showValTex(activeCtx, selectedValue);
             }
           } catch (e) { output.selectedError = e; }
         }
@@ -354,7 +402,13 @@
         if (kind === 'application') level.requireRule = 'tt_rule_pi_elim';
       }
     }
-    const answer = { type: 'tt_answer', id: problem && problem.id, inputs: { TERM: problem && problem.inputs && problem.inputs.TERM } };
+    // Keep the wrapper faithful to the submitted problem so its canonical
+    // metadata survives; requirement goals still force the goal-checking path.
+    const answer = { type: 'tt_answer', id: problem && problem.id,
+      ...(problem && problem.entryVersion !== undefined ? { entryVersion: problem.entryVersion } : {}),
+      ...(problem && problem.contextCount !== undefined ? { contextCount: problem.contextCount } : {}),
+      ...(problem && problem.extraState ? { extraState: { ...problem.extraState } } : {}),
+      inputs: { TERM: problem && problem.inputs && problem.inputs.TERM } };
     return checkWorkshop(level, answer, declarations, inspection);
   }
 

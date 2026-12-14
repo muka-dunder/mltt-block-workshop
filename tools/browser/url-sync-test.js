@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
   let browser;
   try {
     await server.listen();
-    browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || 'msedge' });
+    browser = await chromium.launch(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {});
     const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'], viewport: { width: 1440, height: 1000 } });
     const errors = [], page = await context.newPage();
     await page.addInitScript(() => {

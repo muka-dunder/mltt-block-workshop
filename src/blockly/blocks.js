@@ -7,13 +7,18 @@
   const M = global.mathField;
   const t = global.I18N.t;
   if (!global.BlockBinding) throw new Error('Load scope.js before blocks.js');
+  if (!global.MLTTCreatePrinting) throw new Error('Load core/printing.js before blocks.js');
   const { declareBinder, nameField } = global.BlockBinding;
   const { FieldBinderRef, FieldLocalVar } = global;
+  // Labels come from the printing layer so block notation and printed terms cannot drift.
+  const { ELIMINATOR_TEX, ELIMINATOR_TEXT } = global.MLTTCreatePrinting;
   for (const [type, name] of Object.entries(global.MLTT.eliminatorBlockNames)) {
     B.Blocks[type] = {
       init() {
         this.ttEliminator = name;
-        const input = this.appendDummyInput().appendField(name);
+        const tex = ELIMINATOR_TEX[name] || name;
+        const label = ELIMINATOR_TEXT[name] || name;
+        const input = this.appendDummyInput().appendField(M(tex, label));
         if (['ind_sigma', 'J'].includes(name)) input.appendField('A : Type').appendField(new B.FieldNumber(0, 0, Infinity, 1), 'A_LEVEL');
         if (name === 'ind_sigma') input.appendField('B(a) : Type').appendField(new B.FieldNumber(0, 0, Infinity, 1), 'B_LEVEL');
         this.setOutput(true, null); this.setColour('#d7ccc8');
@@ -124,6 +129,19 @@
         lineBreak.setVisible(!inline);
         if (this.rendered) this.render();
       }
+    }
+  };
+
+  // Non-dependent function type A -> B
+  B.Blocks['tt_arrow'] = {
+    init() {
+      this.appendValueInput('DOM');
+      this.appendDummyInput().appendField(M('\\to', '→'));
+      this.appendValueInput('COD');
+      this.setInputsInline(true);
+      this.setOutput(true, null);
+      this.setColour(P.functions);
+      this.setTooltip(() => t('block.arrowTooltip'));
     }
   };
 
@@ -281,16 +299,16 @@
     },
     {
       type: 'tt_absurd', output: null, category: 'empty',
-      parts: [{ tex: '\\mathsf{absurd}', label: 'absurd' }, { input: 'E' }]
+      parts: [{ tex: '\\mathsf{ind}_{0}', label: 'ind_{0}' }, { input: 'E' }]
     },
     {
-      type: 'tt_if', message0: 'if %1 then %2 else %3', messageKey: 'ifMessage',
-      args0: [
-        { type: 'input_value', name: 'B' },
-        { type: 'input_value', name: 'X' },
-        { type: 'input_value', name: 'Y' }
-      ],
-      inputsInline: true, output: null, category: 'bool'
+      type: 'tt_if', output: null, category: 'bool',
+      parts: [
+        { tex: '\\mathsf{ind}_{\\mathsf{Bool}}', label: 'ind_{Bool}' },
+        { input: 'B' },
+        { textKey: 'ifThen' }, { input: 'X' },
+        { textKey: 'ifElse' }, { input: 'Y' }
+      ]
     },
     {
       type: 'tt_hole', output: null, category: 'types', tooltipKey: 'holeTooltip',
@@ -319,6 +337,7 @@
               if (!row) row = this.appendDummyInput();
               if (part.field) row.appendField(part.field(), part.name);
               else if (part.tex) row.appendField(M(part.tex, part.label || part.tex));
+              else if (part.textKey) row.appendField(t('block.' + part.textKey));
               else if (part.text) row.appendField(part.text);
             }
           }

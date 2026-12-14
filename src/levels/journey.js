@@ -4,7 +4,7 @@
   global.MLTTLevelJourney = factory;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (syntax, existing) {
   'use strict';
-  const { v, Uo, pi, sigma, lam, app, pair, id, ref, NATo, ZEROo } = syntax;
+  const { v, Uo, pi, sigma, lam, app, pair, fst, snd, id, natrec, ref, nat, unitrec, absurd, ann, NATo, REFLo, UNITo, STARo, EMPTYo, ZEROo } = syntax;
   const suc = n => ({ nt: 'suc', n });
   const apply = (f, ...args) => args.reduce(app, f);
   const add = (a, b) => apply(ref('add'), a, b);
@@ -14,8 +14,184 @@
   const naturalEquality = (a, b) => id(NATo, a, b);
   const base = { givensRaw: [], newBlocks: [], hints: [] };
   const added = [
+
     {
-      ...base, id: 'journey_pair', title: 'Pack two things', titleZh: '装进两个东西',
+      ...base, id: 'journey_beta', title: 'First computation', titleZh: '第一次计算',
+      tag: 'β computation', tagZh: 'β 计算',
+      story: 'The left side is fixed. Compute (λx. x) y and put the result on the right.',
+      storyZh: '左边已经固定。先算 (λx. x) y，再把算出来的结果填到右边。',
+      givensRaw: [type('A'), { name: 'y', ty: v('A') }],
+      equationLeftRaw: app(ann(lam('x', v('x')), pi('_', v('A'), v('A'))), v('y')),
+      equationLeftTypeRaw: v('A'),
+      solutionRaw: v('y'), solutionText: 'y',
+      palette: ['tt_var'],
+    },
+    {
+      ...base, id: 'journey_iota_unit', title: 'Unit computation', titleZh: '单元类型的计算',
+      tag: 'ι computation', tagZh: 'ι 计算',
+      story: 'The eliminator meets ★, so it reduces to the base case c.',
+      storyZh: '消去子遇到 ★，就会化简成基本情况 c。把 c 填到右边。',
+      givensRaw: [{ name: 'C', ty: pi('_', UNITo, Uo(0)) }, { name: 'c', ty: app(v('C'), STARo) }],
+      equationLeftRaw: unitrec(STARo, v('C'), v('c')),
+      equationLeftTypeRaw: app(v('C'), STARo),
+      solutionRaw: v('c'), solutionText: 'c',
+      palette: ['tt_var'],
+    },
+    {
+      ...base, id: 'journey_delta', title: 'Compute with add', titleZh: '用 add 算一算',
+      tag: 'δ computation', tagZh: 'δ 计算',
+      story: 'add is transparent. Compute 2 + 2 and fill in the result.',
+      storyZh: 'add 是透明的，会真的去算。把 2 + 2 的结果填到右边。',
+      givensRaw: [],
+      equationLeftRaw: add(suc(suc(ZEROo)), suc(suc(ZEROo))),
+      equationLeftTypeRaw: NATo,
+      solutionRaw: suc(suc(suc(suc(ZEROo)))), solutionText: '4',
+      palette: ['tt_zero', 'tt_suc', 'tt_nat'],
+    },
+    {
+      ...base, id: 'journey_eta_fun', title: 'Function eta', titleZh: '函数的 η 规则',
+      tag: 'η computation', tagZh: 'η 规则',
+      story: 'λx. f x does exactly what f does, so they are definitionally equal. Put f on the right.',
+      storyZh: 'λx. f x 和 f 做的是同一件事，所以定义相等。右边填 f。',
+      givensRaw: [type('A'), type('B'), { name: 'f', ty: pi('_', v('A'), v('B')) }],
+      equationLeftRaw: ann(lam('x', app(v('f'), v('x'))), pi('_', v('A'), v('B'))),
+      equationLeftTypeRaw: pi('_', v('A'), v('B')),
+      solutionRaw: v('f'), solutionText: 'f',
+      palette: ['tt_var'],
+    },
+
+    {
+      ...base, id: 'logic_keep_first', title: 'Keep the first', titleZh: '留下第一个',
+      tag: 'Implication', tagZh: '蕴含',
+      story: 'Given A, and then a B, you still have A.',
+      storyZh: '先给你一个 A，再给你一个 B，A 还在。用两个 λ 把它交回去。',
+      givensRaw: [...types],
+      goalRaw: pi('_', v('A'), pi('_', v('B'), v('A'))),
+      solutionRaw: lam('a', lam('b', v('a'))), solutionText: 'λa. λb. a',
+      palette: ['tt_lam', 'tt_var', 'tt_arrow'],
+    },
+    {
+      ...base, id: 'logic_keep_second', title: 'Keep the second', titleZh: '留下第二个',
+      tag: 'Implication', tagZh: '蕴含',
+      story: 'Given A, and then a B, the result is B.',
+      storyZh: '先给你一个 A，再给你一个 B，这次答案取后面的 B。',
+      givensRaw: [...types],
+      goalRaw: pi('_', v('A'), pi('_', v('B'), v('B'))),
+      solutionRaw: lam('a', lam('b', v('b'))), solutionText: 'λa. λb. b',
+      palette: ['tt_lam', 'tt_var', 'tt_arrow'],
+    },
+    {
+      ...base, id: 'logic_modus_ponens', title: 'Use an implication', titleZh: '使用蕴含',
+      tag: 'Modus ponens', tagZh: '肯定前件',
+      story: 'If A holds, and A implies B, then B holds.',
+      storyZh: '如果 A 成立，且 A 能推出 B，那么 B 成立。把 A 喂给规则。',
+      givensRaw: [...types],
+      goalRaw: pi('_', v('A'), pi('_', pi('_', v('A'), v('B')), v('B'))),
+      solutionRaw: lam('a', lam('f', app(v('f'), v('a')))), solutionText: 'λa. λf. f a',
+      palette: ['tt_lam', 'tt_app', 'tt_var', 'tt_arrow'],
+    },
+    {
+      ...base, id: 'logic_syllogism', title: 'Chain two rules', titleZh: '串起两条规则',
+      tag: 'Composition', tagZh: '复合',
+      story: 'A leads to B, B leads to C, so A leads to C.',
+      storyZh: 'A 推出 B，B 推出 C，所以 A 推出 C。把两台机器接起来。',
+      givensRaw: [...types],
+      goalRaw: pi('_', pi('_', v('A'), v('B')), pi('_', pi('_', v('B'), v('C')), pi('_', v('A'), v('C')))),
+      solutionRaw: lam('f', lam('g', lam('a', app(v('g'), app(v('f'), v('a')))))), solutionText: 'λf. λg. λa. g (f a)',
+      palette: ['tt_lam', 'tt_app', 'tt_var', 'tt_arrow'],
+    },
+    {
+      ...base, id: 'logic_and_intro', title: 'Package both', titleZh: '打包两个条件',
+      tag: 'Conjunction intro', tagZh: '合取引入',
+      story: 'A and B together form A × B.',
+      storyZh: '有 A 也有 B，就把它们打包成 A × B。',
+      givensRaw: [...types],
+      goalRaw: pi('_', v('A'), pi('_', v('B'), sigma('_', v('A'), v('B')))),
+      solutionRaw: lam('a', lam('b', pair(v('a'), v('b')))), solutionText: 'λa. λb. ⟨a, b⟩',
+      palette: ['tt_lam', 'tt_pair', 'tt_var', 'tt_sigma'],
+    },
+    {
+      ...base, id: 'logic_and_elim_left', title: 'Take the left half', titleZh: '取出左边',
+      tag: 'Conjunction elim', tagZh: '合取消去',
+      story: 'From a packaged A × B, take out A.',
+      storyZh: '从打包好的 A × B 里取出 A。',
+      givensRaw: [...types],
+      goalRaw: pi('_', sigma('_', v('A'), v('B')), v('A')),
+      solutionRaw: lam('p', fst(v('p'))), solutionText: 'λp. fst p',
+      palette: ['tt_lam', 'tt_fst', 'tt_var', 'tt_sigma'],
+    },
+    {
+      ...base, id: 'logic_and_elim_right', title: 'Take the right half', titleZh: '取出右边',
+      tag: 'Conjunction elim', tagZh: '合取消去',
+      story: 'From a packaged A × B, take out B.',
+      storyZh: '从打包好的 A × B 里取出 B。',
+      givensRaw: [...types],
+      goalRaw: pi('_', sigma('_', v('A'), v('B')), v('B')),
+      solutionRaw: lam('p', snd(v('p'))), solutionText: 'λp. snd p',
+      palette: ['tt_lam', 'tt_snd', 'tt_var', 'tt_sigma'],
+    },
+    {
+      ...base, id: 'logic_true_intro', title: 'Truth is easy', titleZh: '真很容易',
+      tag: 'Truth', tagZh: '真',
+      story: 'From anything, you can conclude truth.',
+      storyZh: '无论手里有什么，都能推出真（单元类型）。',
+      givensRaw: [...types],
+      goalRaw: pi('_', v('A'), UNITo),
+      solutionRaw: lam('a', STARo), solutionText: 'λa. ★',
+      palette: ['tt_lam', 'tt_star', 'tt_var', 'tt_unit'],
+    },
+    {
+      ...base, id: 'logic_false_elim', title: 'From false, anything', titleZh: '从假推出一切',
+      tag: 'Explosion', tagZh: '爆炸原理',
+      story: 'If you have a proof of false, you can conclude anything.',
+      storyZh: '如果你拿到了假（空类型）的证明，就能推出任何结论。',
+      givensRaw: [...types],
+      goalRaw: pi('_', EMPTYo, v('A')),
+      solutionRaw: lam('e', absurd(v('e'))), solutionText: 'λe. absurd e',
+      palette: ['tt_lam', 'tt_absurd', 'tt_var', 'tt_empty'],
+    },
+    {
+      ...base, id: 'logic_contradiction', title: 'No contradiction', titleZh: '不能自相矛盾',
+      tag: 'Negation', tagZh: '否定',
+      story: 'A and not A cannot both hold.',
+      storyZh: 'A 和“非 A”不能同时成立。用 A 去撞非 A。',
+      givensRaw: [...types],
+      goalRaw: pi('_', v('A'), pi('_', pi('_', v('A'), EMPTYo), EMPTYo)),
+      solutionRaw: lam('a', lam('na', app(v('na'), v('a')))), solutionText: 'λa. λna. na a',
+      palette: ['tt_lam', 'tt_app', 'tt_var', 'tt_empty', 'tt_arrow'],
+    },
+    {
+      ...base, id: 'logic_contrapositive', title: 'Contrapositive', titleZh: '逆否命题',
+      tag: 'Negation', tagZh: '否定',
+      story: 'If A implies B, then not B implies not A.',
+      storyZh: 'A 推出 B，那么非 B 推出非 A。',
+      givensRaw: [...types],
+      goalRaw: pi('_', pi('_', v('A'), v('B')), pi('_', pi('_', v('B'), EMPTYo), pi('_', v('A'), EMPTYo))),
+      solutionRaw: lam('f', lam('nb', lam('a', app(v('nb'), app(v('f'), v('a')))))), solutionText: 'λf. λnb. λa. nb (f a)',
+      palette: ['tt_lam', 'tt_app', 'tt_var', 'tt_empty', 'tt_arrow'],
+    },
+    {
+      ...base, id: 'logic_double_neg', title: 'Double negation intro', titleZh: '双重否定引入',
+      tag: 'Negation', tagZh: '否定',
+      story: 'A implies not not A.',
+      storyZh: 'A 成立，就推出“非非 A”。',
+      givensRaw: [...types],
+      goalRaw: pi('_', v('A'), pi('_', pi('_', v('A'), EMPTYo), EMPTYo)),
+      solutionRaw: lam('a', lam('na', app(v('na'), v('a')))), solutionText: 'λa. λna. na a',
+      palette: ['tt_lam', 'tt_app', 'tt_var', 'tt_empty', 'tt_arrow'],
+    },
+    {
+      ...base, id: 'logic_and_curry', title: 'Curry a pair', titleZh: '把序对柯里化',
+      tag: 'Currying', tagZh: '柯里化',
+      story: 'A function on pairs becomes a function of two arguments.',
+      storyZh: '一个吃序对的函数，可以改写成先吃 A 再吃 B 的函数。',
+      givensRaw: [...types],
+      goalRaw: pi('_', pi('_', sigma('_', v('A'), v('B')), v('C')), pi('_', v('A'), pi('_', v('B'), v('C')))),
+      solutionRaw: lam('f', lam('a', lam('b', app(v('f'), pair(v('a'), v('b')))))), solutionText: 'λf. λa. λb. f ⟨a, b⟩',
+      palette: ['tt_lam', 'tt_app', 'tt_pair', 'tt_var', 'tt_sigma'],
+    },
+    {
+      ...base, id: 'journey_pair', title: 'The second slot depends', titleZh: '第二格看第一格',
       tag: 'Dependent pairs', tagZh: '依赖序对',
       story: 'The second piece has a type determined by the first. Pack a and b together.',
       storyZh: '第一格装什么，决定第二格应该装哪种东西。把已经配好的 a 和 b 装进同一个序对吧！',
@@ -54,6 +230,26 @@
       solutionText: 'suc_cong (add k 0) k ih',
       palette: ['tt_app', 'tt_var', 'tt_card', 'tt_zero', 'tt_suc', 'tt_refl'], cardNames: ['add', 'suc_cong', 'add_zero'],
       scaffoldPaths: [['A']],
+    },
+    {
+      ...base, id: 'journey_ind_nat', title: 'Induction with the raw rule', titleZh: '用原始归纳规则',
+      tag: 'Induction', tagZh: '归纳',
+      story: 'Prove add n 0 = n with the raw natural-number eliminator. The motive must mention k: at every number the recursion reaches, you prove the equation for that number.',
+      storyZh: '用原始的自然数消去子证明 add n 0 = n。动机必须提到 k：归纳走到哪个数 k，就证哪个数的等式 add k 0 = k。',
+      answerBindersRaw: [{ name: 'n', ty: NATo }],
+      goalRaw: naturalEquality(add(v('n'), ZEROo), v('n')),
+      goalText: 'Id ℕ (add n 0) n',
+      solutionRaw: natrec(v('n'), 'k', naturalEquality(add(v('k'), ZEROo), v('k')), REFLo,
+        'k', 'ih', apply(ref('suc_cong'), add(v('k'), ZEROo), v('k'), v('ih'))),
+      solutionText: 'ind_{ℕ} n (λk. Id ℕ (add k 0) k) refl (λk. λih. suc_cong (add k 0) k ih)',
+      palette: ['tt_eliminator_ind_nat', 'tt_lam', 'tt_var', 'tt_app', 'tt_card', 'tt_refl'],
+      cardNames: ['add', 'suc_cong'], requireBlock: 'tt_eliminator_ind_nat',
+      hints: [
+        'ind_{ℕ} walks along n and needs four inputs: the number n, a motive, the base case, and the step.',
+        'The motive λk. Id ℕ (add k 0) k must mention k; a motive that ignores k cannot specialize the goal at suc k, and ih would never fit.',
+        'Base case: add 0 0 computes to 0, so refl proves Id ℕ 0 0.',
+        'Step λk. λih.: add (suc k) 0 computes to suc (add k 0), so feed ih to suc_cong to obtain Id ℕ (suc (add k 0)) (suc k).',
+      ],
     },
     {
       ...base, id: 'function_compose', title: 'Connect two functions', titleZh: '函数复合',
@@ -97,17 +293,38 @@
   ];
   const catalog = {
     journey: [
-      ['L0', 'Who are you', '你是谁'], ['L1', 'Return the input', '原样返回'],
-      ['L3', 'Use a function', '使用一个函数'], ['L7', 'The type follows the argument', '类型跟着参数变'],
-      ['L8', 'One little star', '唯一的一颗星'], ['journey_pair'],
-      ['L13', 'Open a package', '拆开一个包裹'], ['journey_nat'], ['journey_double'],
-      ['L15', 'Equality is a type', '相等也是一种类型'], ['L19', 'Use an equality', '相等可以拿来用'], ['journey_induction'],
+      ['L0', 'Who are you', '你是谁'],
+      ['L1', 'Return the input', '原样返回'],
+      ['L3', 'Use a function', '使用一个函数'],
+      ['journey_beta'],
+      ['L7', 'The type follows the argument', '类型跟着参数变'],
+      ['L8', 'One little star', '唯一的一颗星'],
+      ['L9', 'Open unit', '拆开单元'],
+      ['journey_iota_unit'],
+      ['L11', 'From empty, anything', '从空推出一切'],
+      ['L12', 'Pair two things', '打包两个东西'],
+      ['journey_pair'],
+      ['L13', 'Open a package', '拆开一个包裹'],
+      ['L15', 'Equality is a type', '相等也是一种类型'],
     ],
     functions: [
-      ['L2', 'Keep an outer variable', '外层变量'], ['L5', 'Apply one argument first', '多参数与部分应用'],
-      ['function_compose'], ['function_curry'],
+      ['L2', 'Keep an outer variable', '外层变量'], ['L4', 'Two layers', '连续应用'],
+      ['L5', 'Apply one argument first', '多参数与部分应用'], ['L6', 'Infer the type', '推断类型'],
+      ['function_compose'], ['function_curry'], ['journey_eta_fun'],
     ],
-    dependent: [['dependent_constant'], ['dependent_pi'], ['L17', 'An identity for every type', '多态恒等函数']],
+    numbers: [['journey_nat'], ['journey_double'], ['journey_delta'], ['journey_induction'], ['journey_ind_nat']],
+    dependent: [
+      ['dependent_constant'], ['dependent_pi'], ['L17', 'An identity for every type', '多态恒等函数'],
+      ['L14', 'Sigma: snd via ind', '用 ind_sigma 取第二项'], ['L16', 'Universe', '宇宙'],
+      ['L20', 'Types are terms', '类型也是项'], ['L19', 'Use an equality', '相等可以拿来用'],
+      ['L21', 'BOSS: transitivity', '传递性'],
+    ],
+    logic: [['logic_keep_first'], ['logic_keep_second'], ['logic_modus_ponens'], ['logic_syllogism'],
+      ['logic_and_intro'], ['logic_and_elim_left'], ['logic_and_elim_right'], ['logic_true_intro'],
+      ['logic_false_elim'], ['logic_contradiction'], ['logic_contrapositive'],
+      ['L22', 'Triple negation', '三重否定'],
+      ['R0', 'Your first inference', '你的第一张推导'],
+      ['R1', 'Judgments inside a rule', '规则里的判断']],
   };
   const all = [...existing, ...added], byId = new Map(all.map(level => [level.id, level]));
   for (const [series, entries] of Object.entries(catalog)) entries.forEach(([id, title, titleZh], seriesOrder) => {
@@ -115,9 +332,30 @@
     Object.assign(level, { series, seriesOrder, returnSeries: series === 'journey' ? null : 'journey' });
     if (title) Object.assign(level, { title, titleZh });
   });
+
+  // The content lane merged summaries into the long guides for every other
+  // level, so only the short computation lessons keep a concise story override.
+  const concise = {
+    journey_beta: ['The left side is fixed. Compute (λx. x) y and put the result on the right.', '左边已经固定。先算 (λx. x) y，再把算出来的结果填到右边。'],
+    journey_iota_unit: ['The eliminator meets ★, so it reduces to the base case c.', '消去子遇到 ★，就会化简成基本情况 c。把 c 填到右边。'],
+    journey_delta: ['add is transparent. Compute 2 + 2 and fill in the result.', 'add 是透明的，会真的去算。把 2 + 2 的结果填到右边。'],
+    journey_eta_fun: ['λx. f x does exactly what f does, so they are definitionally equal. Put f on the right.', 'λx. f x 和 f 做的是同一件事，所以定义相等。右边填 f。'],
+  };
+  for (const [id, [story, storyZh]] of Object.entries(concise)) {
+    const level = byId.get(id); if (level) Object.assign(level, { story, storyZh });
+  }
+  for (const id of ['L0', 'L1', 'L3', 'journey_beta', 'L7', 'L8', 'journey_iota_unit', 'journey_delta', 'journey_eta_fun']) {
+    const level = byId.get(id); if (level) level.answerHoleShadow = true;
+  }
+  for (const id of ['L0', 'L1', 'L3', 'journey_beta']) { const level = byId.get(id); if (level) level.showTermTypeHints = true; }
   byId.get('L1').recommendedBranch = 'functions';
   byId.get('L3').recommendedBranch = 'functions';
   byId.get('L7').recommendedBranch = 'dependent';
+  byId.get('L15').recommendedBranch = 'numbers';
+  byId.get('journey_eta_fun').recommendedBranch = 'dependent';
+  byId.get('journey_ind_nat').recommendedBranch = 'dependent';
+  byId.get('L21').recommendedBranch = 'logic';
+  byId.get('R1').recommendedBranch = 'functions';
   Object.assign(byId.get('L13'), {
     answerBindersRaw: [type('A'), family, { name: 'p', ty: sigma('x', v('A'), app(v('B'), v('x'))) }],
     goalRaw: v('A'), goalText: 'A',

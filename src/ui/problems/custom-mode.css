@@ -1,1 +1,22 @@
 #modeSelect { max-width: 145px; }
+
+.custom-empty {
+  position: absolute;
+  top: 110px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(360px, 85%);
+  max-width: 360px;
+  padding: 16px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+  pointer-events: none;
+  z-index: 5;
+}
+.custom-empty p { margin: 0 0 12px; pointer-events: auto; }
+.custom-empty button { pointer-events: auto; margin-top: 6px; }

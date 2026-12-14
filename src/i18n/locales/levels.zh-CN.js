@@ -126,6 +126,11 @@
       title: '三重否定', tag: '直觉主义与经典逻辑',
       story: '¬P 即 P → 0。三重否定消去在直觉主义逻辑中成立；真正无法证明的是双重否定消去 not not P → P。',
       hints: ['先将 not P 展开为 P → 0；目标变成 ((P→0)→0)→0 蕴含 P→0。', '引入两个 λ：λh. λp.；现在需要构造 0。', 'h 需要一个 (P→0)→0，也就是“给我一个 P→0，我就给你 0”：写出 λk. k p。']
+    },
+    journey_ind_nat: {
+      title: '用原始归纳规则', tag: '归纳',
+      story: '用原始的自然数消去子证明 add n 0 = n。动机必须提到 k：归纳走到哪个数 k，就证哪个数的等式 add k 0 = k。',
+      hints: ['ind_{ℕ} 沿着 n 走一遍，需要四样东西：自然数 n、动机、起点和接力步。', '动机 λk. Id ℕ (add k 0) k 必须提到 k；不依赖 k 的动机无法在 suc k 处把目标变成 ih 能用的形状。', '起点：add 0 0 会算成 0，所以 refl 就能证明 Id ℕ 0 0。', '接力 λk. λih.：add (suc k) 0 会算成 suc (add k 0)，把 ih 交给 suc_cong，就得到 Id ℕ (suc (add k 0)) (suc k)。']
     }
   };
   if (typeof module === 'object' && module.exports) module.exports = LEVELS_ZH_CN;

@@ -2,6 +2,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const { chooseLanguage } = require('./header-controls.cjs');
 
 (async () => {
   const { createServer } = await import('vite');
@@ -9,12 +10,13 @@ const { chromium } = require('playwright');
   let browser;
   try {
     await server.listen();
-    browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || 'msedge' });
+    browser = await chromium.launch(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {});
     const page = await browser.newPage({ viewport: { width: 1440, height: 950 } });
     const errors = []; page.on('pageerror', error => errors.push(error.message));
     await page.goto('http://127.0.0.1:' + server.httpServer.address().port);
     await page.waitForFunction(() => window.__mltt?.workspace);
-    await page.selectOption('#languageSelect', 'zh-CN');
+    await chooseLanguage(page, 'zh-CN');
+    await page.evaluate(() => { document.querySelector('.header-settings').open = false; });
     await page.selectOption('#modeSelect', 'custom');
     const ids = await page.evaluate(() => {
       const w = __mltt.workspace, registry = Blockly.ContextMenuRegistry.registry;

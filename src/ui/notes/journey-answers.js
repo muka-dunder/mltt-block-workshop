@@ -52,14 +52,14 @@ Click f, x, and the enclosing application block on the canvas to watch the type 
     'zh-CN': `冒号右边的答案槽里填的是 B a——一块用应用积木把类型族 B 和参数 a 组合起来的类型表达式！为什么这里要填写一个“应用”呢？
 
 1. 先看 B 的类型：B : A → Type 0，说明 B 是一台“吃进一个 A，吐出一个具体类型”的类型族机器。
-2. 再看 f 的类型：f : Π (x : A) → B x，说明当你把任意参数 x 交给 f 时，返回值的类型会跟着变成 B x。
+2. 再看 f 的类型：f : Π x : A. B x，说明当你把任意参数 x 交给 f 时，返回值的类型会跟着变成 B x。
 3. 代入实际参数 a：题目左边的给定项 f a 把具体参数 a 喂给了 f，所以返回值类型里的 x 也要同步替换成 a，得到具体类型 B a！
 
 为什么不能只填一个单独的 B？因为单独的 B 还是一台没收到参数的类型族（类型为 A → Type 0），只有用应用积木把 a 传给它，得到的 B a 才真正是一个具体类型（Type 0）。对比冒号两边：左边的 f a 是项层面的应用，右边的 B a 是类型层面的应用，参数不仅参与计算，也参与决定结果的类型！`,
     en: `The missing type on the right of the colon is B a—built with an application block combining the type family B and the argument a! Let's trace why:
 
 1. Check B's declaration: B : A → Type 0 means B is a type family that takes an A and returns a concrete type.
-2. Check f's dependent type: f : Π (x : A) → B x means the return type depends on whichever argument x is passed to f.
+2. Check f's dependent type: f : Π x : A. B x means the return type depends on whichever argument x is passed to f.
 3. Substitute the actual argument a: in the given term f a on the left, f is applied to a, so replacing x with a in B x tells us that f a has type B a!
 
 Why isn't bare B enough? Alone, B is still a family waiting for an input (with type A → Type 0). Applying B to a produces the concrete type B a (in Type 0). Compare both sides of the colon: f a is application at the term level, and B a is application at the type level—the argument shapes both the value and its type!`
@@ -83,14 +83,14 @@ Note that having one canonical constructor doesn't mean ★ is the only expressi
   journey_pair: {
     'zh-CN': `参考答案是 ⟨a, b⟩。通过配对积木，我们把两件相互关联的材料装进了同一个依赖序对里：
 
-1. 目标类型是 Σ (x : A) × B x，它规定第一格（x）必须具有类型 A。条件区里的 a : A 正好符合这个要求，所以我们把 a 放进第一格。
+1. 目标类型是 Σ x : A. B x，它规定第一格（x）必须具有类型 A。条件区里的 a : A 正好符合这个要求，所以我们把 a 放进第一格。
 2. 一旦第一格确定放进了 a，第二格要求的类型 B x 就随之代入变成 B a！
 3. 条件区里恰好准备了 b : B a，刚好严丝合缝地满足第二格的要求，于是 ⟨a, b⟩ 就构造完成了！
 
 这就是“依赖序对”的精妙之处：第二格的类型不是一成不变的，而是跟着第一格填进去的值同步变化。检查器也确实会先核对第一格，再把第一格的值代入第二格的类型去做检验。如果第二格类型始终固定（不依赖第一格），那就是常见的普通积类型 A × B 啦。`,
     en: `The reference answer is ⟨a, b⟩, packaging two related pieces of data into one dependent pair:
 
-1. The goal Σ (x : A) × B x requires the first slot (named x) to have type A, and a : A from the context fits.
+1. The goal Σ x : A. B x requires the first slot (named x) to have type A, and a : A from the context fits.
 2. Once a is placed in the first slot, the required type B x for the second slot automatically specializes to B a!
 3. The supplied b : B a matches that requirement, completing the pair ⟨a, b⟩.
 
@@ -119,14 +119,14 @@ Named theorem cards tidy up fixed wiring without hiding any new rules—everythi
 2. suc 接收任何自然数，并产出它的下一个自然数（后继）；既然 0 属于 ℕ，suc 0 自然也属于 ℕ！
 3. 把 0 放进 suc 里，目标类型 ℕ 就顺利通过检查啦。
 
-如果再往外多套一层 suc，就得到 suc (suc 0)（即 2），继续套下去就能搭出 3、4……（其实只要输入任意合法的自然数表达式，检查都会通过，参考答案只是选择了最简洁的一步）。这种构造方式让每个自然数自带“出生履历”，下一关的递归就要顺着这层层台阶来自动工作！`,
+如果再往外多套一层 suc，就得到 suc (suc 0)（即 2），继续套下去就能搭出 3、4……（其实只要输入任意合法的自然数表达式，检查都会通过，参考答案只是选择了最简洁的一步）。这种构造方式让每个自然数自带“出生履历”；在“重复工作（Repeat the work）”一课里，递归就要顺着这层层台阶来自动工作！`,
     en: `The reference answer is suc 0—the natural number 1. With the outer suc already placed on the canvas, inserting the starting point 0 completes one step forward:
 
 1. 0 : ℕ is the starting constructor for natural numbers.
 2. suc takes any natural number and constructs its successor, so since 0 has type ℕ, suc 0 also has type ℕ!
 3. Plugging 0 into suc satisfies the goal ℕ.
 
-Wrapping another suc around it gives suc (suc 0) (which is 2), and stacking more builds 3, 4, and beyond (any valid natural number in the slot passes checking; the reference answer picks the simplest step). Because every number records its own step-by-step construction, recursion in the next level can follow those steps automatically!`
+Wrapping another suc around it gives suc (suc 0) (which is 2), and stacking more builds 3, 4, and beyond (any valid natural number in the slot passes checking; the reference answer picks the simplest step). Because every number records its own step-by-step construction, recursion in “Repeat the work” can follow those steps automatically!`
   },
   journey_double: {
     'zh-CN': `后继分支里填入的是 suc (suc ih)，完整答案写成 repeat_nat n 0 (λk. λih. suc (suc ih))。因为待处理的数字 n 已经在 Γ 里了，这关直接算出它的结果，不用先在外面套一层 λn。
@@ -153,14 +153,14 @@ Right-click repeat_nat (“View type and construction…”) to see ind_nat insi
 1. 双向类型检查的功劳：题目已经在冒号右边规定好了目标类型 Id A a a（在类型 A 中，比较左边 a 和右边 a）。检查器检验 refl 时，会自动去核对左右两端是否相等！
 2. 区分对象、命题与证明：a 是被比较的“对象”，Id A a a 是写出“a = a”的“命题类型”，而 refl 才是这个等式成立的“证明项”。题目要的是证明项，当然放 refl！
 
-一个小预告：refl 的本领比看起来还要大——只要等式两边在“计算之后”会变成同一个表达式（比如 2 + 2 算出来就是 4），检查器也都能直接用 refl 通过！而在下一关里，我们就要拿着相等证明去办一件超酷的事：跨类型搬运数据！`,
+一个小预告：refl 的本领比看起来还要大——只要等式两边在“计算之后”会变成同一个表达式（比如 2 + 2 算出来就是 4），检查器也都能直接用 refl 通过！在“相等可以拿来用（Transport）”一课里，我们就会拿着相等证明去办一件超酷的事：跨类型搬运数据！`,
     en: `The reference answer is just a single block: refl (short for “reflexivity”—everything equals itself).
 
 Why doesn't refl need any slots filled to prove Id A a a?
 1. Bidirectional checking handles it: the goal type Id A a a on the right of the colon tells the checker which type A and endpoints a, a are being compared, so checking refl automatically verifies that both sides match!
 2. Object vs. proposition vs. proof: a is the object being compared, Id A a a is the equality proposition (a type), and refl is the proof term inhabiting it.
 
-One neat bonus: refl isn't limited to expressions that look identical character-for-character—whenever both sides compute to the same result (like 2 + 2 and 4), refl proves them equal too! Next, we'll put an equality proof to work transporting data between types.`
+One neat bonus: refl isn't limited to expressions that look identical character-for-character—whenever both sides compute to the same result (like 2 + 2 and 4), refl proves them equal too! In “Use an equality” (Transport), we'll put an equality proof to work transporting data between types.`
   },
   L19: {
     'zh-CN': `最后一个材料槽里填入了 b，完整答案是 transport A B x y p b。原本住在房间 B x 里的 b，经过相等桥梁 p : Id A x y 的搬运，稳稳变成了属于 B y 的结果！
@@ -170,7 +170,7 @@ One neat bonus: refl isn't limited to expressions that look identical character-
 2. p（桥梁）：提供“x 与 y 相等”的证据 Id A x y；
 3. b（起点货物）：真正要被运过去的实物，类型为 B x。
 
-好奇 transport 卡片里面藏着什么吗？右键选择“查看类型与构造…”，你会看到它展开成：J A x (λw. λq. B w) b y p。其中的目标族 λw. λq. B w 规定“到了任意位置 w，就要交出一个 B w”；而当终点刚好停在起点 x、相等证据是 refl 时，起点处的 b 就已经够用了！等式消去子 J 正是把“起点 x 处已有的材料 b”沿着任意相等证明 p 推广到终点 y，从而安全地交出 B y。`,
+好奇 transport 卡片里面藏着什么吗？右键选择“查看类型与构造…”，你会看到它展开成等式消去子 ind_eq（通常简记为 J，积木上显示为 ind_{=}）的应用：J A x (λw. λq. B w) b y p。其中的目标族 λw. λq. B w 规定“到了任意位置 w，就要交出一个 B w”；而当终点刚好停在起点 x、相等证据是 refl 时，起点处的 b 就已经够用了！ind_eq 正是把“起点 x 处已有的材料 b”沿着任意相等证明 p 推广到终点 y，从而安全地交出 B y。`,
     en: `The final cargo slot is filled with b, completing transport A B x y p b. Starting from b : B x, the equality bridge p : Id A x y carries it safely into B y!
 
 Three distinct roles work together here—each has its own type and cannot be swapped:
@@ -178,7 +178,7 @@ Three distinct roles work together here—each has its own type and cannot be sw
 2. p (the bridge): supplies evidence Id A x y that x and y are equal;
 3. b (the starting cargo): the actual item of type B x to be carried across.
 
-Right-click transport and choose “View type and construction…” to peek inside: you will see J A x (λw. λq. B w) b y p. Its motive λw. λq. B w asks for an item of B w at any destination w; in the base case where the destination is still x with proof refl, the starting item b already fits! The equality eliminator J extends that base construction along the bridge p to yield a term in B y.`
+Right-click transport and choose “View type and construction…” to peek inside: you will see an application of the equality eliminator ind_eq (usually abbreviated J; shown on the block as ind_{=}), namely J A x (λw. λq. B w) b y p. Its motive λw. λq. B w asks for an item of B w at any destination w; in the base case where the destination is still x with proof refl, the starting item b already fits! ind_eq extends that base construction along the bridge p to yield a term in B y.`
   },
   journey_induction: {
     'zh-CN': `最后的证据槽里填入了 ih，完成后的式子是 suc_cong (add k 0) k ih！让我们一步步看清这条“归纳接力”是如何精准命中目标的：
@@ -219,7 +219,7 @@ Keep both lessons in mind: scopes nest so outer declarations stay visible inside
 2. 观察一次应用的结果：手头的 x 恰好具有类型 A。用应用积木把 x 喂给 f 后，消耗掉了第一段箭头 A → ...，于是 f x 的类型正好就成了 B → C！
 3. 直接作为答案提交：既然 f x 本身就已经是题目要的 B → C 函数，就不用画蛇添足再去包一层 λ 了。
 
-这种“先交出一部分参数、把剩下的计算留成一台新函数”的做法，就是“部分应用（Partial Application）”。它和下一关要学的“柯里化”是一对好兄弟：柯里化研究怎样把“接收序对”的接口改造成“分步收参数”；本关则练习直接使用这种分步接收参数的函数！`,
+这种“先交出一部分参数、把剩下的计算留成一台新函数”的做法，就是“部分应用（Partial Application）”。它和“柯里化（Change the way arguments arrive）”是一对好兄弟：柯里化研究怎样把“接收序对”的接口改造成“分步收参数”；本课则练习直接使用这种分步接收参数的函数！`,
     en: `Look at the completed answer: just a single application block f x, with no λ needed! Why is one application already enough for the goal B → C?
 
 1. Group arrows to the right: f has type A → B → C, which means A → (B → C)—it takes an A and returns a function of type B → C.
@@ -270,7 +270,7 @@ From the outside, the new machine accepts A and B one after another; on the insi
 2. 走进函数体后，目标变成了 Type 0——这次它要的不是属于 A 的某个对象，而是一个“住在 Type 0 里的类型”！
 3. 条件区给的 A : Type 0 恰好就是一个合法的类型，直接把 A 返回出去，就得到“无论输入谁，永远返回类型 A”的常量类型族。
 
-把它和主线的恒等函数 λx. x 放在一起对比特别有意思：恒等函数返回收到的项，常量类型族返回固定的类型；两者用的都是同一块 λ 积木，只是目标类型引导我们交出了不同角色的东西。这也说明“类型族”并没有什么神秘语法，它就是返回类型为 Type 0 的普通函数！`,
+把它和普通的恒等函数 λx. x 放在一起对比特别有意思：恒等函数返回收到的项，常量类型族返回固定的类型；两者用的都是同一块 λ 积木，只是目标类型引导我们交出了不同角色的东西。这也说明“类型族”并没有什么神秘语法，它就是返回类型为 Type 0 的普通函数！`,
     en: `The answer is λ_. A. The underscore _ simply marks an unused parameter—renaming it to x or any valid name behaves identically.
 
 Let's see why a function can return a type just as easily as a value:
@@ -281,7 +281,7 @@ Let's see why a function can return a type just as easily as a value:
 Compare λ_. A with the identity λx. x: one returns its received term, while the other returns a fixed type. Both use ordinary λ blocks, guided by their different goal types—showing that a “type family” is simply an ordinary function whose return type is Type 0!`
   },
   dependent_pi: {
-    'zh-CN': `冒号右边的答案槽里拼出了一整张 Π 类型：Π (x : A) → B x。这次由你自己组装出了函数 f 所承诺的“依赖接口”！
+    'zh-CN': `冒号右边的答案槽里拼出了一整张 Π 类型：Π x : A. B x。这次由你自己组装出了函数 f 所承诺的“依赖接口”！
 
 我们逐个位置核对一下这张 Π 卡片：
 1. 输入类型槽填 A：说明这台函数接收类型为 A 的参数（这里起名为 x）。
@@ -289,7 +289,7 @@ Compare λ_. A with the identity λx. x: one returns its received term, while th
 3. 结果类型槽填 B x：用应用积木把类型族 B : A → Type 0 应用于刚才那个新参数 x，就能表达“当输入是 x 时，输出必须具有类型 B x”。
 
 记住 Π 和 λ 的分工：Π 用来写“函数的类型（接口说明书）”，λ 用来写“函数的实现（机器内部怎么算）”；本关空槽在冒号右边，所以要填 Π。顺便一提，参数名不一定要叫 x，只要右边引用的确实是这张 Π 卡片自己绑定的那个参数，把名字统一换成 y 也表达完全相同的依赖类型！`,
-    en: `In the type slot on the right of the colon, the answer is the dependent function type Π (x : A) → B x—the exact interface promised by f!
+    en: `In the type slot on the right of the colon, the answer is the dependent function type Π x : A. B x—the exact interface promised by f!
 
 Let's check every slot of the Π block:
 1. Input-type slot gets A: specifies that the parameter (named x here) has type A.
@@ -299,19 +299,105 @@ Let's check every slot of the Π block:
 Remember the roles of Π and λ: Π writes a function's TYPE (its specification), while λ builds a function TERM (its implementation). Because the empty slot is on the right of the colon, it needs Π. Note too that the parameter doesn't have to be called x—renaming both occurrences consistently to y defines the very same type, as long as the result refers to the parameter bound by this Π!`
   },
   L17: {
-    'zh-CN': `答案是 λA. λx. x——把“类型”也当成第一个参数收进来的多态恒等函数！看看两层 λ 是怎样步步兑现目标 Π (A : Type 0) → A → A 的：
+    'zh-CN': `答案是 λA. λx. x——把“类型”也当成第一个参数收进来的多态恒等函数！看看两层 λ 是怎样步步兑现目标 Π A : Type 0. A → A 的：
 
 1. 外层 λ 接收类型 A : Type 0：收下类型 A 后，剩下的目标变成了 A → A——注意这里的 A 已经不再是固定某个字母，而是刚刚收进来的那个具体类型参数！
 2. 第二层 λ 接收项 x : A：既然已经知道了这次处理的是类型 A，检查器就自动确定第二个参数 x 的类型正是 A。
 3. 直接返回 x：既然要求交出一个 A，把刚收到的 x 原封不动交还即可！
 
 体会一下两层矢量的区别：外层 Π 是“依赖的”，因为后面的整个类型 A → A 都引用了第一参数 A；而内层 A → A 的返回类型不再依赖具体传进来的 x，所以简写成普通箭头。整道题依然只用了最基础的 λ 与变量引用——让已有积木也能直接接收、返回类型，正是依赖类型强大表达力的源泉！`,
-    en: `The answer is λA. λx. x—the polymorphic identity function that accepts a type as its first argument! Let's trace how the two λ layers fulfill Π (A : Type 0) → A → A:
+    en: `The answer is λA. λx. x—the polymorphic identity function that accepts a type as its first argument! Let's trace how the two λ layers fulfill Π A : Type 0. A → A:
 
 1. Outer λ receives the type A : Type 0: once A is bound, the remaining goal becomes A → A, referring directly to whichever type A was passed in!
 2. Inner λ receives x : A: knowing the first argument is A, the checker assigns the second parameter x type A.
 3. Return x: inside the innermost body, x : A matches the expected result type A, completing the function!
 
 Notice the contrast between the two levels: the outer Π is dependent because the rest of the type A → A mentions A, whereas the inner arrow A → A does not depend on the specific element x. Only ordinary λs and variables were needed—letting the same building blocks operate on types as well as values is where dependent type theory gets its power!`
+  },
+  journey_ind_nat: {
+    'zh-CN': `一句话：答案是 ind_nat n [k. Id ℕ (add k 0) k] refl [λk. λih. suc_cong (add k 0) k ih]；逐层核对动机、起点和接力即可。
+
+1. 把 n 交给 ind_nat：ind_nat 会沿用 n 的构造历史，从 0 一路走到 n。目标在每一步都按动机变化。
+2. 动机 λk. Id ℕ (add k 0) k：k = 0 时给出 Id ℕ (add 0 0) 0；k = suc k 时给出 Id ℕ (add (suc k) 0) (suc k)。因为动机提到了 k，每个阶段的目标才跟着变化。
+3. 起点 refl：add 0 0 按定义算成 0，目标变成 Id ℕ 0 0；两边都是 0，refl 直接通过。
+4. 接力 λk. λih. suc_cong (add k 0) k ih：
+   • ih : Id ℕ (add k 0) k；
+   • add (suc k) 0 按定义算成 suc (add k 0)；
+   • suc_cong 把 ih 两边同时套上 suc，得到 Id ℕ (suc (add k 0)) (suc k)；
+   • 这正好就是动机在 suc k 处要求的目标。
+5. 为什么动机不能省掉 k：如果写成常量动机，接力步骤的目标就不会变成“suc k 的等式”，ih 的端点也对不上；归纳就会卡住。动机提到 k，正是让归纳假设在下一步“接得上”的关键。
+
+完整式子就是参考答案：
+ind_nat n [k. Id ℕ (add k 0) k] refl [λk. λih. suc_cong (add k 0) k ih]
+它和 add_zero 卡片内部是同一份证明；这里只是把打包好的卡片拆开，亲手拼一遍。`,
+    en: `In one line: the answer is ind_nat n [k. Id ℕ (add k 0) k] refl [λk. λih. suc_cong (add k 0) k ih]; check the motive, base, and step layer by layer.
+
+1. Feed n to ind_nat: ind_nat follows n's construction history from 0 all the way up to n, changing the goal at each step according to the motive.
+2. Motive λk. Id ℕ (add k 0) k: at k = 0 it gives Id ℕ (add 0 0) 0; at k = suc k it gives Id ℕ (add (suc k) 0) (suc k). Because the motive mentions k, the goal changes from stage to stage.
+3. Base refl: add 0 0 computes by definition to 0, so the goal becomes Id ℕ 0 0; both sides are 0, and refl passes immediately.
+4. Step λk. λih. suc_cong (add k 0) k ih:
+   • ih : Id ℕ (add k 0) k;
+   • add (suc k) 0 computes by definition to suc (add k 0);
+   • suc_cong applies suc to both sides of ih, producing Id ℕ (suc (add k 0)) (suc k);
+   • that is exactly the motive's goal at suc k.
+5. Why the motive cannot drop k: with a constant motive, the step's goal would never become the equation at suc k, and the endpoints of ih would not line up; the induction would stall. Mentioning k is precisely what lets the induction hypothesis connect to the next step.
+
+The full expression is the reference answer:
+ind_nat n [k. Id ℕ (add k 0) k] refl [λk. λih. suc_cong (add k 0) k ih]
+It is the same proof packaged inside the add_zero card; here you unpack the card and assemble it by hand.`
+  },
+  L20: {
+    'zh-CN': `一句话：答案是 λA. refl。
+
+1. 目标 Π A : Type 0. Id (Type 0) A A：先用 λ 收下类型 A : Type 0。
+2. 函数体目标 Id (Type 0) A A：这是“在 Type 0 里 A 与 A 相等”的命题类型。
+3. 两边都是同一个项 A，所以 refl 直接证明。检查器不需要计算，只需要确认两个端点定义相等。
+4. 注意 Id 的第一个参数是 Type 0，不是 A：A 是被比较的端点，而 Type 0 是端点所在的类型（A : Type 0）。这正是“类型也是项”的体现：A 作为 Type 0 的元素，可以像普通项一样被 Id 比较。
+5. 为什么不是 Type 1？Type 0 自己住在 Type 1，但这里比较的是 Type 0 里的两个项 A 和 A，所以比较类型是 Type 0。要比较 Type 0 和 Type 0，才会用到 Id (Type 1) (Type 0) (Type 0)。`,
+    en: `In one line: the answer is λA. refl.
+
+1. Goal Π A : Type 0. Id (Type 0) A A: use λ to receive the type A : Type 0.
+2. Body goal Id (Type 0) A A: the proposition “inside Type 0, A equals A”.
+3. Both sides are the same term A, so refl proves it directly. The checker does not need to compute; it only checks that the two endpoints are definitionally equal.
+4. Note that the first argument of Id is Type 0, not A: A is an endpoint being compared, while Type 0 is the type those endpoints live in (A : Type 0). This is exactly “types are terms”: A, as an element of Type 0, can be compared by Id just like an ordinary term.
+5. Why not Type 1? Type 0 itself lives in Type 1, but here we compare the two Type-0 terms A and A, so the comparison type is Type 0. Comparing Type 0 with Type 0 would use Id (Type 1) (Type 0) (Type 0).`
+  },
+  L21: {
+    'zh-CN': `一句话：答案是 ind_eq (a := y; C := λw r. Id A x w; d := p; b := z; p := q)，一次消去 q、以 p 为起点证据，得到 Id A x z。
+
+1. 目标 Id A x z：x、y、z 都是 A 里的抽象点，p : Id A x y，q : Id A y z。
+2. 选择消去 q：q 的起点是 y、终点是 z。把起点钉在 y，动机写成 λw r. Id A x w，意思是“走到任意终点 w，仍要证明 x = w”。
+3. 起点证据 d := p：在 w = y 处，动机变成 Id A x y，正好由 p 提供。这里 p 虽然是另一条相等证据，但它在 q 的起点处确实是一份合法的基础材料。
+4. 终点 b := z、证据 p := q：把 q 交给 ind_eq 后，动机实例化成 Id A x z，正好是目标。
+5. 结果：ind_eq (a := y; C := λw r. Id A x w; d := p; b := z; p := q) : Id A x z。
+6. 为什么不能只交 refl：refl 只能证明 Id A x x 这种两端相同的等式；要从 x = y 和 y = z 得到 x = z，必须让等式消去子把 p 沿着 q 搬运。两条相等都用上了：p 是起点证据，q 是消去所沿的路径。`,
+    en: `In one line: the answer is ind_eq (a := y; C := λw r. Id A x w; d := p; b := z; p := q): eliminate q once with p as the base evidence to obtain Id A x z.
+
+1. Goal Id A x z, where x, y, and z are abstract points of A, p : Id A x y, and q : Id A y z.
+2. Choose q to eliminate: q starts at y and ends at z. Fix the base point at y and write the motive λw r. Id A x w, meaning “at any destination w, still prove x = w”.
+3. Base evidence d := p: at w = y the motive becomes Id A x y, which p provides exactly. Although p is a separate equality proof, it is a legitimate base material at q's starting point.
+4. Endpoint b := z and proof p := q: after handing q to ind_eq, the motive specializes to Id A x z—exactly the goal.
+5. Result: ind_eq (a := y; C := λw r. Id A x w; d := p; b := z; p := q) : Id A x z.
+6. Why not just submit refl: refl only proves equations whose endpoints are already the same, such as Id A x x. Getting x = z from x = y and y = z requires the equality eliminator to carry p along q. Both equalities are used: p is the base evidence and q is the path along which we eliminate.`
+  },
+  L22: {
+    'zh-CN': `一句话：答案是 λh. λp. h (λk. k p)。
+
+1. 展开否定：¬P 就是 P → 0，所以 h : ((P → 0) → 0) → 0，目标 ¬P 是 P → 0。
+2. 先用 λh 收下 h，再用 λp 收下 p : P；此时目标变成 0。
+3. h 需要一份 (P → 0) → 0 才能给出 0。我们构造 λk. k p：给定 k : P → 0，把 p : P 喂给 k，就得到 k p : 0。
+4. 把这份函数交给 h：h (λk. k p) : 0，目标完成。
+5. 为什么不是 h p？h 的参数类型是 (P → 0) → 0，而 p 的类型是 P，类型对不上；必须先把 p 包装成“给定 P → 0 就返回 0”的函数。
+6. 为什么不是直接返回 p？p : P，而当前目标是 0，类型也不对。
+7. 这证明了 ¬¬¬P → ¬P；它并不证明 ¬¬P → P（双重否定消去），后者在直觉主义逻辑里不能这样构造。`,
+    en: `In one line: the answer is λh. λp. h (λk. k p).
+
+1. Expand negation: ¬P is P → 0, so h : ((P → 0) → 0) → 0 and the goal ¬P is P → 0.
+2. Use λh to receive h, then λp to receive p : P; the goal is now 0.
+3. h needs a term of type (P → 0) → 0 before it can give 0. Build λk. k p: given k : P → 0, feed p : P to k to get k p : 0.
+4. Hand that function to h: h (λk. k p) : 0, completing the goal.
+5. Why not h p? h expects (P → 0) → 0, but p has type P, so the types do not match; p must first be packaged as “given P → 0, return 0”.
+6. Why not return p directly? p : P while the current goal is 0, so the types do not match either.
+7. This proves ¬¬¬P → ¬P; it does not prove ¬¬P → P (double-negation elimination), which cannot be constructed this way in intuitionistic logic.`
   },
 };

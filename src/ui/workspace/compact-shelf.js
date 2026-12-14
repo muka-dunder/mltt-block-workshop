@@ -5,7 +5,9 @@ export function installCompactShelf(workspace, { onChange, button = document.que
   const media = matchMedia('(max-width: 600px)');
   const nativeShow = flyout.show;
   const nativeSetVisible = flyout.setVisible;
-  let compact = media.matches, open = !compact, refreshing = false;
+  const nativeAutoHide = flyout.autoHide;
+  const nativeSetScale = workspace.setScale;
+  let compact = media.matches, open = !compact, refreshing = false, scaling = false;
   let latestDefinition = [workspace.options.languageTree];
 
   function syncButton() {
@@ -16,6 +18,7 @@ export function installCompactShelf(workspace, { onChange, button = document.que
     const zh = window.I18N.locale === 'zh-CN';
     button.textContent = zh ? '积木' : 'Blocks';
     button.title = zh ? '展开或收起积木工具箱' : 'Open or close the block drawer';
+    button.setAttribute('aria-label', button.title);
     syncButton();
   }
   flyout.setVisible = function (visible) {
@@ -38,6 +41,18 @@ export function installCompactShelf(workspace, { onChange, button = document.que
       return result;
     } finally { refreshing = false; syncButton(); }
   };
+  flyout.autoHide = function (onlyClosePopups) {
+    // Blockly's setScale calls hideChaff, which would auto-close a drawer that
+    // was just opened while a responsive resize/fit is still settling. Scaling
+    // is programmatic layout, not a canvas interaction, so keep the drawer open.
+    if (scaling) return;
+    nativeAutoHide.call(this, onlyClosePopups);
+  };
+  workspace.setScale = function (...args) {
+    scaling = true;
+    try { return nativeSetScale.apply(this, args); }
+    finally { scaling = false; }
+  };
   function updateScreen() {
     compact = media.matches; open = !compact;
     flyout.setAutoClose(compact);
@@ -58,5 +73,8 @@ export function installCompactShelf(workspace, { onChange, button = document.que
   button.addEventListener('click', toggle);
   media.addEventListener('change', updateScreen);
   updateScreen(); setLocale();
-  return { setLocale, dispose() { media.removeEventListener('change', updateScreen); button.removeEventListener('click', toggle); } };
+  return { setLocale, dispose() {
+    media.removeEventListener('change', updateScreen); button.removeEventListener('click', toggle);
+    flyout.autoHide = nativeAutoHide; workspace.setScale = nativeSetScale;
+  } };
 }

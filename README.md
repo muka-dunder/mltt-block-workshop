@@ -38,8 +38,8 @@ The initial language follows the browser; later visits use your saved choice.
 Switching preserves the current blocks (including scratch blocks, variable names,
 bindings and positions), zoom and level without reloading.
 Level text, block help, Blockly menus and checker errors are localized; mathematical
-notation and variable names stay unchanged. All 25 levels have Chinese text,
-including the levels not currently exposed in the UI.
+notation and variable names stay unchanged. All levels have Chinese text,
+including the hidden level objects that are only reachable by direct URL.
 
 ## Construction workshop
 
@@ -71,7 +71,7 @@ Run `node test/declarations.js` for declaration checks and
 set `PLAYWRIGHT_CHANNEL` to choose another installed browser).
 Run `node tools/browser/notes-test.js` to check note editing, persistence,
 attachment, dragging, resizing, and individual deletion.
-Run `node tools/browser/tutorials-test.js` to verify tutorial coverage and placement.
+Run `node tools/browser/tutorials-test.js` to verify exposed lesson tutorial coverage and placement.
 
 ## Custom mode and sharing
 
@@ -118,9 +118,10 @@ Translations use the small `src/i18n/index.js` service and dictionaries under
 Command-line demo / regression:
 
 ```bash
-npm run demo       # print all 25 levels and reference solutions
+npm run demo       # print every level and its reference solution
 npm run lint       # at most 500 code lines per JavaScript file; ignores blank/comment-only lines
-npm test           # 60 checker + scope tests
+npm test           # core checker and scope regression
+npm run test:all   # non-browser regression suite
 npm run test:ui     # starts its own development server and browser regression
 ```
 
@@ -128,7 +129,7 @@ Run `npx playwright install chromium` once before the browser regression, or
 set `PLAYWRIGHT_CHANNEL=chrome` (or `msedge`) to run the browser regression with
 an installed browser instead of Playwright's bundled Chromium. Set
 `MLTT_TEST_BUILD=1` to run the same browser checks against `dist/` after building.
-The browser regression uses local ports 18743 (development) and 18744 (preview).
+The `test:ui` regression uses local ports 18743 (development) and 18744 (preview).
 
 ## Layout
 
@@ -138,7 +139,7 @@ vite.config.mjs   development/build settings and Blockly media handling
 src/
   main.js         npm imports and application initialization
   core/mltt.js    pure-JS MLTT checker, evaluation and printing
-  levels/index.js 25 levels and reference solutions
+  levels/          level catalog (foundations, advanced, proofs, journey) and reference solutions
   blockly/blocks.js  Blockly definitions and lexical binding
   ui/
     app.js        application shell and level navigation
@@ -169,8 +170,8 @@ excluded. Split files by responsibility when they reach this limit.
 - Types: `Pi` `Sigma` `Id` `Nat` `Bool` `0` (empty) `1` (unit) `Type 0/1`
 - Terms: `lambda` `variable` `application` `pair` `0/suc` `true/false/star` `refl` `let` `annotation` `hole` `given`
 - Eliminator functions: `ind_nat` `ind_unit` `ind_sigma` `J`, combined with ordinary applications and lambdas; partial application is supported. `if` and `absurd` retain their expression blocks.
-- `ind_sigma A B p motive step` and `J A a motive base b proof` take explicit type arguments. The function symbol's `A : Type` and `B(a) : Type` fields select their universe levels independently.
-- The product/Sigma levels derive `fst`/`snd` with `ind_sigma`; primitive `fst`/`snd` blocks are not offered in the toolbox.
+- `ind_sigma A B p motive step` and `J A a motive base b proof` take explicit type arguments. `ind_sigma` exposes separate `A : Type` and `B(a) : Type` universe-level fields; `J` exposes `A : Type`.
+- The product/Sigma lessons derive `fst`/`snd` with `ind_sigma`; the logic conjunction lessons also expose the primitive `fst`/`snd` blocks.
 - Lemma: `add` (transparent definition, delta-reduction)
 
 ## Checking container
@@ -205,7 +206,7 @@ Every preset provides **View answer** below its description. It temporarily fill
 
 Problem guides explain notation, available conditions, and the goal. Answer mode switches the same tutorial card to a solution walkthrough, explaining the construction and why each step is valid. Personal notes remain separate.
 
-Run `node tools/browser/answers-test.js` to verify all 19 answer previews.
+Run `node tools/browser/answers-test.js` to verify the exposed answer previews.
 
 ## Lexical binding module (LBM)
 
@@ -238,9 +239,11 @@ Six layers of defense:
 
 ## Levels
 
-The selector offers **Journey** (12 lessons), **Function workshop** (4), and **Dependent types** (3), followed by a disabled “More coming soon” entry. Series remember their last lesson; previous/next remain within that series. Related journey lessons link to an optional workshop, and workshop lessons can return to the journey.
+The selector offers five series: **Journey** (13 lessons), **Function workshop** (7), **Numbers & induction** (5), **Dependent types** (8), and **Logic workshop** (14). Series remember their last lesson; previous/next stay within the current series. The win screen’s **Explore** link and the header series selector move to related series, and workshop lessons offer **Return to journey**.
 
-The journey introduces functions, dependent types, unit, dependent pairs, natural numbers, equality, transport, and induction. The later lessons freeze the surrounding construction and leave its key step for the player. All 19 lessons include separate bilingual problem guides and solution walkthroughs, using the same editable blocks as the custom canvas. Internal IDs remain stable for sharing; old lessons and R0/R1 still open by direct URL under “Earlier levels”. The table below lists the original lesson IDs for reference.
+The Journey is the spine: variables, functions, β-computation, dependent application, unit introduction and elimination/computation, empty elimination, products and dependent pairs, Sigma elimination, and the introduction of equality. The other series continue from there. **Function workshop** covers scope, nested application, currying and partial application, type inference, composition, and η. **Numbers & induction** covers natural numbers, recursion, δ-computation, the induction step, and the raw `ind_nat` eliminator (proving `Id ℕ (add n 0) n`). **Dependent types** covers type families, Π construction, polymorphic identity, raw `ind_sigma`, universes, types-as-terms, transport, and transitivity with J. **Logic workshop** covers implication, conjunction, truth, falsehood, negation, triple negation, and the R0/R1 inference cards.
+
+All 47 exposed lessons include separate bilingual problem guides and solution walkthroughs. Their canvases use the same editable blocks as the custom canvas; the only exception is the preset equation card used by the computation lessons, which custom mode does not offer. Internal IDs remain stable for sharing. The catalog has 51 level objects: 47 exposed and four hidden. L10 and L18 are older lessons; `logic_double_neg` and `logic_and_curry` are hidden duplicate drafts. These four are not listed in any series but remain loadable by direct URL; the “Earlier levels” entry appears when one is open. The table below lists the historical L0-L22 IDs for reference; R0 and R1 remain the stable inference-card IDs. Curated lessons also use descriptive IDs: `L12` (product introduction) and `journey_pair` (dependent pairs) are distinct lessons. Several historical IDs now appear in the workshops—L14, L16, L20, and L21 in Dependent types, and L22, R0, and R1 in Logic workshop.
 
 On small screens settings fold into a menu, and the workshop panel starts collapsed to preserve canvas space. Phones use a Blocks drawer; the shelf stays expanded on wider screens. Run `npm run test:journey:ui` for lesson, navigation and responsive checks.
 
@@ -257,9 +260,9 @@ readable in saved workspaces; only the unified card appears in the library.
 
 Right-click a premise list or condition list to add, remove, or reorder entries. Removed filled entries return to the canvas. Lists support zero or more entries (up to 64); Π-elim requires exactly two premises, while applying a theorem accepts as many arguments as its type permits.
 
-Run `node test/contexts.js`, `node tools/browser/context-freeze-test.js`, `node tools/browser/parity-test.js`, and `node tools/browser/context-migration-test.js` for contexts, freezing, all 19 preset/custom equivalence checks, and old saves.
+Run `node test/contexts.js`, `node tools/browser/context-freeze-test.js`, and `node tools/browser/parity-test.js` for contexts, freezing, and every exposed preset/custom equivalence check.
 
-| # | Goal | New blocks |
+| Historical ID | Goal | New blocks |
 |---|---|---|
 | 0 | `x : A |- x : A` | local variables (LBM) |
 | 1 | `A -> A` | lambda |
@@ -285,11 +288,11 @@ Run `node test/contexts.js`, `node tools/browser/context-freeze-test.js`, `node 
 | 21 | `Id A x z` (transitivity) | two Js |
 | 22 | `not not not P -> not P` (triple negation) | negation as `P -> 0` |
 
-Levels provide direct checking and navigation, with no star ratings or hint controls.
+Levels provide direct checking and series navigation, with no star ratings or hint controls.
 
 ## Tests
 
-`node test/test.js`: 25 level reference solutions, 9 error paths, 13 scope/elaboration cases (including answer slots and required-block checks), 7 NbE cases, 4 triple-negation cases for L22, and 2 printing cases - 60 items total.
+`node test/test.js` checks every reference solution plus error paths, block scope/elaboration, NbE, and printing cases. `npm run test:all` runs the non-browser regression suite: core, declarations, custom problems, rules, containers, single-entry checking, contexts, eliminators, and journey data. Use these commands rather than fixed item counts; the suite grows with the level catalog.
 
 `npm run test:ui` verifies language switching, unfinished/completed workspace
 preservation, variable binding and hover flydowns, progress persistence and
@@ -298,11 +301,14 @@ Blockly media requests. It starts and closes its own Vite server.
 ## Known limitations
 
 - No cumulativity, implicit arguments, or metavariable solving;
-- The type of J's motive is determined by the rule and cannot be annotated manually;
+- No function extensionality, K, UIP, or univalence;
+- J takes an explicit motive term, but the rule fixes the motive's type to `Π y : A. Id A a y → Type 0`; the eliminator's universe level is not selectable, and the block exposes only `A`'s universe field;
 - Copy/paste relies on name fallback, so extreme same-name cases may rebind;
 - Custom workspaces persist locally; ordinary level reloads retain the selected level,
   while mode switches also preserve the unfinished level workspace;
-- Mobile layout has basic adaptation; complex blocks (J) require zooming.
+- Custom card authoring does not currently offer the equation card used by the preset
+  computation lessons;
+- Complex blocks such as J may still require manual zooming on very small screens; the canvas auto-fits level content on load and resize (until the user pans or zooms), the block shelf becomes a drawer below 600px, and tutorial guides are clamped. This is responsive layout, not full mobile support.
 
 ## GitHub Pages
 

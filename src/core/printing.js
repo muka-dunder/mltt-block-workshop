@@ -1,10 +1,51 @@
 /* Formatting for core terms and semantic values. */
+'use strict';
+
+// Eliminator notation has a single owner so block labels and printed terms cannot drift.
+const ELIMINATOR_TEXT = {
+  ind_nat: 'ind_{ℕ}', ind_unit: 'ind_{1}', ind_sigma: 'ind_{Σ}', J: 'ind_{=}',
+};
+const ELIMINATOR_TEX = {
+  ind_nat: '\\mathsf{ind}_{\\mathbb{N}}', ind_unit: '\\mathsf{ind}_{1}',
+  ind_sigma: '\\mathsf{ind}_{\\Sigma}', J: '\\mathsf{ind}_{=}',
+};
+
+// Check precisely whether de Bruijn index target is used (shift +1 through an inner binder).
+// Motives and steps are themselves lambdas, so they are visited at the current target and
+// their own binders are counted exactly once by the 'lam' case.
+function usesFree(tm, target) {
+  if (!tm || typeof tm !== 'object') return false;
+  switch (tm.t) {
+    case 'var': return tm.i === target;
+    case 'pi': case 'sigma': return usesFree(tm.dom, target) || usesFree(tm.cod, target + 1);
+    case 'lam': return (tm.ty ? usesFree(tm.ty, target) : false) || usesFree(tm.body, target + 1);
+    case 'app': return usesFree(tm.f, target) || usesFree(tm.a, target);
+    case 'pair': return usesFree(tm.a, target) || usesFree(tm.b, target);
+    case 'fst': case 'snd': return usesFree(tm.p, target);
+    case 'suc': return usesFree(tm.n, target);
+    case 'id': return usesFree(tm.ty, target) || usesFree(tm.l, target) || usesFree(tm.r, target);
+    case 'natrec': return usesFree(tm.n, target) || usesFree(tm.mot, target) ||
+      usesFree(tm.z, target) || usesFree(tm.s, target);
+    case 'unitrec': return usesFree(tm.u, target) || usesFree(tm.mot, target) || usesFree(tm.base, target);
+    case 'sigind': return usesFree(tm.p, target) || usesFree(tm.mot, target) || usesFree(tm.step, target);
+    case 'if': return usesFree(tm.b, target) || usesFree(tm.x, target) || usesFree(tm.y, target);
+    case 'absurd': return usesFree(tm.e, target);
+    case 'J': return usesFree(tm.a, target) || usesFree(tm.mot, target) ||
+      usesFree(tm.d, target) || usesFree(tm.b, target) || usesFree(tm.p, target);
+    case 'annot': return usesFree(tm.term, target) || usesFree(tm.ty, target);
+    default: return false;
+  }
+}
+function usesVar0(tm) { return usesFree(tm, 0); }
+
 (function (global, factory) {
+  factory.usesFree = usesFree;
+  factory.usesVar0 = usesVar0;
+  factory.ELIMINATOR_TEXT = ELIMINATOR_TEXT;
+  factory.ELIMINATOR_TEX = ELIMINATOR_TEX;
   if (typeof module === 'object' && module.exports) module.exports = factory;
   global.MLTTCreatePrinting = factory;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (runtime) {
-  'use strict';
-
   const { quote } = runtime;
 
   // ---------------- Pretty printing ----------------
@@ -16,6 +57,14 @@
     switch (tm.t) {
       case 'app': case 'lam': return 1;
       case 'pi': case 'sigma': return 2;
+      // Prefix constructors print like applications, so they need parentheses
+      // when they are used as an argument (minimum precedence 2). Numeric suc
+      // literals remain atomic, and top-level printing is unchanged.
+      case 'suc': return natLit(tm) === null ? 1 : 0;
+      case 'fst': case 'snd': case 'absurd':
+      case 'natrec': case 'unitrec': case 'sigind': case 'if': case 'J':
+      case 'id': return 1;
+      case 'U': return tm.l === 0 ? 0 : 1;
       default: return 0;
     }
   }
@@ -32,7 +81,7 @@
       }
       case 'ref': return tm.name;
       case 'const': return tm.name;
-      case 'symbol': return tm.name;
+      case 'symbol': return ELIMINATOR_TEXT[tm.name] || tm.name;
       case 'U': return tm.l === 0 ? 'Type' : 'Type ' + tm.l;
       case 'nat': return 'ℕ';
       case 'bool': return 'Bool';
@@ -84,14 +133,14 @@
       case 'id': return 'Id ' + show(ctx, tm.ty, 3) + ' ' + show(ctx, tm.l, 2) + ' ' + show(ctx, tm.r, 2);
       case 'natrec': {
         const nm = tm.mot.name || 'm';
-        return 'ind_nat ' + show(ctx, tm.n, 2) + ' [' + nm + '. ' + show(ctx.concat([{ name: nm }]), tm.mot.body) + '] ' +
+        return 'ind_{ℕ} ' + show(ctx, tm.n, 2) + ' [' + nm + '. ' + show(ctx.concat([{ name: nm }]), tm.mot.body) + '] ' +
           show(ctx, tm.z, 2) + ' [' + show(ctx, tm.s) + ']';
       }
-      case 'if': return 'if ' + show(ctx, tm.b) + ' then ' + show(ctx, tm.x) + ' else ' + show(ctx, tm.y);
-      case 'absurd': return 'absurd ' + show(ctx, tm.e, 2);
-      case 'unitrec': return 'ind_unit ' + show(ctx, tm.u, 2) + ' ' + show(ctx, tm.mot, 2) + ' ' + show(ctx, tm.base, 2);
-      case 'sigind': return 'ind_sigma ' + show(ctx, tm.p, 2) + ' ' + show(ctx, tm.mot, 2) + ' ' + show(ctx, tm.step, 2);
-      case 'J': return 'J(' + show(ctx, tm.a) + '; ' + show(ctx, tm.mot) + '; ' + show(ctx, tm.d) + '; ' +
+      case 'if': return 'ind_{Bool} ' + show(ctx, tm.b) + ' then ' + show(ctx, tm.x) + ' else ' + show(ctx, tm.y);
+      case 'absurd': return 'ind_{0} ' + show(ctx, tm.e, 2);
+      case 'unitrec': return 'ind_{1} ' + show(ctx, tm.u, 2) + ' ' + show(ctx, tm.mot, 2) + ' ' + show(ctx, tm.base, 2);
+      case 'sigind': return 'ind_{Σ} ' + show(ctx, tm.p, 2) + ' ' + show(ctx, tm.mot, 2) + ' ' + show(ctx, tm.step, 2);
+      case 'J': return 'ind_{=}(' + show(ctx, tm.a) + '; ' + show(ctx, tm.mot) + '; ' + show(ctx, tm.d) + '; ' +
         show(ctx, tm.b) + '; ' + show(ctx, tm.p) + ')';
       case 'annot': return '(' + show(ctx, tm.term) + ' : ' + show(ctx, tm.ty) + ')';
       case 'hole': return '?';
@@ -117,7 +166,8 @@
         const k = ctx.length - 1 - tm.i;
         return texName((k >= 0 && ctx[k] && ctx[k].name) ? ctx[k].name : ('x' + tm.i));
       }
-      case 'ref': case 'const': case 'symbol': return texName(tm.name);
+      case 'ref': case 'const': return texName(tm.name);
+      case 'symbol': return ELIMINATOR_TEX[tm.name] || texName(tm.name);
       case 'U': return tm.l === 0 ? '\\mathsf{Type}' : '\\mathsf{Type}_{' + tm.l + '}';
       case 'nat': return '\\mathbb{N}';
       case 'bool': return '\\mathsf{Bool}';
@@ -171,14 +221,14 @@
       case 'id': return '\\mathsf{Id}_{' + show(tm.ty, 3) + '}(' + show(tm.l, 2) + ', ' + show(tm.r, 2) + ')';
       case 'natrec': {
         const nm = tm.mot.name || 'm';
-        return '\\mathsf{natrec}\\, ' + show(tm.n, 2) + '\\, [\\,' + texName(nm) + '.\\; ' +
+        return '\\mathsf{ind}_{\\mathbb{N}}\\, ' + show(tm.n, 2) + '\\, [\\,' + texName(nm) + '.\\; ' +
           showIn([{ name: nm }], tm.mot.body) + '\\,],\\; ' + show(tm.z, 2) + '\\, [\\,' + show(tm.s) + '\\,]';
       }
-      case 'if': return '\\mathsf{if}\\, ' + show(tm.b) + '\\; \\mathsf{then}\\; ' + show(tm.x) + '\\; \\mathsf{else}\\; ' + show(tm.y);
-      case 'absurd': return '\\mathsf{absurd}\\, ' + show(tm.e, 2);
-      case 'unitrec': return '\\mathsf{unitrec}\\, ' + show(tm.u, 2) + '\\, ' + show(tm.mot, 2) + '\\, ' + show(tm.base, 2);
-      case 'sigind': return '\\mathsf{sigma\\_ind}\\, ' + show(tm.p, 2) + '\\, ' + show(tm.mot, 2) + '\\, ' + show(tm.step, 2);
-      case 'J': return '\\mathsf{J}(' + show(tm.a) + '; ' + show(tm.mot) + '; ' + show(tm.d) + '; ' +
+      case 'if': return '\\mathsf{ind}_{\\mathsf{Bool}}\\, ' + show(tm.b) + '\\; \\mathsf{then}\\; ' + show(tm.x) + '\\; \\mathsf{else}\\; ' + show(tm.y);
+      case 'absurd': return '\\mathsf{ind}_{0}\\, ' + show(tm.e, 2);
+      case 'unitrec': return '\\mathsf{ind}_{1}\\, ' + show(tm.u, 2) + '\\, ' + show(tm.mot, 2) + '\\, ' + show(tm.base, 2);
+      case 'sigind': return '\\mathsf{ind}_{\\Sigma}\\, ' + show(tm.p, 2) + '\\, ' + show(tm.mot, 2) + '\\, ' + show(tm.step, 2);
+      case 'J': return '\\mathsf{ind}_{=}(' + show(tm.a) + '; ' + show(tm.mot) + '; ' + show(tm.d) + '; ' +
         show(tm.b) + '; ' + show(tm.p) + ')';
       case 'annot': return '(' + show(tm.term) + ' : ' + show(tm.ty) + ')';
       case 'hole': return '\\mathord{?}';
@@ -194,36 +244,12 @@
     return t && t.t === 'zero' ? n : null;
   }
 
-  // Check precisely whether de Bruijn index target is used (shift +1 through an inner binder).
-  function usesFree(tm, target) {
-    if (!tm || typeof tm !== 'object') return false;
-    switch (tm.t) {
-      case 'var': return tm.i === target;
-      case 'pi': case 'sigma': return usesFree(tm.dom, target) || usesFree(tm.cod, target + 1);
-      case 'lam': return (tm.ty ? usesFree(tm.ty, target) : false) || usesFree(tm.body, target + 1);
-      case 'app': return usesFree(tm.f, target) || usesFree(tm.a, target);
-      case 'pair': return usesFree(tm.a, target) || usesFree(tm.b, target);
-      case 'fst': case 'snd': return usesFree(tm.p, target);
-      case 'suc': return usesFree(tm.n, target);
-      case 'id': return usesFree(tm.ty, target) || usesFree(tm.l, target) || usesFree(tm.r, target);
-      case 'natrec': return usesFree(tm.n, target) || usesFree(tm.mot, target + 1) ||
-        usesFree(tm.z, target) || usesFree(tm.s, target + 2);
-      case 'unitrec': return usesFree(tm.u, target) || usesFree(tm.mot, target) || usesFree(tm.base, target);
-      case 'sigind': return usesFree(tm.p, target) || usesFree(tm.mot, target + 1) || usesFree(tm.step, target + 2);
-      case 'if': return usesFree(tm.b, target) || usesFree(tm.x, target) || usesFree(tm.y, target);
-      case 'absurd': return usesFree(tm.e, target);
-      case 'J': return usesFree(tm.a, target) || usesFree(tm.mot, target + 2) ||
-        usesFree(tm.d, target) || usesFree(tm.b, target) || usesFree(tm.p, target);
-      case 'annot': return usesFree(tm.term, target) || usesFree(tm.ty, target);
-      default: return false;
-    }
-  }
-  function usesVar0(tm) { return usesFree(tm, 0); }
-
   function showVal(ctx, v) { return show(ctx, quote(ctx.length, v)); }
 
 
   return {
     show, showVal, showTex, showValTex,
+    usesFree, usesVar0,
+    ELIMINATOR_TEXT, ELIMINATOR_TEX,
   };
 });

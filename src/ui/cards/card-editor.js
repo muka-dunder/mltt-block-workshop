@@ -123,8 +123,8 @@ export function createCardWindow({ Blockly, theme, toJson, validate, onSave, onD
       xml += `<label text="${escape(label)}"></label>`;
       for (const type of types) xml += `<block type="${escape(type)}"></block>`;
     };
-    section(text('类型', 'Types'), ['tt_nat', 'tt_bool', 'tt_unit', 'tt_empty', 'tt_U', 'tt_pi', 'tt_sigma', 'tt_id']);
-    section(text('构造', 'Constructions'), ['tt_lam', 'tt_var', 'tt_app', 'tt_pair', 'tt_zero', 'tt_suc', 'tt_true', 'tt_false', 'tt_star', 'tt_refl', 'tt_annot', 'tt_let']);
+    section(text('类型', 'Types'), ['tt_nat', 'tt_bool', 'tt_unit', 'tt_empty', 'tt_U', 'tt_arrow', 'tt_pi', 'tt_sigma', 'tt_id']);
+    section(text('构造', 'Constructions'), ['tt_lam', 'tt_var', 'tt_app', 'tt_pair', 'tt_fst', 'tt_snd', 'tt_zero', 'tt_suc', 'tt_true', 'tt_false', 'tt_star', 'tt_refl', 'tt_annot', 'tt_let']);
     section(text('归纳子', 'Eliminators'), [...Object.keys(window.MLTT.eliminatorBlockNames), 'tt_if', 'tt_absurd']);
     const bindings = [];
     for (const block of workspace?.getAllBlocks(false) || []) {

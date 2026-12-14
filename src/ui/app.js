@@ -4,6 +4,7 @@ import { APP_VERSION, versionedStorageKey } from './version.js';
 import { installPointerZoom } from './workspace/pointer-zoom.js';
 import { installCompactShelf } from './workspace/compact-shelf.js';
 import { installControlLayer } from './workspace/control-layer.js';
+import { createCanvasFit } from './workspace/canvas-fit.js';
 import { createWorkshop, wt } from './workspace/workshop.js';
 import { makeTheme, toJson, createVariableTools } from './workspace/workspace-tools.js';
 import { createCustomMode, configureLevelGlobals } from './problems/custom-mode.js';
@@ -26,14 +27,7 @@ import { createCardEditor } from './cards/card-editor.js';
   let statusTimer = null;
 
   const STORE = versionedStorageKey('progress');
-  const state = {
-    index: 0,
-    level: null,
-    busy: false,
-    loading: false,
-    mode: 'level',
-    checkingRequested: false,
-  };
+  const state = { index: 0, level: null, busy: false, loading: false, mode: 'level', checkingRequested: false };
 
   let workspace = null;
   let answerBlock = null;
@@ -53,9 +47,13 @@ import { createCardEditor } from './cards/card-editor.js';
     },
     onChange: () => { refreshWorkshop(); sharing?.scheduleSync(); } });
   const navigation = createSeriesNavigation({ getLevels: () => LEVELS, getIndex: () => state.index, loadLevel });
+  const canvasFit = createCanvasFit({ getWorkspace: () => workspace, getAnswer: () => answerBlock,
+    getNotes: () => notes, getLevel: () => state.level, isLoading: () => state.loading });
+  const { fitProblem, centerOnAnswer } = canvasFit;
 
   const workshop = createWorkshop({ getWorkspace: () => workspace, getLevel: () => state.level,
-    ensureAnswer, goalText, goalTex, toJson, cards, openCardEditor: kind => cardEditor.open(null, kind) });
+    ensureAnswer, goalText, goalTex, toJson, cards, openCardEditor: kind => cardEditor.open(null, kind),
+    onToolboxChange: () => { if (notes) notes.refresh(); } });
   const { toolboxXml, checkConstruction, renderSelection, refreshWorkshop } = workshop;
   const { refreshVars, highlightBinderFor, remapCreatedBindings } = createVariableTools({ getWorkspace: () => workspace,
     getBusy: () => state.busy, setBusy: value => { state.busy = value; } });
@@ -79,6 +77,7 @@ import { createCardEditor } from './cards/card-editor.js';
     $('#levelSelect').setAttribute('aria-label', t('selectLevel'));
     $('#languageSelect').setAttribute('aria-label', t('language'));
     $('#languageSelect').value = window.I18N.locale;
+    $('#workshopPanel').setAttribute('aria-label', wt('workshopTitle'));
     navigation.refresh();
     $('#nextBtn').textContent = navigation.nextIndex() !== null ? t('nextAction') : t('stay');
     workshop.renderLanguage();
@@ -115,14 +114,17 @@ import { createCardEditor } from './cards/card-editor.js';
       refreshVars();
       refreshWorkshop();
       if (notes) notes.loadLevel(state.level);
-      if (previousStatus) setStatus(previousStatus.html, previousStatus.kind);
+      if (previousStatus) setStatus(previousStatus.html, previousStatus.kind, previousStatus.code);
       if (overlayOpen && answerBlock?.getInputTargetBlock('TERM')) showWin();
       Blockly.svgResize(workspace);
-      if (notes) notes.refresh();
+      // svgResize re-clamps the scroll, so re-anchor the guide afterwards or it
+      // is left behind (shifted down) once the locale/toolbox width settles.
+      if (notes) { notes.refresh(); notes.focusTutorial(); }
     } finally {
       Blockly.Events.enable();
       state.loading = false;
     }
+    $('.header-settings').open = false;
     sharing?.scheduleSync();
   }
 
@@ -154,6 +156,12 @@ import { createCardEditor } from './cards/card-editor.js';
   function renderPanel() {
     const lv = state.level;
     $('#levelStory').textContent = lv.story;
+    const goalLine = $('#goalLine');
+    if (goalLine) {
+      goalLine.hidden = !!custom?.active;
+      if (!goalLine.hidden) goalLine.textContent = (window.I18N.locale === 'zh-CN' ? '目标：' : 'Goal: ') + goalText();
+    }
+    $('#workshopPanel').setAttribute('aria-label', wt('workshopTitle'));
     if (custom) custom.renderUI();
     navigation.setCustom(state.mode === 'custom');
     renderBranchLinks();
@@ -161,13 +169,13 @@ import { createCardEditor } from './cards/card-editor.js';
 
   function renderBranchLinks() {
     const zh = window.I18N.locale === 'zh-CN', level = state.level;
-    const names = { functions: zh ? '函数工坊' : 'Function workshop', dependent: zh ? '依赖类型' : 'Dependent types' };
+    const names = { functions: zh ? '函数工坊' : 'Function workshop', dependent: zh ? '依赖类型' : 'Dependent types', logic: zh ? '逻辑工坊' : 'Logic workshop', numbers: zh ? '数字与归纳' : 'Numbers & induction' };
     for (const id of ['branchBtn', 'winBranchBtn']) {
       const button = $('#' + id), branch = level.recommendedBranch;
       button.hidden = state.mode === 'custom' || !names[branch];
       button.textContent = (zh ? '深入：' : 'Explore: ') + (names[branch] || '');
     }
-    $('#returnJourneyBtn').hidden = state.mode === 'custom' || !['functions', 'dependent'].includes(level.series);
+    $('#returnJourneyBtn').hidden = state.mode === 'custom' || !['functions', 'dependent', 'logic', 'numbers'].includes(level.series);
     $('#returnJourneyBtn').textContent = zh ? '返回主线' : 'Return to journey';
   }
 
@@ -177,18 +185,23 @@ import { createCardEditor } from './cards/card-editor.js';
     $('#seriesSelect').dispatchEvent(new Event('change'));
   }
 
-  function setStatus(html, kind) {
+  function setStatus(html, kind, code) {
     const render = html;
     if (typeof html === 'function') html = html();
     const el = $('#status');
-    if (!el.hidden && statusRenderer?.kind === kind && el.innerHTML === html) return;
+    // While the win dialog is open the toast stays suppressed: it must not
+    // float above the modal or steal attention from it.
+    if ($('#overlay').classList.contains('show')) return;
+    if (!el.hidden && statusRenderer?.kind === kind && statusRenderer.code === code && el.innerHTML === html) return;
     clearTimeout(statusTimer);
-    statusRenderer = { html: render, kind };
+    statusRenderer = { html: render, kind, code };
     el.className = 'status ' + (kind || '');
     el.hidden = kind === 'idle' || !html;
     el.innerHTML = el.hidden ? '' : html;
+    el.dataset.code = code || '';
     if (!el.hidden) statusTimer = setTimeout(() => {
       el.hidden = true; el.innerHTML = ''; statusRenderer = null;
+      el.dataset.code = '';
     }, ['warn', 'err'].includes(kind) ? 8000 : 4000);
   }
 
@@ -210,6 +223,7 @@ import { createCardEditor } from './cards/card-editor.js';
       workspace.updateToolbox(toolboxXml());
       try { workspace.scroll(0, 0); } catch (e) { /* ignore */ }
       answerBlock = ensureAnswer();
+      fitProblem(true);
       refreshVars();
       if (notes) notes.loadLevel(state.level);
       refreshWorkshop();
@@ -257,11 +271,19 @@ import { createCardEditor } from './cards/card-editor.js';
   }
 
   function goalText() {
-    try { return MLTT.show(ctxWithBinder(), state.level.goal); } catch (e) { return '?'; }
+    try {
+      const ctx = ctxWithBinder(), lv = state.level;
+      if (lv.equationLeft) return MLTT.show(ctx, lv.equationLeft) + ' ≡ ?';
+      return '? : ' + MLTT.show(ctx, lv.goal);
+    } catch (e) { return '?'; }
   }
 
   function goalTex() {
-    try { return MLTT.showTex(ctxWithBinder(), state.level.goal); } catch (e) { return ''; }
+    try {
+      const ctx = ctxWithBinder(), lv = state.level;
+      if (lv.equationLeft) return MLTT.showTex(ctx, lv.equationLeft) + ' \\equiv ?';
+      return MLTT.showTex(ctx, lv.goal);
+    } catch (e) { return ''; }
   }
 
   /** Every preset uses the same checking container as the custom canvas. */
@@ -283,21 +305,6 @@ import { createCardEditor } from './cards/card-editor.js';
     return ensurePresetProblem(workspace, state.level, problem);
   }
 
-  function centerOnAnswer() {
-    if (!workspace || !answerBlock) return;
-    if (state.level.starterBlock) {
-      for (const block of answerBlock.getDescendants(false).reverse()) block.render();
-    }
-    try { workspace.centerOnBlock(answerBlock.id); } catch (e) { /* ignore */ }
-    if (notes) {
-      notes.focusTutorial();
-      const centered = answerBlock;
-      requestAnimationFrame(() => {
-        if (answerBlock === centered && !state.loading) notes.focusTutorial();
-      });
-    }
-  }
-
   function answerTerm() {
     const ans = ensureAnswer();
     if (!ans) return { error: t('missing') };
@@ -312,7 +319,7 @@ import { createCardEditor } from './cards/card-editor.js';
     if (custom?.active) return custom.check();
     const slot = answerTerm();
     if (slot.error) {
-      setStatus(() => esc(t('missing')), 'warn');
+      setStatus(() => esc(t('missing')), 'warn', 'E_MISSING');
       return;
     }
     if (!slot.term) {
@@ -321,7 +328,7 @@ import { createCardEditor } from './cards/card-editor.js';
         ? t('emptyType')
         : (tops.length
           ? t('emptyCanvas')
-          : t('empty')), 'warn');
+          : t('empty')), 'warn', 'E_EMPTY');
       return;
     }
     let r;
@@ -334,20 +341,20 @@ import { createCardEditor } from './cards/card-editor.js';
     }
     if (r.ok) {
       if (r.assumptions && r.assumptions.length) {
-        setStatus(() => esc(wt('dependent') + r.assumptions.map(a => a.name).join(', ')), 'ok');
+        setStatus(() => esc(wt('dependent') + r.assumptions.map(a => a.name).join(', ')), 'ok', 'E_OK');
         return;
       }
-      setStatus(() => esc(t('correct')), 'ok');
+      setStatus(() => esc(t('correct')), 'ok', 'E_OK');
       if (showOverlay) showWin();
       return;
     }
     if (r.holes) {
-      setStatus(() => esc(t('holes', { count: r.holes.length })), 'warn');
+      setStatus(() => esc(t('holes', { count: r.holes.length })), 'warn', 'E_HOLE');
       return;
     }
     const e = r.error || {};
-    setStatus(() => '<b>' + esc(e.code || 'E_ERROR') + '</b> ' + esc(window.I18N.error(e) || t('failed')) +
-      (e.src ? '<span class="meta">' + esc(t('highlighted')) + '</span>' : ''), 'err');
+    setStatus(() => esc(window.I18N.error(e) || t('failed')) +
+      (e.src ? '<span class="meta">' + esc(t('highlighted')) + '</span>' : ''), 'err', e.code || 'E_ERROR');
     if (e.src && workspace) {
       try { workspace.highlightBlock(e.src); } catch (err) { /* ignore */ }
     }
@@ -361,6 +368,9 @@ import { createCardEditor } from './cards/card-editor.js';
     $('#overlay').classList.add('show');
     $('#nextBtn').textContent = navigation.nextIndex() !== null ? t('nextAction') : t('stay');
     renderBranchLinks();
+    // Move focus into the modal dialog; new toasts stay suppressed while it
+    // is open (setStatus guards above), and the current one fades on its timer.
+    $('#winClose').focus();
   }
 
   // ---------- Initialization ----------
@@ -398,6 +408,19 @@ import { createCardEditor } from './cards/card-editor.js';
 
     $('#languageSelect').addEventListener('change', (e) => switchLanguage(e.target.value));
     workshop.bindControls();
+    // Only one overlay at a time: opening settings collapses the mobile drawer;
+    // opening the drawer closes the settings popover; clicking outside or
+    // pressing Escape dismisses the popover.
+    const isMobile = () => matchMedia('(max-width: 900px)').matches;
+    const closeSettings = () => { const s = $('.header-settings'); if (s.open) s.open = false; };
+    $('#settingsSummary').addEventListener('click', () => {
+      if (!$('.header-settings').open && isMobile()) {
+        const d = $('#workshopPanel')?.querySelector('.workshop-details');
+        if (d?.open) d.open = false;
+      }
+    });
+    $('#workshopPanel').querySelector('summary')?.addEventListener('click', closeSettings);
+    document.addEventListener('click', (e) => { const s = $('.header-settings'); if (s.open && !s.contains(e.target)) s.open = false; });
     $('#addNote').addEventListener('click', () => notes.add());
     $('#checkBtn').addEventListener('click', () => doCheck(true));
     $('#resetBtn').addEventListener('click', () => {
@@ -407,14 +430,25 @@ import { createCardEditor } from './cards/card-editor.js';
     $('#nextBtn2').addEventListener('click', () => navigation.move(1));
     for (const id of ['branchBtn', 'winBranchBtn']) $('#' + id).addEventListener('click', () => enterSeries(state.level.recommendedBranch));
     $('#returnJourneyBtn').addEventListener('click', () => enterSeries('journey'));
-    $('#winClose').addEventListener('click', () => $('#overlay').classList.remove('show'));
+    function closeWin() {
+      $('#overlay').classList.remove('show');
+      $('#checkBtn').focus();
+    }
+    $('#winClose').addEventListener('click', closeWin);
     $('#nextBtn').addEventListener('click', () => {
       $('#overlay').classList.remove('show');
       navigation.move(1);
+      $('#checkBtn').focus();
     });
+    $('#fitBtn').addEventListener('click', () => fitProblem(true));
 
     document.addEventListener('keydown', (e) => {
       if (e.target.closest('.notes-layer')) return;
+      if (e.key === 'Escape') {
+        const settings = $('.header-settings'), overlay = $('#overlay');
+        if (settings.open) { settings.open = false; e.preventDefault(); return; }
+        if (overlay.classList.contains('show')) { closeWin(); e.preventDefault(); return; }
+      }
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); doCheck(true); }
     });
 
@@ -432,12 +466,12 @@ import { createCardEditor } from './cards/card-editor.js';
       if (term) {
         // Keep feedback in sync even after a previously correct answer changes.
         const r = workshop.lastResult;
-        if (r.ok && r.assumptions && r.assumptions.length) setStatus(() => esc(wt('dependent') + r.assumptions.map(a => a.name).join(', ')), 'ok');
-        else if (r.ok) setStatus(() => t('looksRight'), 'ok');
-        else if (r.error) setStatus(() => esc(window.I18N.error(r.error)), 'warn');
-        else setStatus(() => esc(t('holes', { count: (r.holes || []).length })), 'warn');
+        if (r.ok && r.assumptions && r.assumptions.length) setStatus(() => esc(wt('dependent') + r.assumptions.map(a => a.name).join(', ')), 'ok', 'E_OK');
+        else if (r.ok) setStatus(() => t('looksRight'), 'ok', 'E_OK');
+        else if (r.error) setStatus(() => esc(window.I18N.error(r.error)), 'warn', r.error.code);
+        else setStatus(() => esc(t('holes', { count: (r.holes || []).length })), 'warn', 'E_HOLE');
       } else {
-        setStatus(() => t(state.level.inferTerm ? 'inferIdle' : 'idle'), 'idle');
+        setStatus(() => t(state.level.inferTerm ? 'inferIdle' : 'idle'), 'idle', 'E_IDLE');
       }
     }, 160);
     cancelRefresh = scheduleRefresh.cancel;
@@ -459,8 +493,9 @@ import { createCardEditor } from './cards/card-editor.js';
       }
     });
 
-    window.addEventListener('resize', () => { try { Blockly.svgResize(workspace); } catch (e) {} });
-    new ResizeObserver(() => Blockly.svgResize(workspace)).observe($('#blocklyDiv'));
+    const handleResize = debounce(() => canvasFit.onViewportResize(), 150);
+    window.addEventListener('resize', handleResize);
+    new ResizeObserver(handleResize).observe($('#blocklyDiv'));
 
     notes = createNotes({ workspace, host: $('#blocklyDiv'), locale: () => window.I18N.locale,
       getLevel: () => state.level, getAnswer: () => answerBlock,

@@ -21,7 +21,7 @@ const { chromium } = require('playwright');
     await chooseLanguage(page, 'zh-CN');
     assert.equal(await page.locator('#seriesSelect option[value="coming-soon"]').textContent(), '更多内容制作中');
     assert(await page.locator('#seriesSelect option[value="coming-soon"]').isDisabled());
-    for (const [series, count] of [['journey', 12], ['functions', 4], ['dependent', 3]]) {
+    for (const [series, count] of [['journey', 13], ['functions', 7], ['dependent', 8], ['numbers', 5], ['logic', 14]]) {
       await page.selectOption('#seriesSelect', series);
       const options = await page.locator('#levelSelect option').evaluateAll(items => items.map(item => ({ value: item.value, text: item.textContent })));
       assert.equal(options.length, count);
@@ -41,14 +41,14 @@ const { chromium } = require('playwright');
             return close?.fieldRow[0].getText() === ')' && block.inputList.indexOf(close) < block.inputList.indexOf(lineBreak) &&
               !block.getInput('BODY').fieldRow.some(field => field.getText().includes(')'));
           })), 'Closing parentheses stay before the type line break: ' + initial.id);
-        assert((await page.locator('.note-card[data-kind="tutorial"] textarea').inputValue()).length > 100, 'A friendly guide is present');
+        assert((await page.locator('.note-card[data-kind="tutorial"] .note-prose').textContent()).length > 24, 'A friendly guide is present');
         await page.click('#viewAnswerBtn');
         assert.equal(await page.evaluate(async () => {
           const { toJson } = await import('/src/ui/workspace/workspace-tools.js');
           const root = toJson(__mltt.workspace.getBlocksByType('tt_problem')[0]);
           return MLTT.checkCustomProblem(root, __mltt.cards.declarations(root)).ok;
         }), true, 'Reference checks: ' + initial.id);
-        assert((await page.locator('.note-card[data-kind="tutorial"] textarea').inputValue()).length > 100, 'An answer explanation is present');
+        assert((await page.locator('.note-card[data-kind="tutorial"] .note-prose').textContent()).length > 24, 'An answer explanation is present');
         const steps = await page.evaluate(() => (__mltt.state.level.scaffoldPaths || []).map(path => {
           let block = __mltt.workspace.getBlocksByType('tt_problem')[0].getInputTargetBlock('TERM').getInputTargetBlock('TERM');
           for (const input of path) block = block.getInputTargetBlock(input);
@@ -94,6 +94,9 @@ const { chromium } = require('playwright');
     assert.equal(await page.inputValue('#seriesSelect'), 'dependent');
     await page.goto('http://127.0.0.1:18815/?level=R0');
     await page.waitForFunction(() => window.__mltt?.state.level.id === 'R0');
+    assert.equal(await page.inputValue('#seriesSelect'), 'logic', 'Promoted direct links join their series');
+    await page.goto('http://127.0.0.1:18815/?level=L18');
+    await page.waitForFunction(() => window.__mltt?.state.level.id === 'L18');
     assert.equal(await page.inputValue('#seriesSelect'), 'legacy', 'Old direct links remain usable');
     await page.selectOption('#seriesSelect', 'journey');
     await page.selectOption('#levelSelect', '0');
@@ -107,12 +110,14 @@ const { chromium } = require('playwright');
     assert(await page.evaluate(() => {
       __mltt.check();
       const status = document.querySelector('#status'), note = document.querySelector('.note-card'), layer = note.parentElement;
+      const main = document.querySelector('main'), header = document.querySelector('header');
       const rect = status.getBoundingClientRect(), parent = layer.getBoundingClientRect(), style = note.getAttribute('style');
+      const mainRect = main.getBoundingClientRect(), headerRect = header.getBoundingClientRect();
       note.style.left = rect.left - parent.left + 'px'; note.style.top = rect.top - parent.top + 'px';
       const visible = document.elementFromPoint(rect.left + 30, rect.top + 15)?.closest('#status') === status;
       note.setAttribute('style', style);
-      return visible && status.parentElement === document.body && rect.top < document.querySelector('main').getBoundingClientRect().top;
-    }), 'Feedback uses a page-level toast above the canvas');
+      return visible && status.parentElement === main && rect.top >= mainRect.top - 1 && rect.top >= headerRect.bottom - 1;
+    }), 'Feedback lives inside main below the header and stays clickable above notes');
     // Checking can queue another debounced type update. Let it finish, then
     // advance timers normally: fastForward fires missed timers at the end of
     // the jump and would start a fresh toast there instead of at its due time.
@@ -165,10 +170,13 @@ const { chromium } = require('playwright');
       }
       if (width <= 600) {
         assert(await page.locator('#blocksToggle').isVisible());
+        await page.waitForFunction(() => !__mltt.workspace.getFlyout().isVisible());
         assert.equal(await page.evaluate(() => __mltt.workspace.getFlyout().isVisible()), false);
         await page.click('#blocksToggle');
+        await page.waitForFunction(() => __mltt.workspace.getFlyout().isVisible());
         assert.equal(await page.evaluate(() => __mltt.workspace.getFlyout().isVisible()), true);
         await page.click('#blocksToggle');
+        await page.waitForFunction(() => !__mltt.workspace.getFlyout().isVisible());
       }
     }
     await page.screenshot({ path: path.join(os.tmpdir(), 'mltt-series-phone.png') });
@@ -181,6 +189,6 @@ const { chromium } = require('playwright');
     await page.selectOption('#levelSelect', '0');
     await page.screenshot({ path: path.join(os.tmpdir(), 'mltt-series-desktop.png') });
     assert.deepEqual(errors, []);
-    console.log('PASS: all 19 curated lessons, incomplete scaffolds, answers/restoration, named series/memory/branches, direct URLs and responsive controls');
+    console.log('PASS: all curated lessons, incomplete scaffolds, answers/restoration, named series/memory/branches, direct URLs and responsive controls');
   } finally { if (browser) await browser.close(); await server.close(); }
 })().then(() => process.exit(0), error => { console.error(error); process.exit(1); });

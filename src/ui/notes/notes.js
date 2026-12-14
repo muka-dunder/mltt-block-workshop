@@ -4,12 +4,13 @@ import { TUTORIALS as LEGACY_TUTORIALS } from './tutorials.js';
 import { ANSWER_TUTORIALS as LEGACY_ANSWERS } from './answer-tutorials.js';
 import { JOURNEY_GUIDES } from './journey-guides.js';
 import { JOURNEY_ANSWERS } from './journey-answers.js';
-const TUTORIALS = { ...LEGACY_TUTORIALS, ...JOURNEY_GUIDES };
-const ANSWER_TUTORIALS = { ...LEGACY_ANSWERS, ...JOURNEY_ANSWERS };
+import { CONCISE_GUIDES, CONCISE_ANSWERS } from './concise-guides.js';
+const TUTORIALS = { ...LEGACY_TUTORIALS, ...JOURNEY_GUIDES, ...CONCISE_GUIDES };
+const ANSWER_TUTORIALS = { ...LEGACY_ANSWERS, ...JOURNEY_ANSWERS, ...CONCISE_ANSWERS };
 
 const WORDS = {
-  'zh-CN': { note: '注释', tutorial: '题目解说', answerTutorial: '解题思路', placeholder: '写下解释、想法或公式，例如 λx. x', collapse: '折叠', expand: '展开', remove: '删除注释', attach: '附着到选中的积木', detach: '解除附着', restore: '恢复原位', attached: '跟随积木', free: '自由摆放', noSelection: '先选中一个积木，再点击附着。' },
-  en: { note: 'Note', tutorial: 'Problem guide', answerTutorial: 'Solution walkthrough', placeholder: 'Write an explanation, idea or formula, e.g. λx. x', collapse: 'Collapse', expand: 'Expand', remove: 'Delete note', attach: 'Attach to selected block', detach: 'Detach', restore: 'Restore position', attached: 'Following block', free: 'Free position', noSelection: 'Select a block before attaching this note.' }
+  'zh-CN': { note: '注释', tutorial: '题目解说', answerTutorial: '解题思路', placeholder: '写下解释、想法或公式，例如 λx. x', collapse: '折叠', expand: '展开', remove: '删除注释', attach: '附着到选中的积木', detach: '解除附着', restore: '恢复原位', close: '关闭解说', attached: '跟随积木', free: '自由摆放', noSelection: '先选中一个积木，再点击附着。' },
+  en: { note: 'Note', tutorial: 'Problem guide', answerTutorial: 'Solution walkthrough', placeholder: 'Write an explanation, idea or formula, e.g. λx. x', collapse: 'Collapse', expand: 'Expand', remove: 'Delete note', attach: 'Attach to selected block', detach: 'Detach', restore: 'Restore position', close: 'Close guide', attached: 'Following block', free: 'Free position', noSelection: 'Select a block before attaching this note.' }
 };
 
 export function createNotes({ workspace, host, locale, getLevel, getAnswer, onChange, getAnswerMode = () => false }) {
@@ -54,11 +55,37 @@ export function createNotes({ workspace, host, locale, getLevel, getAnswer, onCh
     try { localStorage.setItem(storageKey(levelId), JSON.stringify(items)); } catch (_) { /* Notes remain usable when storage is unavailable. */ }
     if (notify) onChange?.();
   }
+  // Guide cards render as read-only prose: size to their content, capped at
+  // ~320px and clamped to the space left beside/below the answer so the card
+  // stays inside the visible canvas.
   function fitTutorial(note) {
     if (!note.tutorial || note.manualSize) return;
     const available = host.clientWidth - shelfWidth() - 32;
     note.width = Math.round(Math.min(520, Math.max(220, available * 0.55)));
-    note.height = Math.min(720, Math.max(320, host.clientHeight - 64));
+    let height = 260;
+    const card = cards.get(note.id);
+    if (card) {
+      const measure = card.querySelector('.note-prose') || card.querySelector('textarea');
+      if (measure) {
+        // Measure at natural height, then hand vertical overflow back to CSS so
+        // the prose scrolls inside the capped card instead of being clipped.
+        measure.style.height = 'auto';
+        height = Math.round(measure.scrollHeight) + 45; // header + padding
+        measure.style.height = '';
+      }
+    }
+    note.height = Math.min(320, Math.max(220, height));
+    // Shrink below the nominal floor only when the canvas itself is too short.
+    note.height = Math.min(note.height, Math.max(80, host.clientHeight - 16));
+    // Below the answer, cap by the gap on the roomier side so the guide fits.
+    const answer = getAnswer();
+    if (answer && note.height > 220) {
+      const ar = answer.getSvgRoot().getBoundingClientRect(), hr = host.getBoundingClientRect();
+      if (ar.width + 24 + note.width > available) {
+        const gap = Math.max(hr.bottom - ar.bottom - 24, ar.top - hr.top - 24);
+        if (gap >= 220) note.height = Math.min(note.height, gap);
+      }
+    }
   }
   function layout() {
     if (destroyed) return;
@@ -69,10 +96,25 @@ export function createNotes({ workspace, host, locale, getLevel, getAnswer, onCh
       const card = cards.get(note.id);
       if (!card) continue;
       fitTutorial(note);
+      const cardH = note.collapsed ? 38 : note.height;
       card.style.width = note.width + 'px';
-      card.style.height = (note.collapsed ? 38 : note.height) + 'px';
+      card.style.height = cardH + 'px';
       const p = worldPosition(note);
-      Object.assign(card.style, { left: origin.x + p.x * workspace.scale + 'px', top: origin.y + p.y * workspace.scale + 'px' });
+      let left = origin.x + p.x * workspace.scale;
+      let top = origin.y + p.y * workspace.scale;
+      // Keep guide cards inside the canvas: flip above the answer when there is
+      // no room below, then clamp to the visible host rectangle.
+      if (note.tutorial) {
+        const answer = getAnswer();
+        if (top + cardH > rect.height && answer) {
+          const answerTop = answer.getSvgRoot().getBoundingClientRect().top - rect.top;
+          const above = answerTop - cardH - 24;
+          if (above >= 0) top = above;
+        }
+        top = Math.max(0, Math.min(top, rect.height - cardH));
+        left = Math.max(0, Math.min(left, rect.width - note.width));
+      }
+      Object.assign(card.style, { left: left + 'px', top: top + 'px' });
     }
   }
   const resizeObserver = new ResizeObserver(entries => {
@@ -108,8 +150,10 @@ export function createNotes({ workspace, host, locale, getLevel, getAnswer, onCh
     const title = document.createElement('span'); title.className = 'note-title'; title.textContent = text(titleKey);
     title.title = text(note.blockId || note.anchor ? 'attached' : 'free');
     header.append(title);
-    if (note.tutorial) header.append(button(text('restore'), '↺', restoreTutorial, 'restore'));
-    else {
+    if (note.tutorial) {
+      header.append(button(text('restore'), '↺', restoreTutorial, 'restore'));
+      header.append(button(text('close'), '×', () => { closeTutorial(note); }, 'close'));
+    } else {
       const attached = !!(note.blockId || note.anchor);
       header.append(button(text(attached ? 'detach' : 'attach'), attached ? '↗' : '⌖', () => {
         if (attached) {
@@ -129,11 +173,36 @@ export function createNotes({ workspace, host, locale, getLevel, getAnswer, onCh
       resizeObserver.unobserve(card); card.remove(); cards.delete(note.id); items = items.filter(n => n !== note); save(true);
     }, 'delete'));
     const body = card.querySelector('textarea');
-    body.readOnly = !!note.tutorial;
-    body.placeholder = text('placeholder');
-    body.setAttribute('aria-label', text(titleKey));
+    const prose = card.querySelector('.note-prose');
+    if (note.tutorial && !prose) {
+      const replacement = document.createElement('div');
+      replacement.className = 'note-prose';
+      replacement.setAttribute('aria-readonly', 'true');
+      replacement.tabIndex = 0;
+      replacement.addEventListener('focusin', () => { layer.style.zIndex = '40'; });
+      replacement.addEventListener('focusout', () => { layer.style.zIndex = ''; });
+      body.replaceWith(replacement);
+    } else if (!note.tutorial && prose) {
+      const replacement = document.createElement('textarea');
+      replacement.spellcheck = false;
+      replacement.addEventListener('input', () => { note.content = replacement.value; save(true); });
+      replacement.addEventListener('focusin', () => { layer.style.zIndex = '40'; });
+      replacement.addEventListener('focusout', () => { layer.style.zIndex = ''; });
+      prose.replaceWith(replacement);
+    }
     const tutorials = answerMode ? ANSWER_TUTORIALS : TUTORIALS;
-    body.value = note.tutorial ? (tutorials[levelId]?.[locale()] || tutorials[levelId]?.en || '') : note.content;
+    const curBody = card.querySelector('textarea, .note-prose');
+    curBody.placeholder = text('placeholder');
+    curBody.setAttribute('aria-label', text(titleKey));
+    if (note.tutorial) {
+      curBody.readOnly = true;
+      curBody.tabIndex = note.collapsed ? -1 : 0;
+      curBody.textContent = (tutorials[levelId]?.[locale()] || tutorials[levelId]?.en || '');
+    } else {
+      curBody.readOnly = false;
+      curBody.tabIndex = note.collapsed ? -1 : 0;
+      curBody.value = note.content;
+    }
   }
   function mount(note) {
     const card = document.createElement('article'); card.className = 'note-card'; card.dataset.noteId = note.id; card.dataset.kind = note.tutorial ? 'tutorial' : 'user';
@@ -158,6 +227,10 @@ export function createNotes({ workspace, host, locale, getLevel, getAnswer, onCh
     card.addEventListener('keydown', e => e.stopPropagation());
     card.addEventListener('keyup', e => e.stopPropagation());
     body.addEventListener('input', () => { note.content = body.value; save(true); });
+    // A note being edited (or a guide being read) floats above the drawer so
+    // opening the workshop panel on mobile never hides it.
+    body.addEventListener('focusin', () => { layer.style.zIndex = '40'; });
+    body.addEventListener('focusout', () => { layer.style.zIndex = ''; });
     header.addEventListener('pointerdown', e => {
       if (e.button !== 0 || e.target.closest('button')) return;
       e.preventDefault(); e.stopPropagation();
@@ -212,6 +285,15 @@ export function createNotes({ workspace, host, locale, getLevel, getAnswer, onCh
     else { resetTutorial(note); updateCard(note); }
     focusTutorial(); layout(); save(true);
   }
+  function closeTutorial(note) {
+    const card = cards.get(note.id);
+    if (!card) return;
+    resizeObserver.unobserve(card);
+    card.remove();
+    cards.delete(note.id);
+    items = items.filter(n => n !== note);
+    save(true);
+  }
   function add(blockId) {
     const block = blockId ? workspace.getBlockById(blockId) : null;
     const note = { id: uid(), content: '', width: 220, height: 150, collapsed: false, x: 0, y: 0 };
@@ -231,7 +313,15 @@ export function createNotes({ workspace, host, locale, getLevel, getAnswer, onCh
       note.x = (Math.max(flyoutWidth + 18, host.clientWidth / 2 - note.width / 2) - origin.x) / workspace.scale;
       note.y = (Math.max(20, host.clientHeight / 2 - note.height / 2) - origin.y) / workspace.scale;
     }
-    items.push(note); mount(note); layout(); save(true); cards.get(note.id).querySelector('textarea').focus();
+    items.push(note); mount(note); layout(); save(true);
+    const input = cards.get(note.id).querySelector('textarea, .note-prose');
+    input.focus();
+    // On mobile, opening the drawer must not hide the note being edited: close
+    // the drawer once a note has been added so the new note stays visible.
+    const panel = document.querySelector('#workshopPanel');
+    if (panel && matchMedia('(max-width: 900px)').matches && panel.querySelector('.workshop-details[open]')) {
+      panel.querySelector('summary').click();
+    }
     return note.id;
   }
   function beforeLevelChange() { save(); paused = true; }

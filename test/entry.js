@@ -44,4 +44,40 @@ const inferRoot = problem(judgment(zero, nat));
 const inferSimple = { givens: [], inferTerm: M.ZERO };
 assert(M.checkWorkshop(inferSimple, inferRoot, []).ok);
 assert(!M.checkWorkshop(inferSimple, problem(judgment(zero, bool)), []).ok);
+
+// --- Equation cards share the level equation rule through checkCustomProblem ---
+const universe = b('tt_U', {}, { LEVEL: '0' });
+const equation = (left, right) => b('tt_equation', right === undefined ? { LEFT: left } : { LEFT: left, RIGHT: right });
+const binding = (id, name, type) => b('tt_binding', { TYPE: type }, { NAME: name }, id);
+const ctxRef = declaration => b('tt_var', {}, { REF: 'b' + declaration.id + ':decl\u241f' + declaration.fields.NAME });
+const boundRef = (uid, name) => b('tt_var', {}, { REF: uid + '\u241f' + name });
+const pi = (id, dom, cod) => {
+  const j = b('tt_pi', { DOM: dom, BODY: cod }); j.binds = { BODY: [id] }; j.names = { [id]: 'x' }; return j;
+};
+const lam = (uid, name, body) => {
+  const j = b('tt_lam', { BODY: body }); j.binds = { BODY: [uid] }; j.names = { [uid]: name }; return j;
+};
+const withContext = (card, declarations) => {
+  card.contextCount = declarations.length;
+  declarations.forEach((declaration, i) => { card.inputs['CONTEXT' + i] = declaration; }); return card;
+};
+assert(custom(equation(zero, zero)).ok, 'An equation accepts a definitionally equal right side');
+assert.equal(custom(equation(zero, b('tt_suc', { N: zero }))).error.messageKey, 'notDefinitionalEqual');
+assert(!custom(equation(zero)).ok, 'A missing right side is a genuine empty slot');
+assert.equal(custom(equation(zero)).error.messageKey, 'emptySlot');
+const holeRight = equation(zero, b('tt_hole'));
+assert.notEqual(custom(holeRight).error.code, 'E_HOLE', 'A shadow hole stays an empty slot, not E_HOLE');
+// η: the fixed left side is (λx. f x : A → B); the right may be an untyped λ.
+const A = binding('ctx-A', 'A', universe), B = binding('ctx-B', 'B', universe);
+const fType = pi('pi-f', ctxRef(A), ctxRef(B));
+const f = binding('ctx-f', 'f', fType);
+const leftType = pi('pi-eq', ctxRef(A), ctxRef(B));
+const annotatedLambda = b('tt_annot', {
+  TERM: lam('lam-left', 'x', b('tt_app', { F: ctxRef(f), A: boundRef('lam-left', 'x') })),
+  TYPE: leftType,
+});
+const etaEquation = withContext(
+  b('tt_equation', { LEFT: annotatedLambda, RIGHT: lam('lam-right', 'x', b('tt_app', { F: ctxRef(f), A: boundRef('lam-right', 'x') })) }),
+  [A, B, f]);
+assert(custom(etaEquation).ok, 'A checked untyped η-expansion is accepted by an equation card');
 console.log('PASS: single entry, typed judgments, real holes, checked rule conclusions, nesting and preset scopes');

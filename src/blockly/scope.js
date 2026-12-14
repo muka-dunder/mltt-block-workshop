@@ -211,7 +211,8 @@
   }
 
   function nameField(defaultName) {
-    const f = new B.FieldTextInput(defaultName || 'x');
+    const Field = FieldLocalVar || B.FieldTextInput;
+    const f = new Field(defaultName || 'x');
     f.setValidator((v) => {
       const s = String(v == null ? '' : v).trim().replace(/\s+/g, '');
       const name = s ? s.slice(0, 8) : (defaultName || 'x');

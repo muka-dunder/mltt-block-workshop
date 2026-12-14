@@ -19,7 +19,7 @@ const workshopMessages = {
 };
 export const wt = (key) => workshopMessages[window.I18N.locale][key];
 
-export function createWorkshop({ getWorkspace, getLevel, ensureAnswer, goalText, goalTex, toJson, cards, openCardEditor }) {
+export function createWorkshop({ getWorkspace, getLevel, ensureAnswer, goalText, goalTex, toJson, cards, openCardEditor, onToolboxChange }) {
   const $ = s => document.querySelector(s);
   const MLTT = window.MLTT;
   const t = window.I18N.t;
@@ -31,8 +31,8 @@ export function createWorkshop({ getWorkspace, getLevel, ensureAnswer, goalText,
   // ---------- Toolbox ----------
   const GROUPS = [
     { name: 'Rules', types: ['tt_binding', 'tt_rule_app', 'tt_judgment', 'tt_rule_pi_elim', 'tt_rule_theorem'] },
-    { name: 'Types', types: ['tt_pi', 'tt_sigma', 'tt_id', 'tt_nat', 'tt_bool', 'tt_empty', 'tt_unit', 'tt_U'] },
-    { name: 'Terms', types: ['tt_lam', 'tt_var', 'tt_app', 'tt_pair', 'tt_zero', 'tt_suc', 'tt_true', 'tt_false', 'tt_star', 'tt_refl', 'tt_let', 'tt_annot', 'tt_hole'] },
+    { name: 'Types', types: ['tt_arrow', 'tt_pi', 'tt_sigma', 'tt_id', 'tt_nat', 'tt_bool', 'tt_empty', 'tt_unit', 'tt_U'] },
+    { name: 'Terms', types: ['tt_lam', 'tt_var', 'tt_app', 'tt_pair', 'tt_fst', 'tt_snd', 'tt_zero', 'tt_suc', 'tt_true', 'tt_false', 'tt_star', 'tt_refl', 'tt_let', 'tt_annot', 'tt_hole'] },
     { name: 'Eliminators', types: [...Object.keys(MLTT.eliminatorBlockNames), 'tt_if', 'tt_absurd'] },
   ];
 
@@ -46,6 +46,9 @@ export function createWorkshop({ getWorkspace, getLevel, ensureAnswer, goalText,
   function localBinderSymbols() {
     if (!getWorkspace()) return [];
     const symbols = [];
+    const level = getLevel();
+    const declarations = [...(level.givens || []), ...(level.answerBinders || [])];
+    const usedDeclarations = new Set();
     const labels = { tt_binding: window.I18N.locale === 'zh-CN' ? '条件' : 'Context', tt_lam: 'λ', tt_pi: 'Π', tt_sigma: 'Σ', tt_let: 'let' };
     for (const block of getWorkspace().getAllBlocks(false)) {
       if (['tt_answer', 'tt_problem'].includes(block.type) || block.ttContextDisplay) continue;
@@ -53,7 +56,15 @@ export function createWorkshop({ getWorkspace, getLevel, ensureAnswer, goalText,
         const field = block.ttNameFields && block.ttNameFields[uid];
         if (!field) continue;
         const name = block.getFieldValue(field);
-        symbols.push({ name, owner: labels[block.type] || block.type, uid, kind: block.type,
+        let typeText = '';
+        if (block.type === 'tt_binding') {
+          const index = declarations.findIndex((item, i) => !usedDeclarations.has(i) && item.name === name);
+          if (index >= 0) {
+            usedDeclarations.add(index);
+            try { typeText = window.MLTT.show(declarations.slice(0, index).map(item => ({ name: item.name })), declarations[index].ty); } catch (_) { typeText = ''; }
+          }
+        }
+        symbols.push({ name, typeText, owner: labels[block.type] || block.type, uid, kind: block.type,
           type: wt('local'), blockType: 'tt_var', field: 'REF', value: window.LBM.encodeRef(uid, name) });
       }
     }
@@ -69,6 +80,8 @@ export function createWorkshop({ getWorkspace, getLevel, ensureAnswer, goalText,
     xml += '<label text="' + esc(wt('known')) + '"></label>';
     const symbols = localBinderSymbols();
     for (const symbol of symbols.filter(symbol => symbol.kind === 'tt_binding')) {
+      const label = symbol.typeText ? symbol.name + ' : ' + symbol.typeText : symbol.name;
+      xml += '<label text="' + esc(label) + '"></label>';
       xml += '<block type="tt_var"><field name="REF">' + esc(symbol.value) + '</field></block>';
     }
     for (const symbol of window.GAME_SYMBOLS || []) {
@@ -155,6 +168,7 @@ export function createWorkshop({ getWorkspace, getLevel, ensureAnswer, goalText,
     if (signature !== toolboxSignature) {
       toolboxSignature = signature;
       getWorkspace().updateToolbox(toolboxXml());
+      onToolboxChange?.();
     }
     for (const b of getWorkspace().getBlocksByType('tt_symbol', false)) {
       const field = b.getField('REF');
@@ -175,7 +189,50 @@ export function createWorkshop({ getWorkspace, getLevel, ensureAnswer, goalText,
 
   }
 
+  function previewDraggedBlock(block) {
+    const el = $('#selectionInfo');
+    if (!el || !block || !block.outputConnection) return;
+    const level = getLevel();
+    if (level.custom || level.inferTerm) return;
+    try {
+      const ctx = MLTT.buildCtx(level.givens);
+      for (const binder of level.answerBinders || []) {
+        MLTT.sortOf(ctx, binder.ty);
+        ctx.push({ name: binder.name, ty: MLTT.evalTm(MLTT.envOf(ctx), binder.ty) });
+      }
+      const names = [...level.givens.map(g => g.name), ...(level.answerBinders || []).map(b => b.name)];
+      const scope = names.map((name, i) => ({ uid: 'preview:' + i, name }));
+      const term = MLTT.elabBlock(toJson(block), scope, { nGivens: level.givens.length });
+      const type = MLTT.infer(ctx, term);
+      const typeText = MLTT.showVal(ctx, type);
+      let match = null;
+      if (level.equationLeft) {
+        const target = MLTT.evalTm(MLTT.envOf(ctx), level.equationLeftType);
+        match = MLTT.conv(type, target) && MLTT.conv(MLTT.evalTm(MLTT.envOf(ctx), term), MLTT.evalTm(MLTT.envOf(ctx), level.equationLeft));
+      } else if (level.goal) {
+        match = MLTT.conv(type, MLTT.evalTm(MLTT.envOf(ctx), level.goal));
+      }
+      const zh = window.I18N.locale === 'zh-CN';
+      const verdict = match === null ? '' : match ? (zh ? ' ✓ 匹配目标' : ' ✓ matches the goal') : (zh ? ' ✗ 与目标不符' : ' ✗ does not match');
+      const label = (zh ? '正在拖动：' : 'Dragging: ') + typeText + verdict;
+      el.classList.toggle('is-match', match === true);
+      el.classList.toggle('is-mismatch', match === false);
+      clearMath(el, label);
+    } catch (_) { /* Incomplete blocks have no type to preview. */ }
+  }
+
   function bindControls() {
+    let dragPreview = null;
+    getWorkspace().addChangeListener(event => {
+      if (event.type !== Blockly.Events.BLOCK_DRAG) return;
+      clearTimeout(dragPreview);
+      if (event.isStart) {
+        dragPreview = setTimeout(() => previewDraggedBlock(getWorkspace().getBlockById(event.blockId)), 120);
+      } else {
+        $('#selectionInfo')?.classList.remove('is-match', 'is-mismatch');
+        renderSelection();
+      }
+    });
     getWorkspace().registerButtonCallback('MAKE_AXIOM', () => openCardEditor('axiom'));
     getWorkspace().registerButtonCallback('MAKE_THEOREM', () => openCardEditor('theorem'));
     getWorkspace().registerButtonCallback('OPEN_PROBLEM', () => {

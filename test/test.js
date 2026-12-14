@@ -97,6 +97,21 @@ t('x is not visible in Pi domain', () => {
   const r = M.checkBlocks(arrowLv, blk);
   assert(!r.ok && r.error.code === 'E_SCOPE', r.error && r.error.code);
 });
+t('non-dependent arrow elaborates to a Pi with an ignored binder', () => {
+  const blk = {
+    type: 'tt_arrow', id: 'ar1',
+    inputs: { DOM: { type: 'tt_nat' }, COD: { type: 'tt_bool' } }
+  };
+  const tm = M.elabBlock(blk, []);
+  assert(tm.t === 'pi' && tm.dom.t === 'nat' && tm.cod.t === 'bool', 'wrong shape');
+  const r = M.checkBlocks({ givens: [], goal: M.U(0) }, blk);
+  if (!r.ok) throw new Error(r.error.message);
+  const outer = M.elabBlock({
+    type: 'tt_arrow', id: 'ar2',
+    inputs: { DOM: { type: 'tt_nat' }, COD: { type: 'tt_var', fields: { REF: 'A\u241FA' } } }
+  }, [{ uid: 'A', name: 'A' }]);
+  assert(outer.cod.t === 'var' && outer.cod.i === 1, 'outer variables must shift under the arrow binder');
+});
 t('nested shadowing: inner x resolves to index 0', () => {
   const inner = lamB('b2', 'x', varB('b2', 'x', 'v2'), 'l2');
   const blk = lamB('b1', 'x', inner, 'l1');
@@ -252,8 +267,124 @@ t('print L1 goal', () => {
 t('print L21 reference solution', () => {
   const ctx = M.buildCtx(levels[21].givens);
   const s = M.show(ctx, levels[21].solution);
-  assert(s.startsWith('J A '), s);
+  assert(s.startsWith('ind_{=} A '), s);
   console.log('    ' + s);
+});
+t('prefix applications parenthesize in argument position', () => {
+  const kCtx = [{ name: 'k' }];
+  const addSucKZero = M.App(M.App(M.Ref('add'), M.SUC(M.Var(0))), M.ZERO);
+  assert.strictEqual(M.show(kCtx, addSucKZero), 'add (suc k) 0');
+  assert.strictEqual(M.showTex(kCtx, addSucKZero),
+    '\\mathit{add}\\, \\left(\\mathsf{suc}\\,\\mathit{k}\\right)\\, 0');
+  assert.strictEqual(M.show([{ name: 'p' }], M.SUC(M.Fst(M.Var(0)))), 'suc (fst p)');
+  const rec = M.NatRec(M.Var(0), M.Lam('_', M.NAT), M.ZERO, M.Lam('k', M.Lam('ih', M.Var(0))));
+  assert.strictEqual(M.show(kCtx, M.App(M.Ref('f'), rec)),
+    'f (ind_{ℕ} k [_. ℕ] 0 [λk. λih. ih])');
+  // Top-level prefix forms stay bare and numeric successors stay atomic.
+  assert.strictEqual(M.show(kCtx, M.SUC(M.Var(0))), 'suc k');
+  assert.strictEqual(M.show(kCtx, rec), 'ind_{ℕ} k [_. ℕ] 0 [λk. λih. ih]');
+  assert.strictEqual(M.show([], M.App(M.Ref('f'), M.SUC(M.ZERO))), 'f 1');
+});
+
+console.log('\n== usesFree / eliminator notation ==');
+t('usesFree: natrec motive Lam(k, Var(0)) is free at 0', () => {
+  // Inside the motive lambda Var(0) is its own binder; at the body level it is index 0.
+  const mot = M.Lam('k', M.Var(0));
+  assert.strictEqual(M.usesFree(mot.body, 0), true);
+});
+t('usesFree: natrec with a closed motive is not free', () => {
+  const rec = M.NatRec(M.ZERO, M.Lam('k', M.NAT), M.ZERO, M.Lam('k', M.Lam('ih', M.NAT)));
+  assert.strictEqual(M.usesFree(rec, 0), false);
+});
+t('usesFree: natrec motive under an outer binder tracks the shifted index', () => {
+  // λx. ind_{ℕ} 0 [k. x] 0 [λk. λih. x]: x is index 2 under the motive binder
+  // and index 3 under the step's two binders. The old pre-added offsets missed it.
+  const rec = M.Lam('x', M.NatRec(M.ZERO, M.Lam('k', M.Var(2)), M.ZERO,
+    M.Lam('k', M.Lam('ih', M.Var(3)))));
+  assert.strictEqual(M.usesFree(rec, 0), true, 'outer variable must remain visible through motive/step lambdas');
+  assert.strictEqual(M.usesFree(rec, 1), false);
+});
+t('usesFree: Id under an outer binder tracks the shifted index', () => {
+  const open = M.Lam('x', M.Id(M.NAT, M.Var(1), M.Var(0)));
+  assert.strictEqual(M.usesFree(open, 0), true, 'Var(1) must reach the outer free variable');
+  const closed = M.Lam('x', M.Id(M.NAT, M.Var(0), M.Var(0)));
+  assert.strictEqual(M.usesFree(closed, 0), false, 'both operands are bound by the lambda');
+});
+t('dependent Pi prints with the dependent form', () => {
+  const mot = M.Lam('k', M.Var(1));
+  const step = M.Lam('k', M.Lam('ih', M.Var(0)));
+  const dep = M.Pi('n', M.NAT, M.NatRec(M.ZERO, mot, M.ZERO, step));
+  assert.strictEqual(M.show([], dep), 'Π n : ℕ. ind_{ℕ} 0 [k. n] 0 [λk. λih. ih]');
+});
+t('non-dependent codomain prints as an arrow', () => {
+  assert.strictEqual(M.show([], M.Pi('n', M.NAT, M.NAT)), 'ℕ → ℕ');
+});
+t('eliminator notation tables are owned by printing', () => {
+  assert.deepStrictEqual(M.ELIMINATOR_TEXT, {
+    ind_nat: 'ind_{ℕ}', ind_unit: 'ind_{1}', ind_sigma: 'ind_{Σ}', J: 'ind_{=}',
+  });
+  assert.deepStrictEqual(M.ELIMINATOR_TEX, {
+    ind_nat: '\\mathsf{ind}_{\\mathbb{N}}', ind_unit: '\\mathsf{ind}_{1}',
+    ind_sigma: '\\mathsf{ind}_{\\Sigma}', J: '\\mathsf{ind}_{=}',
+  });
+  const printing = require('../src/core/printing.js');
+  assert.strictEqual(printing.usesFree, M.usesFree, 'usesFree must have one implementation');
+  assert.strictEqual(printing.ELIMINATOR_TEXT, M.ELIMINATOR_TEXT);
+  // The block layer must consume the table instead of redeclaring it.
+  const fs = require('fs');
+  const path = require('path');
+  const blocksSrc = fs.readFileSync(path.join(__dirname, '../src/blockly/blocks.js'), 'utf8');
+  assert(blocksSrc.includes('MLTTCreatePrinting'), 'blocks.js should consume the printing table');
+  assert(!blocksSrc.includes('ELIMINATOR_LABELS'), 'blocks.js should not redeclare eliminator labels');
+});
+
+
+console.log('\n== Definitional equality ==');
+const byId = id => levels.find(level => level.id === id);
+t('journey_beta reference answer checks', () => {
+  const lv = byId('journey_beta');
+  const r = M.checkLevel(lv, lv.solution);
+  if (!r.ok) throw new Error(r.error.message);
+});
+t('journey_delta accepts a definitionally equal term', () => {
+  const lv = byId('journey_delta');
+  const four = M.SUC(M.SUC(M.SUC(M.SUC(M.ZERO))));
+  const r = M.checkLevel(lv, four);
+  if (!r.ok) throw new Error(r.error.message);
+});
+t('journey_delta rejects a non-equal term', () => {
+  const lv = byId('journey_delta');
+  const five = M.SUC(M.SUC(M.SUC(M.SUC(M.SUC(M.ZERO)))));
+  const r = M.checkLevel(lv, five);
+  assert(!r.ok && r.error.code === 'E_MISMATCH', r.error && r.error.code);
+});
+t('journey_eta_fun reference answer checks', () => {
+  const lv = byId('journey_eta_fun');
+  const r = M.checkLevel(lv, lv.solution);
+  if (!r.ok) throw new Error(r.error.message);
+});
+t('journey_eta_fun accepts a checked untyped λx. f x', () => {
+  const lv = byId('journey_eta_fun');
+  // Context A, B, f; under the lambda f is Var(1) and x is Var(0).
+  const eta = M.Lam('x', M.App(M.Var(1), M.Var(0)));
+  const r = M.checkLevel(lv, eta);
+  if (!r.ok) throw new Error((r.error && r.error.message) || 'η-expanded term rejected');
+});
+t('journey_eta_fun rejects a right side of the wrong type', () => {
+  const lv = byId('journey_eta_fun');
+  const r = M.checkLevel(lv, M.Lam('x', M.Var(0)));
+  assert(!r.ok && r.error.code === 'E_MISMATCH', r.error && r.error.code);
+});
+t('journey_eta_fun reports a hole instead of E_HOLE', () => {
+  const lv = byId('journey_eta_fun');
+  const r = M.checkLevel(lv, M.Hole('eta-hole'));
+  assert(!r.ok && r.holes && r.holes.length === 1 && !r.error, 'hole not reported as a goal');
+});
+t('journey_delta reports notDefinitionalEqual for a same-typed wrong value', () => {
+  const lv = byId('journey_delta');
+  const three = M.SUC(M.SUC(M.SUC(M.ZERO)));
+  const r = M.checkLevel(lv, three);
+  assert(!r.ok && r.error.code === 'E_MISMATCH' && r.error.messageKey === 'notDefinitionalEqual', r.error && r.error.code);
 });
 
 console.log('\nResult: ' + pass + ' passed, ' + fail + ' failed\n');

@@ -1,5 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
+const { chooseLanguage } = require('./header-controls.cjs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 (async () => {
@@ -7,7 +8,7 @@ const { chromium } = require('playwright');
   const server = await createServer({ root: path.resolve(__dirname, '../..'), server: { host: '127.0.0.1', port: 18747, strictPort: true } });
   let browser;
   try {
-    await server.listen(); browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || 'msedge' });
+    await server.listen(); browser = await chromium.launch(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {});
     const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'], viewport: { width: 1440, height: 1000 } });
     await context.addInitScript(() => {
       const replace = history.replaceState;
@@ -18,7 +19,7 @@ const { chromium } = require('playwright');
     const page = await context.newPage(), errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.goto('http://127.0.0.1:18747'); await page.waitForFunction(() => window.__mltt?.custom);
-    await page.selectOption('#languageSelect', 'zh-CN');
+    await chooseLanguage(page, 'zh-CN');
     await page.selectOption('#levelSelect', '1');
     const levelRoot = await page.evaluate(() => __mltt.workspace.getBlocksByType('tt_problem')[0].id);
     await page.selectOption('#modeSelect', 'custom');
@@ -57,6 +58,7 @@ const { chromium } = require('playwright');
       const make = type => { const b = w.newBlock(type); b.initSvg(); b.render(); return b; };
       const problem = make('tt_problem'); problem.setFieldValue('我的第一题', 'NAME');
       const entry = make('tt_judgment');
+      entry.ttContexts.setCount(0);
       entry.getInput('TYPE').connection.connect(make('tt_unit').outputConnection);
       entry.getInput('TERM').connection.connect(make('tt_star').outputConnection);
       problem.getInput('TERM').connection.connect(entry.outputConnection);
@@ -93,7 +95,7 @@ const { chromium } = require('playwright');
       !!__mltt.workspace.getBlockById(id), data.judgment);
     assert(await page.evaluate(id => !!__mltt.workspace.getBlockById(id), data.problem));
     assert.equal(await page.evaluate(id => __mltt.workspace.getBlockById(id).ttLayout, data.judgment), 'inline');
-    await page.selectOption('#languageSelect', 'en');
+    await chooseLanguage(page, 'en');
     assert.equal(await page.evaluate(id => __mltt.workspace.getBlockById(id).ttLayout, data.judgment), 'inline');
     const chosen = await page.evaluate(() => {
       const w = __mltt.workspace, make = type => { const b = w.newBlock(type); b.initSvg(); b.render(); return b; };
@@ -103,6 +105,7 @@ const { chromium } = require('playwright');
       const p = make('tt_problem'); p.setFieldValue('Identity', 'NAME');
       const arrow = make('tt_pi'); arrow.getInput('DOM').connection.connect(symbol().outputConnection); arrow.getInput('BODY').connection.connect(symbol().outputConnection);
       const entry = make('tt_judgment');
+      entry.ttContexts.setCount(0);
       entry.getInput('TYPE').connection.connect(arrow.outputConnection);
       p.getInput('TERM').connection.connect(entry.outputConnection);
       const lambda = make('tt_lam'), ref = make('tt_var');
@@ -139,7 +142,7 @@ const { chromium } = require('playwright');
     const short = await context.newPage(); await short.goto(visitor.url());
     await short.waitForFunction(() => window.__mltt?.state?.level?.id === 'L3');
     assert.equal(await short.evaluate(() => __mltt.custom.active), false);
-    assert.equal(await short.evaluate(() => __mltt.workspace.getBlocksByType('tt_problem')[0].getInputTargetBlock('TERM').getInputTargetBlock('TERM')), null);
+    assert.equal(await short.evaluate(() => __mltt.workspace.getBlocksByType('tt_problem')[0].getInputTargetBlock('TERM').getInputTargetBlock('TERM')?.type ?? null), 'tt_hole', 'Short preset links open with an empty answer slot (hole placeholder)');
     await page.setViewportSize({ width: 988, height: 900 });
     await page.screenshot({ path: path.join(require('node:os').tmpdir(), 'mltt-custom-mode.png') });
     assert.deepEqual(errors, []);

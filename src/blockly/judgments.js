@@ -74,12 +74,36 @@
       this.appendEndRowInput('LAYOUT_BREAK_CONTEXT');
       this.appendDummyInput('TURNSTILE').appendField(M('\\vdash', '⊢'));
       this.appendEndRowInput('LAYOUT_BREAK_TURNSTILE');
+      if (global.GAME_TERM_TYPE_HINTS) this.appendDummyInput('TERM_CHIP').appendField(M('\\mathsf{term}', 'term'));
       this.appendValueInput('TERM');
-      this.appendValueInput('TYPE').appendField(M(':', ':'));
+      if (global.GAME_TERM_TYPE_HINTS) {
+        this.appendDummyInput('TYPE_SEP').appendField(M(':', ':')).appendField(M('\\mathsf{type}', 'type'));
+        this.appendValueInput('TYPE');
+      } else {
+        this.appendValueInput('TYPE').appendField(M(':', ':'));
+      }
       this.setInputsInline(true);
       this.setOutput(true, null);
       this.setColour(P.rule);
       this.setTooltip(() => text('在给定条件下构造一个项。右键可增删上下文，也可选择自动、单行或分行排版。', 'Construct a term in its context. Right-click to add or remove context entries, or choose automatic, inline, or stacked layout.'));
+      installLayout(this);
+      global.BlockSequence.installContexts(this, 'LAYOUT_BREAK_CONTEXT');
+    },
+  };
+
+  B.Blocks.tt_equation = {
+    init() {
+      this.appendDummyInput('CONTEXT_HEADER').appendField(M('\\Gamma', 'Γ'), 'CTX').appendField(M('\\varnothing', '∅'), 'EMPTY_CONTEXT');
+      this.appendEndRowInput('LAYOUT_BREAK_CONTEXT');
+      this.appendDummyInput('TURNSTILE').appendField(M('\\vdash', '⊢'));
+      this.appendEndRowInput('LAYOUT_BREAK_TURNSTILE');
+      this.appendValueInput('LEFT');
+      this.appendDummyInput('EQUIV').appendField(M('\\equiv', '≡'));
+      this.appendValueInput('RIGHT');
+      this.setInputsInline(true);
+      this.setOutput(true, null);
+      this.setColour(P.rule);
+      this.setTooltip(() => text('左侧固定；把与它定义相等的项放进右侧。', 'The left side is fixed. Put a term definitionally equal to it on the right.'));
       installLayout(this);
       global.BlockSequence.installContexts(this, 'LAYOUT_BREAK_CONTEXT');
     },

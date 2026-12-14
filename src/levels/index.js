@@ -30,6 +30,7 @@
   const sigind = (p, pName, mot, aName, bName, step) =>
     ({ nt: 'sigind', p, pName, mot, aName, bName, step });
   const absurd = (e) => ({ nt: 'absurd', e });
+  const ann = (term, ty) => ({ nt: 'annot', term, ty });
   const ref = (name) => ({ nt: 'ref', name });
   const NATo = { nt: 'nat' }, REFLo = { nt: 'refl' }, ZEROo = { nt: 'zero' };
   const EMPTYo = { nt: 'empty' }, UNITo = { nt: 'unit' }, STARo = { nt: 'star' };
@@ -82,6 +83,7 @@
         return M.SigmaInd(close(tm.p, env), mot, step);
       }
       case 'absurd': return M.Absurd(close(tm.e, env));
+      case 'annot': return M.Annot(close(tm.term, env), close(tm.ty, env));
       default: throw new Error('Level error: unknown open term ' + tm.nt);
     }
   }
@@ -98,7 +100,7 @@
   }
   const ADD_TY = M.DEFS.get('add').ty, ADD_BODY = M.DEFS.get('add').body;
 
-  const syntax = { v, Uo, pi, sigma, lam, app, pair, fst, snd, id, natrec, Jop, unitrec, sigind, absurd, ref, NATo, REFLo, ZEROo, EMPTYo, UNITo, STARo, nat, not };
+  const syntax = { v, Uo, pi, sigma, lam, app, pair, fst, snd, id, natrec, Jop, unitrec, sigind, absurd, ann, ref, NATo, REFLo, ZEROo, EMPTYo, UNITo, STARo, nat, not };
   const foundations = typeof window === 'undefined' && typeof module === 'object' && module.exports
     ? require('./foundations.js') : globalThis.MLTTLevelFoundations;
   const advanced = typeof window === 'undefined' && typeof module === 'object' && module.exports
@@ -152,14 +154,21 @@
       return entry;
     });
     const ctx = M.buildCtx(givens.concat(answerBinders));
-    const goal = close(lv.goalRaw, env), source = close(lv.solutionRaw, env);
-    const solution = M.functionForm(ctx, source, M.evalTm(M.envOf(ctx), goal));
+    const equationLeft = lv.equationLeftRaw ? close(lv.equationLeftRaw, env) : null;
+    const equationLeftType = lv.equationLeftTypeRaw ? close(lv.equationLeftTypeRaw, env) : null;
+    const goalRaw = lv.goalRaw || lv.equationLeftTypeRaw;
+    const goal = goalRaw ? close(goalRaw, env) : null;
+    const source = close(lv.solutionRaw, env);
+    const expected = goal ? M.evalTm(M.envOf(ctx), goal) : undefined;
+    const solution = M.functionForm(ctx, source, expected);
     return Object.assign({}, lv, {
       givens,
       answerBinders,
       answerBinder: answerBinders[0] || null,
       inferTerm: lv.inferTermRaw ? M.functionForm(ctx, close(lv.inferTermRaw, env)) : null,
-      goal: M.functionForm(ctx, goal),
+      equationLeft: equationLeft ? M.functionForm(ctx, equationLeft, expected) : null,
+      equationLeftType: equationLeftType ? M.functionForm(ctx, equationLeftType) : null,
+      goal: goal ? M.functionForm(ctx, goal) : null,
       solution,
       solutionText: solution === source ? lv.solutionText : M.show(ctx, solution),
       par: countOpen(lv.solutionRaw) + (lv.parExtra || 0)

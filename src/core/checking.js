@@ -6,7 +6,7 @@
   'use strict';
 
   const { vU, vPi, vSigma, vPair, vNat, vZero, vSuc, vBool, vEmpty, vUnit, vStar, vId, vRefl, vNe,
-    applyV, fstV, evalTm, envOf, conv, CheckError, fail } = runtime;
+    applyV, fstV, evalTm, envOf, quote, conv, CheckError, fail } = runtime;
   const { showVal } = printing;
 
   // ---------------- Type checking ----------------
@@ -76,7 +76,14 @@
       case 'false': return vBool;
       case 'star': return vUnit;
       case 'refl': fail('E_NEED_TYPE', 'refl needs to know which equality it proves (put it in a goal or add an annotation)', tm, null, 'reflNeedsType');
-      case 'lam': fail('E_NEED_TYPE', 'λ needs an expected type to be checked (put it in a typed position)', tm, null, 'lambdaNeedsType');
+      case 'lam': {
+        if (!tm.ty) fail('E_NEED_TYPE', 'λ needs an expected type to be checked (put it in a typed position)', tm, null, 'lambdaNeedsType');
+        sortOf(ctx, tm.ty);
+        const domV = evalTm(envOf(ctx), tm.ty);
+        const bodyTy = infer(ctx.concat([{ name: tm.name, ty: domV }]), tm.body);
+        const bodyTm = quote(ctx.length + 1, bodyTy);
+        return vPi(tm.name, domV, (x) => evalTm(envOf(ctx).concat([x]), bodyTm));
+      }
       case 'pair': {
         const ta = infer(ctx, tm.a), tb = infer(ctx, tm.b);
         return vSigma('_', ta, () => tb);
@@ -231,14 +238,55 @@
     }
   }
 
-  function checkLevel(level, tm) {
-    const ctx = buildCtx(level.givens);
-    // Local variables supplied by the answer slot (possibly several, in declaration order).
-    const binders = level.answerBinders || (level.answerBinder ? [level.answerBinder] : []);
-    for (const b of binders) {
-      sortOf(ctx, b.ty);
-      ctx.push({ name: b.name, ty: evalTm(envOf(ctx), b.ty) });
+  // Shared equation rule used by levels and card entries. The left type is
+  // determined once, the submitted right term is *checked* against it (so
+  // typed and untyped lambdas both work and holes stay holes), and only then
+  // are the two values compared definitionally.
+  function checkEquationTerms(ctx, left, right, leftTypeTerm) {
+    const goals = [];
+    let leftTy;
+    if (leftTypeTerm) {
+      sortOf(ctx, leftTypeTerm);
+      leftTy = evalTm(envOf(ctx), leftTypeTerm);
+      check(ctx, left, leftTy, goals);
+    } else {
+      leftTy = infer(ctx, left);
     }
+    check(ctx, right, leftTy, goals);
+    if (goals.length) return { goals, leftTy };
+    const leftV = evalTm(envOf(ctx), left);
+    const rightV = evalTm(envOf(ctx), right);
+    if (!conv(leftV, rightV)) {
+      fail('E_MISMATCH', 'These two are not definitionally equal: ' + showVal(ctx, leftV) + ' ≡ ' + showVal(ctx, rightV), right,
+        null, 'notDefinitionalEqual', { left: showVal(ctx, leftV), right: showVal(ctx, rightV) });
+    }
+    return { goals, leftTy };
+  }
+
+  function checkEquation(ctx, level, tm) {
+    try {
+      const { goals, leftTy } = checkEquationTerms(ctx, level.equationLeft, tm, level.equationLeftType);
+      if (goals.length) return { ok: false, holes: goals, ctx, goals };
+      return { ok: true, ctx, goalV: leftTy };
+    } catch (e) {
+      if (e instanceof CheckError) return { ok: false, error: e, ctx };
+      throw e;
+    }
+  }
+
+  function checkLevel(level, tm, externalCtx) {
+    // Callers that already opened a context (card entries) pass it in; it must
+    // include the level's own givens and answer binders.
+    const ctx = externalCtx || buildCtx(level.givens);
+    if (!externalCtx) {
+      // Local variables supplied by the answer slot (possibly several, in declaration order).
+      const binders = level.answerBinders || (level.answerBinder ? [level.answerBinder] : []);
+      for (const b of binders) {
+        sortOf(ctx, b.ty);
+        ctx.push({ name: b.name, ty: evalTm(envOf(ctx), b.ty) });
+      }
+    }
+    if (level.equationLeft) return checkEquation(ctx, level, tm);
     if (level.inferTerm) return checkInfer(ctx, level, tm);
     let goalV;
     try {
@@ -260,6 +308,6 @@
 
 
   return {
-    infer, check, sortOf, buildCtx, checkLevel,
+    infer, check, sortOf, buildCtx, checkLevel, checkEquationTerms,
   };
 });

@@ -132,7 +132,11 @@ for (const key of Object.keys(errorMessages.en)) {
       const title = levels.find(level => level.id === levelId).titleZh || zhLevels[levelId].title;
       assert((await page.locator('#levelSelect option:checked').textContent()).includes(title));
       await page.evaluate(() => __mltt.check());
-      assert.match(await page.textContent('#status'), /E_EMPTY/);
+      const status = page.locator('#status');
+      const text = await status.textContent();
+      assert.ok(text, 'status must show a localized message');
+      assert.ok(!/^E_[A-Z_]+$/.test(text), 'visible status must not be a raw error code: ' + text);
+      assert.ok(/^E_[A-Z_]+$/.test(await status.getAttribute('data-code')), 'data-code must expose a stable code');
     }
     await page.screenshot({ path: path.join(require('os').tmpdir(), 'mltt-i18n-zh.png') });
     assert.deepEqual(errors, []);

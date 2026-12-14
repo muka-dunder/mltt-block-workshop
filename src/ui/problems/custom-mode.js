@@ -24,6 +24,7 @@ export function configureLevelGlobals(level, contextLines, inferContext) {
   Object.assign(window, { GAME_HAS_BINDER: window.GAME_ANSWER_BINDERS.length > 0,
     GAME_ROOT_RULE: false, GAME_ANSWER_CTX: contextLines,
     GAME_PROBLEM_PRESET: { id: level.id, title: level.title },
+    GAME_TERM_TYPE_HINTS: !!level.showTermTypeHints,
     GAME_INFER: !!level.inferTerm, GAME_INFER_TERM: '' });
   if (level.inferTerm) {
     try { window.GAME_INFER_TERM = M.show(inferContext, level.inferTerm); } catch (_) { window.GAME_INFER_TERM = '?'; }
@@ -97,6 +98,8 @@ export function createCustomMode({ workspace, state, notes, levels, loadLevel, r
       document.querySelector('#levelStory').textContent = customLevel().story;
     }
     levelSelect.title = levelSelect.selectedOptions[0]?.textContent || '';
+    const viewAnswerBtn = document.querySelector('#viewAnswerBtn');
+    viewAnswerBtn.hidden = active;
     onRenderUI?.();
   }
 
@@ -104,11 +107,44 @@ export function createCustomMode({ workspace, state, notes, levels, loadLevel, r
     notes().beforeLevelChange();
     active = true; state.mode = 'custom'; state.level = customLevel(); state.loading = true;
     Object.assign(window, { GAME_GIVENS: [], GAME_ANSWER_BINDERS: [], GAME_HAS_BINDER: false,
-      GAME_ROOT_RULE: false, GAME_PROBLEM_PRESET: null, GAME_ANSWER_CTX: [], GAME_INFER: false, GAME_INFER_TERM: '', GAME_SYMBOLS: [] });
+      GAME_ROOT_RULE: false, GAME_PROBLEM_PRESET: null, GAME_ANSWER_CTX: [], GAME_TERM_TYPE_HINTS: false,
+      GAME_INFER: false, GAME_INFER_TERM: '', GAME_SYMBOLS: [] });
     Blockly.Events.disable();
     try { window.BlockFreeze.withChanges(workspace, () => workspace.clear()); } finally { Blockly.Events.enable(); }
     notes().loadLevel(state.level);
     document.querySelector('#overlay').classList.remove('show');
+    showEmptyState();
+  }
+  function showEmptyState() {
+    const host = document.querySelector('#blocklyDiv');
+    let el = host.querySelector('.custom-empty');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'custom-empty';
+      el.setAttribute('role', 'region');
+      el.setAttribute('aria-label', words('自定义模式空白画布', 'Blank canvas'));
+      const message = document.createElement('p');
+      message.textContent = customLevel().story;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = words('打开积木工具箱', 'Open blocks');
+      btn.addEventListener('click', () => {
+        const toggle = document.querySelector('#blocksToggle');
+        if (toggle && !toggle.hidden) { toggle.click(); }
+        else { status(words('从左侧工具箱拖一张题目卡上来，再把要检查的内容放进卡片的“提交内容”槽。', 'Drag a problem card from the left, then place the content to check inside it.'), 'idle'); }
+      });
+      el.append(message, btn);
+      host.append(el);
+    }
+    el.hidden = false;
+  }
+  function hideEmptyState() {
+    const el = document.querySelector('#blocklyDiv .custom-empty');
+    if (el) el.hidden = true;
+  }
+  function syncEmptyState() {
+    if (active && workspace.getAllBlocks(false).length === 0) showEmptyState();
+    else hideEmptyState();
   }
   function restoreCanvas(payload, restoreNotes) {
     cards.importRecords(payload.cards);
@@ -127,6 +163,9 @@ export function createCustomMode({ workspace, state, notes, levels, loadLevel, r
       workspace.scroll(payload.view.x, payload.view.y);
     }
     notes().refresh();
+    // Blockly events are disabled during the load above, so decide the empty
+    // state from the restored block count instead of the (missed) create event.
+    syncEmptyState();
   }
 
   function setMode(mode) {
@@ -143,6 +182,7 @@ export function createCustomMode({ workspace, state, notes, levels, loadLevel, r
       status(words('空白画布已准备好。从左侧拖出题目卡，然后放入要检查的内容。', 'The canvas is ready. Drag a problem card from the left, then put the content to check inside.'), 'idle');
     } else {
       save(); active = false; state.mode = 'level';
+      hideEmptyState();
       const previous = levelSession;
       const index = previous ? levels().findIndex(lv => lv.id === previous.levelId) : state.index;
       loadLevel(index < 0 ? 0 : index);
@@ -234,6 +274,7 @@ export function createCustomMode({ workspace, state, notes, levels, loadLevel, r
   function init() {
     document.querySelector('#modeSelect').addEventListener('change', e => setMode(e.target.value));
     renderUI();
+    workspace.addChangeListener(e => { if (e.type === Blockly.Events.BLOCK_CREATE) hideEmptyState(); });
     try {
       if (localStorage.getItem(MODE) === 'custom') {
         const previous = JSON.parse(localStorage.getItem(LEVEL_STORAGE) || 'null');

@@ -6,13 +6,16 @@
 .note-header button { min-width: 24px; padding: 2px 5px; font-size: 14px; border: 0; background: transparent; color: #5e81ac; border-radius: 4px; }
 .note-header button:hover { background: #5e81ac22; }
 .note-card textarea { display: block; width: 100%; height: calc(100% - 37px); border: 0; outline-offset: -3px; padding: 10px 12px; margin: 0; resize: none; background: transparent; color: inherit; font: 12px/1.7 ui-sans-serif, system-ui, sans-serif; color-scheme: light; scrollbar-width: thin; scrollbar-color: #81a1c1 #eceff4; }
-.note-card textarea::placeholder { color: #7c7f93; }
-.note-card.is-tutorial { background: #eef6f5; border-color: #8fbcbb; color: #2e3440; }
+.note-card textarea::placeholder { color: #646a7f; }
+.note-prose { display: block; width: 100%; height: calc(100% - 37px); padding: 14px 16px; margin: 0; border: 0; resize: none; background: transparent; color: inherit; font: 14px/1.8 ui-sans-serif, system-ui, sans-serif; white-space: pre-wrap; overflow-y: auto; outline: none; }
+.note-prose:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+.note-prose::placeholder { color: #646a7f; }
+.note-card.is-tutorial { background: #eef6f5; border-color: #8fbcbb; color: #2e3440; max-height: 320px; }
 .note-card.is-tutorial .note-header { border-bottom-color: #8fbcbb66; }
 .note-card.is-tutorial .note-header button { color: #286983; }
-.note-card.is-tutorial textarea { font-size: 14px; line-height: 1.8; padding: 14px 16px; scrollbar-color: #8fbcbb #eef6f5; }
+.note-card.is-tutorial .note-prose { font-size: 14px; line-height: 1.8; padding: 14px 16px; scrollbar-color: #8fbcbb #eef6f5; }
 .note-card.is-tutorial .note-title { font-size: 13px; }
 .note-resize-handle { position: absolute; width: 16px; height: 16px; right: 0; bottom: 0; cursor: nwse-resize; touch-action: none; background: linear-gradient(135deg, transparent 55%, #81a1c177 56%, #81a1c177 62%, transparent 63%, transparent 72%, #81a1c177 73%, #81a1c177 79%, transparent 80%); }
 .note-card.is-collapsed { min-height: 38px; }
-.note-card.is-collapsed textarea { display: none; }
+.note-card.is-collapsed textarea, .note-card.is-collapsed .note-prose { display: none; }
 .note-card.is-collapsed .note-resize-handle { display: none; }

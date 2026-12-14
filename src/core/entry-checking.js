@@ -5,7 +5,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (runtime, printing, checking, elabBlock) {
   'use strict';
   const { evalTm, envOf, vNe, fail, CheckError, conv } = runtime;
-  const { infer, check, sortOf } = checking;
+  const { infer, check, sortOf, checkEquationTerms } = checking;
 
   function entries(context) {
     if (!context) return [];
@@ -28,9 +28,12 @@
   }
 
   function openContext(context, ctx, scope, opts, allowFresh) {
-    const nextCtx = ctx.slice(), nextScope = scope.slice();
+    const nextCtx = ctx.slice(), nextScope = scope.map(entry => ({ ...entry }));
     const aliases = new Map(opts.bindingAliases || []), ownNames = new Set();
     const nextOpts = { ...opts, bindingAliases: aliases, strictScope: true, contextual: true };
+    // ctx may carry outer givens that the (binder-only) scope does not; keep the
+    // two index spaces aligned so aliases refer to the entry's real outer type.
+    const offset = ctx.length - scope.length;
     for (const binding of entries(context)) {
       const name = String(binding.fields?.NAME || '').trim(), uid = 'b' + binding.id + ':decl';
       if (!name || /[\s:␟]/u.test(name)) fail('E_DECLARATION', 'Enter a symbol name', { src: binding.id }, null, 'declarationName');
@@ -41,8 +44,11 @@
       let existing = -1;
       for (let i = scope.length - 1; i >= 0; i--) if (scope[i].name === name) { existing = i; break; }
       if (existing >= 0) {
-        if (!conv(ctx[existing].ty, tyValue)) fail('E_MISMATCH', 'Context type differs from the outer context', { src: binding.id }, null, 'contextMismatch', { name });
-        aliases.set(uid, scope[existing].uid);
+        if (!conv(nextCtx[existing + offset].ty, tyValue)) fail('E_MISMATCH', 'Context type differs from the outer context', { src: binding.id }, null, 'contextMismatch', { name });
+        // Legacy answer binders may have no UID of their own; adopt this
+        // declaration's UID so the card's own references resolve to them.
+        if (!nextScope[existing].uid) nextScope[existing].uid = uid;
+        aliases.set(uid, nextScope[existing].uid);
       } else {
         if (!allowFresh) fail('E_SCOPE', 'A context cannot escape its card', { src: binding.id }, null, 'contextEscapes');
         nextCtx.push({ name, ty: tyValue }); nextScope.push({ uid, name });
@@ -70,7 +76,9 @@
       const opened = openContext(j, ctx, scope, opts, false);
       return validateEntry(stripContext(j), opened.ctx, opened.scope, opened.opts, expected);
     }
-    if (opts.inspection?.id === j.id) opts.inspection.location = { json: j, ctx, scope, opts, expected };
+    if (opts.inspection && typeof opts.inspection.id === 'string' && opts.inspection.id === j.id) {
+      opts.inspection.location = { json: j, ctx, scope, opts, expected };
+    }
     const inputs = j.inputs || {}, term = () => elabBlock(j, scope, opts);
     const value = block => evalTm(envOf(ctx), elabBlock(block, scope, opts));
     const visit = (name, ty) => validateEntry(inputs[name], ctx, scope, opts, ty);
@@ -123,6 +131,15 @@
       });
       validateEntry(inputs[name], nextCtx, nextScope, opts, ty);
     };
+    if (j.type === 'tt_equation') {
+      if (!inputs.LEFT) fail('E_EMPTY', 'Fill the left-hand side', { src: j.id }, null, 'emptySlot');
+      if (!inputs.RIGHT) fail('E_EMPTY', 'Fill the right-hand side', { src: j.id }, null, 'emptySlot');
+      const left = elabBlock(inputs.LEFT, scope, opts), right = elabBlock(inputs.RIGHT, scope, opts);
+      const { goals } = checkEquationTerms(ctx, left, right);
+      if (goals.length) fail('E_EMPTY', 'A slot is still empty', { src: j.id }, null, 'emptySlot');
+      visit('LEFT'); visit('RIGHT'); return;
+    }
+    if (j.type === 'tt_arrow') { visit('DOM'); visit('COD'); return; }
     if (['tt_pi', 'tt_sigma'].includes(j.type)) {
       visit('DOM'); scoped('BODY', [value(inputs.DOM)]); return;
     }
@@ -164,7 +181,10 @@
       }
       validateEntry(entry, ctx, scope, opts);
       term = elabBlock(entry, scope, opts);
-      const inferred = infer(ctx, term);
+      // An equation's type is the fixed left side's type; the right side was
+      // already checked against it, so do not infer it in isolation.
+      const typedTerm = entry?.type === 'tt_equation' ? elabBlock(entry.inputs.LEFT, scope, opts) : term;
+      const inferred = infer(ctx, typedTerm);
       result = { ok: true, ctx, term, inferred, goalV: inferred, goalVTex: printing.showValTex(ctx, inferred) };
     } catch (error) {
       if (!(error instanceof CheckError)) throw error;
@@ -204,5 +224,6 @@
     }
     return result;
   }
-  return { validateEntry, checkExplicitEntry, contextEntries: entries, hasContext, premiseNames };
+  return { validateEntry, checkExplicitEntry, contextEntries: entries, hasContext, premiseNames,
+    openContext, stripContext };
 });

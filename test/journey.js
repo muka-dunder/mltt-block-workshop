@@ -26,16 +26,44 @@ assert(!M.checkWorkshop({ givens: [], entry: true }, { type: 'tt_answer', inputs
 const shadow = structuredClone(cards[0].declaration); shadow.id = 'different_add';
 assert.equal(M.checkWorkshop({ givens: [], entry: true }, { type: 'tt_answer', inputs: { TERM: addBlock } }, [shadow]).error.code, 'E_DECLARATION');
 const series = name => levels.filter(level => level.series === name).sort((a, b) => a.seriesOrder - b.seriesOrder);
-assert.deepEqual(series('journey').map(level => level.id), [
-  'L0', 'L1', 'L3', 'L7', 'L8', 'journey_pair', 'L13', 'journey_nat', 'journey_double', 'L15', 'L19', 'journey_induction',
-]);
-assert.deepEqual(series('functions').map(level => level.id), ['L2', 'L5', 'function_compose', 'function_curry']);
-assert.deepEqual(series('dependent').map(level => level.id), ['dependent_constant', 'dependent_pi', 'L17']);
+const expectedSeries = {
+  journey: ['L0', 'L1', 'L3', 'journey_beta', 'L7', 'L8', 'L9', 'journey_iota_unit', 'L11', 'L12', 'journey_pair', 'L13', 'L15'],
+  functions: ['L2', 'L4', 'L5', 'L6', 'function_compose', 'function_curry', 'journey_eta_fun'],
+  numbers: ['journey_nat', 'journey_double', 'journey_delta', 'journey_induction', 'journey_ind_nat'],
+  dependent: ['dependent_constant', 'dependent_pi', 'L17', 'L14', 'L16', 'L20', 'L19', 'L21'],
+  logic: ['logic_keep_first', 'logic_keep_second', 'logic_modus_ponens', 'logic_syllogism', 'logic_and_intro',
+    'logic_and_elim_left', 'logic_and_elim_right', 'logic_true_intro', 'logic_false_elim',
+    'logic_contradiction', 'logic_contrapositive', 'L22', 'R0', 'R1'],
+};
+for (const [name, ids] of Object.entries(expectedSeries)) {
+  assert.deepEqual(series(name).map(level => level.id), ids, name + ' series order');
+}
+assert.deepEqual(Object.fromEntries(Object.keys(expectedSeries).map(name => [name, series(name).length])),
+  { journey: 13, functions: 7, numbers: 5, dependent: 8, logic: 14 }, 'Series sizes');
+assert.equal(levels.length, 51, '51 total level objects');
+assert.equal(levels.filter(level => level.series).length, 47, '47 exposed levels across the five curated series');
 assert.equal(new Set(levels.map(level => level.id)).size, levels.length);
 assert.deepEqual(levels.slice(0, 23).map(level => level.id), Array.from({ length: 23 }, (_, i) => 'L' + i), 'Existing indexed references remain stable');
 assert.deepEqual(levels.slice(23, 25).map(level => level.id), ['R0', 'R1']);
+for (const id of ['L10', 'L18', 'logic_double_neg', 'logic_and_curry']) {
+  assert.equal(get(id).series, undefined, id + ' stays hidden from every series but keeps its stable ID');
+}
+for (const id of ['L12', 'journey_pair']) {
+  assert(get(id).title && get(id).titleZh, 'Every curated level has a bilingual title: ' + id);
+}
+assert.notEqual(get('L12').title, get('journey_pair').title, 'Curated titles are unique');
+assert.deepEqual({
+  L15: get('L15').recommendedBranch,
+  journey_eta_fun: get('journey_eta_fun').recommendedBranch,
+  journey_ind_nat: get('journey_ind_nat').recommendedBranch,
+  L21: get('L21').recommendedBranch,
+  R1: get('R1').recommendedBranch,
+}, { L15: 'numbers', journey_eta_fun: 'dependent', journey_ind_nat: 'dependent', L21: 'logic', R1: 'functions' },
+'Every series ends with a forward branch link');
 
-for (const level of levels.filter(item => item.series)) {
+const exposedLevels = levels.filter(item => item.series);
+assert.equal(exposedLevels.length, 47, 'The reference-solution sweep covers all 47 exposed levels');
+for (const level of exposedLevels) {
   const result = M.checkLevel(level, level.solution);
   assert(result.ok, level.id + ': ' + (result.error?.message || 'incomplete reference solution'));
   assert(level.titleZh, 'Missing Chinese display title: ' + level.id);
@@ -73,4 +101,12 @@ const natural = get('journey_nat');
 assert.equal(natural.requireBlock, 'tt_suc');
 assert.equal(M.checkBlocks(natural, { type: 'tt_zero', inputs: {} }).error.code, 'E_REQUIRE');
 assert(M.checkBlocks(natural, { type: 'tt_suc', inputs: { N: { type: 'tt_zero', inputs: {} } } }).ok);
-console.log('PASS: three short series, stable legacy IDs, scoped scaffolds, reference computation and wrong-answer rejection');
+const rawInduction = get('journey_ind_nat');
+assert.equal(rawInduction.requireBlock, 'tt_eliminator_ind_nat', 'The raw induction level requires the natural-number eliminator');
+assert.deepEqual(rawInduction.answerBinders.map(binder => binder.name), ['n']);
+assert(M.checkLevel(rawInduction, rawInduction.solution).ok, 'The raw eliminator reference solution checks');
+assert(!M.checkLevel(rawInduction, M.REFL).ok, 'refl cannot prove add n 0 = n for an unknown n');
+assert(!M.checkLevel(rawInduction, M.ZERO).ok, 'The numeral 0 alone does not inhabit the equality goal');
+const noSucCong = { ...rawInduction.solution, a: M.Lam('k', M.Lam('ih', M.Var(0), null), null) };
+assert(!M.checkLevel(rawInduction, noSucCong).ok, 'The induction step must apply suc_cong instead of returning ih unchanged');
+console.log('PASS: five curated series in the approved order, stable legacy IDs, scoped scaffolds, reference computation and wrong-answer rejection');

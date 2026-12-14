@@ -196,6 +196,121 @@
       title: '自然数是集合', tag: '自然数 · 集合性',
       story: '先把路径编码进 code 族，再解码回来。code_prop 说明两个编码相等，于是 p 与 q 相等。',
       hints: ['encode 把 m = k 送到 code m k；decode 把 code m k 送回 m = k。', 'decode_encode 说明 decode (encode p) = p。', 'code_prop 说明 code m k 中任意两个元素都相等。', '用 sym、cong 和 trans 串起 p = decode (encode p) = decode (encode q) = q。']
+    },
+    journey_beta: {
+      title: '第一次计算', tag: 'β 计算',
+      story: '左边已经固定。先算 (λx. x) y，再把算出来的结果填到右边。',
+      hints: ['恒等函数 (λx. x) 会把收到的参数原样交回去。', '右边填 y；检查器会把 (λx. x) y 化简成 y。']
+    },
+    journey_iota_unit: {
+      title: '单元类型的计算', tag: 'ι 计算',
+      story: '消去子遇到 ★，就会化简成基本情况 c。把 c 填到右边。',
+      hints: ['消去子遇到 ★ 时会直接化简成基本情况，不再看类型族。', '右边填 c；ind_unit ★ C c 会计算成 c。']
+    },
+    journey_delta: {
+      title: '用 add 算一算', tag: 'δ 计算',
+      story: 'add 是透明的，会真的去算。把 2 + 2 的结果填到右边。',
+      hints: ['add 是透明定义，检查器会真的把 2 + 2 算出来，而不是停在 add 2 2。', '需要由 suc 和 0 搭出数字：在 0 外套四层 suc 就得到 4。']
+    },
+    journey_eta_fun: {
+      title: '函数的 η 规则', tag: 'η 规则',
+      story: 'λx. f x 和 f 做的是同一件事，所以定义相等。右边填 f。',
+      hints: ['λx. f x 只是把参数交给 f，所以它的行为和 f 完全一样。', '右边填 f；根据 η 规则，λx. f x 与 f 定义相等。']
+    },
+    logic_keep_first: {
+      title: '留下第一个', tag: '蕴含',
+      story: '先给你一个 A，再给你一个 B，A 还在。用两个 λ 把它交回去。',
+      hints: ['目标 A → B → A 要留下第一个输入，而不是第二个。', '用两个 λ 依次收下 A 和 B，然后返回第一个变量。']
+    },
+    logic_keep_second: {
+      title: '留下第二个', tag: '蕴含',
+      story: '先给你一个 A，再给你一个 B，这次答案取后面的 B。',
+      hints: ['目标 A → B → B 要留下第二个输入，而不是第一个。', '用两个 λ 依次收下 A 和 B，然后返回第二个变量。']
+    },
+    logic_modus_ponens: {
+      title: '使用蕴含', tag: '肯定前件',
+      story: '如果 A 成立，且 A 能推出 B，那么 B 成立。把 A 喂给规则。',
+      hints: ['目标要把一个 A 和一条规则 A → B 变成一个 B。', '用两个 λ 把 a : A 和 f : A → B 引入作用域。', '用应用积木把 a 交给 f，就得到 B。']
+    },
+    logic_syllogism: {
+      title: '串起两条规则', tag: '复合',
+      story: 'A 推出 B，B 推出 C，所以 A 推出 C。把两台机器接起来。',
+      hints: ['目标要把 A → B 和 B → C 串起来，让一个 A 最终变成 C。', '用三个 λ 把 f : A → B、g : B → C 和 a : A 引入作用域。', '先把 a 交给 f，再把得到的那个结果交给 g。']
+    },
+    logic_and_intro: {
+      title: '打包两个条件', tag: '合取引入',
+      story: '有 A 也有 B，就把它们打包成 A × B。',
+      hints: ['要构造序对 A × B，手里需要同时有一个 A 和一个 B。', '用两个 λ 收下 a : A 和 b : B，再用配对积木把它们打包。']
+    },
+    logic_and_elim_left: {
+      title: '取出左边', tag: '合取消去',
+      story: '从打包好的 A × B 里取出 A。',
+      hints: ['已知一个打包好的 A × B，目标是取出左边的 A。', '用 λ 把 p : A × B 引入作用域。', '对 p 使用 fst，投影出左边那一项。']
+    },
+    logic_and_elim_right: {
+      title: '取出右边', tag: '合取消去',
+      story: '从打包好的 A × B 里取出 B。',
+      hints: ['已知一个打包好的 A × B，目标是取出右边的 B。', '用 λ 把 p : A × B 引入作用域。', '对 p 使用 snd，投影出右边那一项。']
+    },
+    logic_true_intro: {
+      title: '真很容易', tag: '真',
+      story: '无论手里有什么，都能推出真（单元类型）。',
+      hints: ['真是单元类型 1，它唯一的规范证明就是 ★。', '用 λ 收下任意一个 A，然后在函数体里返回 ★。']
+    },
+    logic_false_elim: {
+      title: '从假推出一切', tag: '爆炸原理',
+      story: '如果你拿到了假（空类型）的证明，就能推出任何结论。',
+      hints: ['假是空类型 0：一旦拿到它的证明，就能推出任意 A。', '用 λ 把 e : 0 引入作用域。', '对 e 使用 absurd，就能得到目标类型 A 的项。']
+    },
+    logic_contradiction: {
+      title: '不能自相矛盾', tag: '否定',
+      story: 'A 和“非 A”不能同时成立。用 A 去撞非 A。',
+      hints: ['同时拥有 A 和“非 A”应该会推出空类型 0。', '用 λ 把 a : A 和 na : A → 0 引入作用域。', '把 a 交给 na，就得到 0。']
+    },
+    logic_contrapositive: {
+      title: '逆否命题', tag: '否定',
+      story: 'A 推出 B，那么非 B 推出非 A。',
+      hints: ['如果 A 推出 B，那么“非 B”应该推出“非 A”，也就是推出 0。', '用 λ 把 f : A → B、nb : B → 0 和 a : A 引入作用域。', '先把 a 交给 f 得到 B，再把这个 B 交给 nb 得到 0。']
+    },
+    journey_pair: {
+      title: '第二格看第一格', tag: '依赖序对',
+      story: '第一格装什么，决定第二格应该装哪种东西。把已经配好的 a 和 b 装进同一个序对吧！',
+      hints: ['题目要由已知的 a 和 b 构造依赖序对 Σ x : A. B x。', '第一格类型是 A，所以把 a 放进去；这样第二格的类型就确定为 B a。', 'b : B a 正好符合确定后的第二格，用配对积木把 a 和 b 组合起来。']
+    },
+    journey_nat: {
+      title: '从零开始', tag: '自然数',
+      story: '自然数从 0 开始；suc 表示再往前走一步。题目已经放好了 suc，给它一个自然数作为起点吧。',
+      hints: ['目标是自然数 ℕ，而且外层已经放好了 suc，正等着填它的输入。', 'suc 接收一个自然数并产出它的后继，所以输入也必须具有类型 ℕ。', '把 ℕ 的起点 0 放进 suc，就搭出最简的一步。']
+    },
+    journey_double: {
+      title: '重复工作', tag: '递归',
+      story: '把数字翻倍：0 的两倍还是 0，输入每增加一步，结果就增加两步。补上递归步骤，让机器工作起来吧！',
+      hints: ['目标是在 repeat_nat 里补上递归步骤，让机器把输入翻倍。', 'repeat_nat n 从 0 起步，每遇到一个后继就套用步骤 λk. λih，其中 ih 是 k 的两倍。', '下一阶的两倍比 ih 多 2，所以在 ih 外面套两层 suc。']
+    },
+    journey_induction: {
+      title: '第一次归纳', tag: '归纳证明',
+      story: '起点已经站稳，这关专心练习归纳的接力一步：用 ih，把 k + 0 = k 推进到下一阶。完整归纳证明可以在 add_zero 定理的详情里查看。',
+      hints: ['目标是归纳接力步 add (suc k) 0 = suc k，k 和归纳假设 ih 已经在作用域里。', '使用 suc_cong 卡片，它能把一个等式变成两边同时取后继后的等式。', '把 (add k 0)、k 和 ih 交给 suc_cong；add (suc k) 0 会计算成 suc (add k 0)，正好与目标一致。']
+    },
+    function_compose: {
+      title: '函数复合', tag: '函数复合',
+      story: 'f 把 A 变成 B，g 再把 B 变成 C。把两台机器接起来，做成一台 A → C 的新机器吧！',
+      hints: ['目标是构造 A → C 的函数：先用 f : A → B，再用 g : B → C。', '用 λ 收下 x : A，再把 x 交给 f 得到一个 B。', '把结果 f x 交给 g，整个函数体的类型就是 C。']
+    },
+    function_curry: {
+      title: '柯里化', tag: '柯里化',
+      story: 'h 习惯一次收到一整个序对。现在把它包装一下，让调用者可以先交 A，再交 B，最后得到 C。',
+      hints: ['目标 A → B → C 一次只接收一个参数，而 h 要的是一个完整的序对 A × B。', '用两个 λ 依次收下 a : A 和 b : B。', '把 a 和 b 打包成 ⟨a, b⟩，再交给 h，就得到 C。']
+    },
+    dependent_constant: {
+      title: '常量类型族', tag: '类型族',
+      story: '函数也可以返回一个类型。无论交进来哪个 A 类型的对象，都返回类型 A 本身，做一台最简单的类型生产机吧。',
+      hints: ['目标是函数 A → Type 0，所以函数的返回值是一个类型，而不是 A 里的元素。', '用 λ 收下一个 A 类型的输入，此时函数体的目标类型变成 Type 0。', '直接返回上下文里的类型 A；这个输入用不上，可以用 _ 留空。']
+    },
+    dependent_pi: {
+      title: '构造依赖函数类型', tag: 'Π 类型',
+      story: '这次要填写一整个函数类型。留意 B 后面的参数：它需要引用 Π 在函数类型内部引入的那个名字。',
+      hints: ['目标是把 f 的类型重新拼出来，它是一个在 A 上的依赖函数类型。', '使用 Π 积木，绑定 x : A，并让 x 在右边的结果类型槽里可见。', '在结果类型槽里，把类型族 B 应用到刚刚绑定的 x，组成 B x。']
     }
   };
   if (typeof module === 'object' && module.exports) module.exports = LEVELS_ZH_CN;

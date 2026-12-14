@@ -12,15 +12,15 @@ const identityCardNames = [
   'decode', 'encode', 'decode_encode', 'isSet_nat',
 ];
 const expectedLevels = [
-  'id_sym', 'id_trans', 'id_cong', 'id_sym_trans', 'contr_prop', 'prop_contr',
-  'contr_path', 'prop_set', 'prod_unit', 'swap_equiv', 'curry_equiv',
+  'id_sym', 'id_trans', 'id_cong', 'id_sym_trans', 'prop_contr', 'contr_prop',
+  'contr_path', 'prop_set', 'swap_equiv', 'curry_equiv', 'prod_unit',
   'nat_code_prop', 'nat_set',
 ];
 const targetOf = {
   id_sym: 'sym', id_trans: 'trans', id_cong: 'cong', id_sym_trans: 'sym_trans',
-  contr_prop: 'isProp_of_isContr', prop_contr: 'isContr_of_isProp',
+  prop_contr: 'isContr_of_isProp', contr_prop: 'isProp_of_isContr',
   contr_path: 'isContr_path', prop_set: 'isSet_of_isProp',
-  prod_unit: 'prod_unit_equiv', swap_equiv: 'swap_equiv', curry_equiv: 'curry_equiv',
+  swap_equiv: 'swap_equiv', curry_equiv: 'curry_equiv', prod_unit: 'prod_unit_equiv',
   nat_code_prop: 'code_prop', nat_set: 'isSet_nat',
 };
 
@@ -157,6 +157,16 @@ assert(oldGaps.length > 0, 'The playability guard rejects the old nat_code_prop 
 for (const required of ['tt_pi', 'tt_nat', 'tt_suc', 'tt_zero', 'isProp']) {
   assert(oldGaps.some(message => message.includes(required)),
     'The playability guard catches the old nat_code_prop missing ' + required);
+}
+
+// The three hardest identity lessons ship partial scaffolds that pre-fill the
+// outer structure while leaving the key proof slots for the learner.
+for (const id of ['contr_path', 'nat_code_prop', 'nat_set']) {
+  const level = getLevel(id);
+  assert(Array.isArray(level.scaffoldPaths), 'Missing scaffoldPaths on ' + id);
+  assert(level.scaffoldPaths.length > 0, 'Empty scaffoldPaths on ' + id);
+  assert.deepEqual(level.scaffoldPaths, level.scaffoldPaths.filter(path => Array.isArray(path) && path.length > 0),
+    'Every scaffold path on ' + id + ' must be a non-empty input path');
 }
 
 // Wrong answers are rejected by the ordinary checker, not by special cases.

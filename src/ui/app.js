@@ -5,6 +5,7 @@ import { installPointerZoom } from './workspace/pointer-zoom.js';
 import { installCompactShelf } from './workspace/compact-shelf.js';
 import { installControlLayer } from './workspace/control-layer.js';
 import { createCanvasFit } from './workspace/canvas-fit.js';
+import { createHintPanel } from './workspace/hint-panel.js';
 import { createWorkshop, wt } from './workspace/workshop.js';
 import { makeTheme, toJson, createVariableTools } from './workspace/workspace-tools.js';
 import { createCustomMode, configureLevelGlobals } from './problems/custom-mode.js';
@@ -50,6 +51,7 @@ import { createCardEditor } from './cards/card-editor.js';
   const canvasFit = createCanvasFit({ getWorkspace: () => workspace, getAnswer: () => answerBlock,
     getNotes: () => notes, getLevel: () => state.level, isLoading: () => state.loading });
   const { fitProblem, centerOnAnswer } = canvasFit;
+  const hintPanel = createHintPanel({ getLevel: () => state.level });
 
   const workshop = createWorkshop({ getWorkspace: () => workspace, getLevel: () => state.level,
     ensureAnswer, goalText, goalTex, toJson, cards, openCardEditor: kind => cardEditor.open(null, kind),
@@ -155,13 +157,14 @@ import { createCardEditor } from './cards/card-editor.js';
   // ---------- Panel / header ----------
   function renderPanel() {
     const lv = state.level;
+    $('#seriesGuide').textContent = navigation.seriesGuideText(lv.series);
     $('#levelStory').textContent = lv.story;
     const goalLine = $('#goalLine');
     if (goalLine) {
       goalLine.hidden = !!custom?.active;
       if (!goalLine.hidden) goalLine.textContent = (window.I18N.locale === 'zh-CN' ? '目标：' : 'Goal: ') + goalText();
     }
-    $('#workshopPanel').setAttribute('aria-label', wt('workshopTitle'));
+    hintPanel.render();
     if (custom) custom.renderUI();
     navigation.setCustom(state.mode === 'custom');
     renderBranchLinks();

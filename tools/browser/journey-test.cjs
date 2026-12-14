@@ -19,9 +19,15 @@ const { chromium } = require('playwright');
     await page.waitForFunction(() => window.__mltt?.answerPreview);
     assert.equal(await page.locator('#status').isVisible(), false, 'A fresh canvas has no persistent instruction toast');
     await chooseLanguage(page, 'zh-CN');
+    const seriesGuide = page.locator('#seriesGuide');
+    assert.equal(await seriesGuide.count(), 1, 'Series guide is present');
+    assert.equal(await seriesGuide.isVisible(), true, 'Series guide is visible on the level page');
+    const guide = await seriesGuide.textContent();
+    assert.ok(guide.includes('第 1 步'), 'Series guide shows the step number in Chinese: ' + guide);
+    assert.ok(guide.includes('主线旅程'), 'Series guide shows the series name in Chinese: ' + guide);
     assert.equal(await page.locator('#seriesSelect option[value="coming-soon"]').textContent(), '更多内容制作中');
     assert(await page.locator('#seriesSelect option[value="coming-soon"]').isDisabled());
-    for (const [series, count] of [['journey', 13], ['functions', 7], ['dependent', 8], ['numbers', 5], ['logic', 14], ['identity', 13]]) {
+    for (const [series, count] of [['journey', 12], ['functions', 7], ['numbers', 5], ['logic', 14], ['dependent', 9], ['identity', 13]]) {
       await page.selectOption('#seriesSelect', series);
       const options = await page.locator('#levelSelect option').evaluateAll(items => items.map(item => ({ value: item.value, text: item.textContent })));
       assert.equal(options.length, count);
@@ -122,7 +128,48 @@ const { chromium } = require('playwright');
       search: location.search,
     }));
     assert.deepEqual(afterExternal, beforeExternal, 'Opening the external link leaves the lesson untouched and snaps the selector back');
+    // Hint UI: reveal one hint at a time; localized on language switch; reset on
+    // level change; hidden in custom mode. L0 has 3 hints.
     await page.selectOption('#seriesSelect', 'journey');
+    await page.selectOption('#levelSelect', '0');
+    await page.waitForFunction(() => window.__mltt?.state.level.id === 'L0');
+    const hintBtn = page.locator('#hintBtn');
+    const hintList = page.locator('#hintList');
+    assert.equal(await hintBtn.count(), 1, 'Hint button exists on L0');
+    assert.equal(await hintBtn.isVisible(), true, 'Hint button is visible on L0');
+    assert.equal(await hintList.count(), 1, 'Hint list exists on L0');
+    assert.equal(await hintList.isVisible(), false, 'Hint list starts collapsed');
+    assert.match(await hintBtn.textContent(), /提示 1\/3/, 'Hint button shows localized progress');
+    await hintBtn.click();
+    assert.equal(await hintList.locator('li').count(), 1, 'First click reveals one hint');
+    assert.match(await hintBtn.textContent(), /提示 2\/3/, 'Progress advances to 2/3');
+    // Hint persistence: a plain panel re-render (View answer toggle) must not
+    // wipe revealed progress; only level or language change resets it.
+    await page.click('#viewAnswerBtn');
+    await page.click('#viewAnswerBtn');
+    await page.waitForFunction(() => window.__mltt?.state.level.id === 'L0');
+    assert.equal(await hintList.locator('li').count(), 1, 'Revealed hint survives a panel re-render');
+    assert.match(await hintBtn.textContent(), /提示 2\/3/, 'Progress survives a panel re-render');
+    // Switching language re-renders localized hints and resets progress.
+    await chooseLanguage(page, 'en');
+    assert.equal(await hintList.locator('li').count(), 0, 'Language switch resets revealed hints');
+    assert.match(await hintBtn.textContent(), /Hint 1\/3/, 'Localized hint progress in English');
+    // Click through all hints: used N hints message and disabled button.
+    await hintBtn.click();
+    await hintBtn.click();
+    await hintBtn.click();
+    assert.equal(await hintList.locator('li').count(), 3, 'All 3 hints revealed');
+    assert.match(await hintBtn.textContent(), /used 3 hints/, 'All hints used message');
+    assert.equal(await hintBtn.isDisabled(), true, 'Hint button disabled after all hints');
+    // Custom mode hides hint UI (and the series guide).
+    await page.selectOption('#modeSelect', 'custom');
+    assert.equal(await hintBtn.isVisible(), false, 'Hint button hidden in custom mode');
+    assert.equal(await hintList.isVisible(), false, 'Hint list hidden in custom mode');
+    assert.equal(await page.locator('#seriesGuide').isVisible(), false, 'Series guide hidden in custom mode');
+    // Back to level mode restores hint UI.
+    await page.selectOption('#modeSelect', 'level');
+    assert.equal(await hintBtn.isVisible(), true, 'Hint button visible again in level mode');
+    assert.equal(await page.locator('#seriesGuide').isVisible(), true, 'Series guide visible again in level mode');
     const remembered = await page.inputValue('#levelSelect');
     await page.selectOption('#seriesSelect', 'functions');
     await page.click('#returnJourneyBtn');
@@ -133,8 +180,10 @@ const { chromium } = require('playwright');
     await page.click('#returnJourneyBtn');
     assert.equal(await page.inputValue('#levelSelect'), '1');
     await page.selectOption('#seriesSelect', 'dependent');
-    const newLevel = await page.locator('#levelSelect option').first().getAttribute('value');
-    await page.selectOption('#levelSelect', newLevel);
+    await page.waitForFunction(() => window.__mltt?.state.level.series === 'dependent');
+    // dependent_constant is not necessarily list[0] after the path reorder; select it directly.
+    const dependentConstantIndex = await page.evaluate(() => window.LEVELS.levels.findIndex(lv => lv.id === 'dependent_constant'));
+    await page.selectOption('#levelSelect', String(dependentConstantIndex));
     await page.waitForFunction(() => location.search.includes('dependent_constant'));
     await page.reload(); await page.waitForFunction(() => window.__mltt?.state.level.id === 'dependent_constant');
     assert.equal(await page.inputValue('#seriesSelect'), 'dependent');
@@ -144,6 +193,21 @@ const { chromium } = require('playwright');
     await page.goto('http://127.0.0.1:18815/?level=L18');
     await page.waitForFunction(() => window.__mltt?.state.level.id === 'L18');
     assert.equal(await page.inputValue('#seriesSelect'), 'legacy', 'Old direct links remain usable');
+    // Prerequisite warning: with cleared series progress, jumping straight to
+    // the identity capstone shows a prerequisite warning; visiting the
+    // prerequisite (dependent) makes it disappear.
+    await page.evaluate(() => localStorage.clear());
+    await page.goto('http://127.0.0.1:18815/?level=nat_set');
+    await page.waitForFunction(() => window.__mltt?.state.level.id === 'nat_set');
+    let guide2 = await page.locator('#seriesGuide').textContent();
+    assert.ok(guide2.includes('⚠'), 'Identity guide warns about unvisited prerequisite: ' + guide2);
+    assert.ok(guide2.includes('依赖类型') || guide2.includes('Dependent types'), 'Warning names dependent types: ' + guide2);
+    await page.selectOption('#seriesSelect', 'dependent');
+    await page.waitForFunction(() => window.__mltt?.state.level.series === 'dependent');
+    await page.selectOption('#seriesSelect', 'identity');
+    await page.waitForFunction(() => window.__mltt?.state.level.id === 'nat_set');
+    guide2 = await page.locator('#seriesGuide').textContent();
+    assert.ok(!guide2.includes('⚠'), 'Identity guide warning clears after visiting dependent: ' + guide2);
     await page.selectOption('#seriesSelect', 'journey');
     await page.selectOption('#levelSelect', '0');
     assert(await page.evaluate(() => {

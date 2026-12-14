@@ -49,20 +49,24 @@ Keep an eye on x's scope: x belongs strictly to this λ's body. Dragging it outs
 Click f, x, and the enclosing application block on the canvas to watch the type feedback move from A → B and A to B. This also teaches a handy problem-solving habit: when you don't already have an object of your target type, look for a function that produces it—its input type immediately tells you what ingredient to find next!`
   },
   L7: {
-    'zh-CN': `冒号右边的答案槽里填的是 B a——一块用应用积木把类型族 B 和参数 a 组合起来的类型表达式！为什么这里要填写一个“应用”呢？
+    'zh-CN': `这一课是依赖类型（Dependent Types）的第一课——冒号右边的答案槽里填的是 B a，一块用应用积木把类型族 B 和参数 a 组合起来的类型表达式！为什么这里要填写一个“应用”呢？
 
 1. 先看 B 的类型：B : A → Type 0，说明 B 是一台“吃进一个 A，吐出一个具体类型”的类型族机器。
 2. 再看 f 的类型：f : Π x : A. B x，说明当你把任意参数 x 交给 f 时，返回值的类型会跟着变成 B x。
 3. 代入实际参数 a：题目左边的给定项 f a 把具体参数 a 喂给了 f，所以返回值类型里的 x 也要同步替换成 a，得到具体类型 B a！
 
-为什么不能只填一个单独的 B？因为单独的 B 还是一台没收到参数的类型族（类型为 A → Type 0），只有用应用积木把 a 传给它，得到的 B a 才真正是一个具体类型（Type 0）。对比冒号两边：左边的 f a 是项层面的应用，右边的 B a 是类型层面的应用，参数不仅参与计算，也参与决定结果的类型！`,
-    en: `The missing type on the right of the colon is B a—built with an application block combining the type family B and the argument a! Let's trace why:
+为什么不能只填一个单独的 B？因为单独的 B 还是一台没收到参数的类型族（类型为 A → Type 0），只有用应用积木把 a 传给它，得到的 B a 才真正是一个具体类型（Type 0）。对比冒号两边：左边的 f a 是项层面的应用，右边的 B a 是类型层面的应用，参数不仅参与计算，也参与决定结果的类型！
+
+（小提示：如果你对“把函数应用到参数”“推断函数类型”还不太熟，可以先做函数工坊的 L2–L6；这一课作为依赖类型的第一课，只额外需要把同样的应用用于依赖函数和类型族。）`,
+    en: `This lesson opens Dependent types—the missing type on the right of the colon is B a, built with an application block combining the type family B and the argument a! Let's trace why:
 
 1. Check B's declaration: B : A → Type 0 means B is a type family that takes an A and returns a concrete type.
 2. Check f's dependent type: f : Π x : A. B x means the return type depends on whichever argument x is passed to f.
 3. Substitute the actual argument a: in the given term f a on the left, f is applied to a, so replacing x with a in B x tells us that f a has type B a!
 
-Why isn't bare B enough? Alone, B is still a family waiting for an input (with type A → Type 0). Applying B to a produces the concrete type B a (in Type 0). Compare both sides of the colon: f a is application at the term level, and B a is application at the type level—the argument shapes both the value and its type!`
+Why isn't bare B enough? Alone, B is still a family waiting for an input (with type A → Type 0). Applying B to a produces the concrete type B a (in Type 0). Compare both sides of the colon: f a is application at the term level, and B a is application at the type level—the argument shapes both the value and its type!
+
+(Friendly note: if applying functions or inferring function types is still new, try Function workshop lessons L2–L6 first; this lesson opens Dependent types and only adds dependent application on top of that.)`
   },
   L8: {
     'zh-CN': `答案槽里躺着一颗五角星 ★，完整的判断是 Γ ∅ ⊢ ★ : 1。即使条件清单空空如也（∅），我们也能直接构造出单元类型的标准值：
@@ -197,14 +201,18 @@ Right-click transport and choose “View type and construction…” to peek ins
 You just built the inductive step of the full theorem add_zero! Right-click add_zero in the card shelf (“View type and construction…”) to see how refl proves the base case 0 (since add 0 0 ≡ 0) and ind_nat chains this exact relay step across every natural number—and right-click suc_cong to see how successor-congruence is proved too. Every piece is genuinely checked from ordinary blocks with zero hidden axioms!`
   },
   L2: {
-    'zh-CN': `参考答案是 λy. x。仔细看：这个函数的参数叫 y，函数体里却忽略了它，直接返回了 x！为什么这样完全合法呢？
+    'zh-CN': `一句话：答案是 λy. x——用 λ 收下输入 y : B，直接返回外层条件里的 x : A。
+
+参考答案是 λy. x。仔细看：这个函数的参数叫 y，函数体里却忽略了它，直接返回了 x！为什么这样完全合法呢？
 
 1. 先满足函数外形：目标 B → A 要求一台“接收 B、返回 A”的机器。所以最外层放一块 λ 引入参数 y，检查器根据目标自动确定 y : B。
 2. 看看作用域里有什么：进到 λ 函数体后，当前需要交出一个类型为 A 的项。此时视野里有两份材料：刚收到的内层参数 y : B（类型不对），以及外层条件区里一直都在的 x : A（类型正好符合！）。
 3. 返回外层材料：函数从来没有义务非得用上自己的输入，直接返回外层的 x 就组成了常函数 λy. x（“不管投给我什么 B，我永远只交回那个 x”）。
 
 记住这两个要点：作用域是可以嵌套的，内层看得到外层；挑选变量永远看“类型是否匹配目标”，而不是看谁是最新声明的。`,
-    en: `The reference answer is λy. x. Notice that the function accepts a parameter named y, ignores it, and returns x! Let's see why that works cleanly:
+    en: `In one line: the answer is λy. x—use λ to accept the input y : B, then return the outer x : A from the context.
+
+The reference answer is λy. x. Notice that the function accepts a parameter named y, ignores it, and returns x! Let's see why that works cleanly:
 
 1. Match the function shape: the goal B → A calls for a λ taking a B, so the checker automatically gives the new parameter y type B.
 2. Check what is in scope: inside the λ body, you need an A. Two variables are visible—the inner y : B (wrong type) and the outer x : A from the context (right type!).
@@ -213,14 +221,18 @@ You just built the inductive step of the full theorem add_zero! Right-click add_
 Keep both lessons in mind: scopes nest so outer declarations stay visible inside inner bodies, and choosing a variable is always about matching the required type!`
   },
   L5: {
-    'zh-CN': `看看画布上的答案：只有一块应用积木 f x，连 λ 都没用！为什么只喂一个参数就已经满足目标 B → C 了呢？
+    'zh-CN': `一句话：答案是 f x——只喂第一个参数 x : A，就得到目标 B → C 的函数，不需要再包 λ。
+
+看看画布上的答案：只有一块应用积木 f x，连 λ 都没用！为什么只喂一个参数就已经满足目标 B → C 了呢？
 
 1. 读懂右结合的箭头：f 的类型是 A → B → C，展开括号就是 A → (B → C)。它表示“先吃一个 A，就会吐出一台 B → C 的函数”。
 2. 观察一次应用的结果：手头的 x 恰好具有类型 A。用应用积木把 x 喂给 f 后，消耗掉了第一段箭头 A → ...，于是 f x 的类型正好就成了 B → C！
 3. 直接作为答案提交：既然 f x 本身就已经是题目要的 B → C 函数，就不用画蛇添足再去包一层 λ 了。
 
 这种“先交出一部分参数、把剩下的计算留成一台新函数”的做法，就是“部分应用（Partial Application）”。它和“柯里化（Change the way arguments arrive）”是一对好兄弟：柯里化研究怎样把“接收序对”的接口改造成“分步收参数”；本课则练习直接使用这种分步接收参数的函数！`,
-    en: `Look at the completed answer: just a single application block f x, with no λ needed! Why is one application already enough for the goal B → C?
+    en: `In one line: the answer is f x—feeding only the first argument x : A already yields the goal type B → C, with no extra λ needed.
+
+Look at the completed answer: just a single application block f x, with no λ needed! Why is one application already enough for the goal B → C?
 
 1. Group arrows to the right: f has type A → B → C, which means A → (B → C)—it takes an A and returns a function of type B → C.
 2. Apply f once: feeding x : A to f uses up the first input, so the resulting expression f x already has type B → C!
@@ -365,6 +377,8 @@ It is the same proof packaged inside the add_zero card; here you unpack the card
   L21: {
     'zh-CN': `一句话：答案是 ind_eq (a := y; C := λw r. Id A x w; d := p; b := z; p := q)，一次消去 q、以 p 为起点证据，得到 Id A x z。
 
+如何读 ind_=（也就是 J）：它接收 A（在哪个类型里比较）、a（起点）、C（动机 C : Π y. Id A a y → Type 0，说明走到任意终点 y、拿着从 a 到 y 的路径时要证明什么）、d（起点证据 d : C a refl）、b（终点）和路径参数 p（一条 p : Id A a b 的路径），返回 C b p。本关取 a := y、C := λw r. Id A x w、d := p、b := z，路径参数用 q；所以题目的 p : Id A x y 放在起点证据的位置，而 q 是沿着走的那条路径。
+
 1. 目标 Id A x z：x、y、z 都是 A 里的抽象点，p : Id A x y，q : Id A y z。
 2. 选择消去 q：q 的起点是 y、终点是 z。把起点钉在 y，动机写成 λw r. Id A x w，意思是“走到任意终点 w，仍要证明 x = w”。
 3. 起点证据 d := p：在 w = y 处，动机变成 Id A x y，正好由 p 提供。这里 p 虽然是另一条相等证据，但它在 q 的起点处确实是一份合法的基础材料。
@@ -372,6 +386,8 @@ It is the same proof packaged inside the add_zero card; here you unpack the card
 5. 结果：ind_eq (a := y; C := λw r. Id A x w; d := p; b := z; p := q) : Id A x z。
 6. 为什么不能只交 refl：refl 只能证明 Id A x x 这种两端相同的等式；要从 x = y 和 y = z 得到 x = z，必须让等式消去子把 p 沿着 q 搬运。两条相等都用上了：p 是起点证据，q 是消去所沿的路径。`,
     en: `In one line: the answer is ind_eq (a := y; C := λw r. Id A x w; d := p; b := z; p := q): eliminate q once with p as the base evidence to obtain Id A x z.
+
+How to read ind_= (that is, J): it takes A (the type in which we compare), a (the base point), C (the motive C : Π y. Id A a y → Type 0, saying what must be proved at any endpoint y given a path from a to y), d (the base evidence d : C a refl), b (the endpoint), and the path argument p (a path p : Id A a b), and returns C b p. In this level, a := y, C := λw r. Id A x w, d := p, b := z, and the path argument is q; so the level's p : Id A x y sits in the base-evidence slot, while q is the path we travel along.
 
 1. Goal Id A x z, where x, y, and z are abstract points of A, p : Id A x y, and q : Id A y z.
 2. Choose q to eliminate: q starts at y and ends at z. Fix the base point at y and write the motive λw r. Id A x w, meaning “at any destination w, still prove x = w”.

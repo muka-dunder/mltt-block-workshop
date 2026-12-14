@@ -1,15 +1,27 @@
 import { versionedStorageKey } from '../version.js';
 
 const NNG4_URL = 'https://adam.math.hhu.de/g/leanprover-community/nng4';
+const SERIES_TOTAL = 6;
+
+// Prerequisite series per series (empty = no prerequisite).
+const SERIES_PREREQS = {
+  functions: ['journey'],
+  numbers: ['journey'],
+  logic: ['journey'],
+  dependent: ['journey', 'numbers', 'logic'],
+  identity: ['dependent'],
+};
 
 const SERIES = {
-  journey: ['主线旅程', 'Journey'],
-  functions: ['函数工坊', 'Function workshop'],
-  dependent: ['依赖类型', 'Dependent types'],
-  numbers: ['数字与归纳', 'Numbers & induction'],
-  logic: ['逻辑工坊', 'Logic workshop'],
-  identity: ['同一性与等价', 'Identity & equivalence'],
+  journey: { step: 1, name: ['主线旅程', 'Journey'], desc: ['从这里开始 · 类型、函数、积木与相等的第一课', 'Start here · types, functions, blocks, and equality'] },
+  functions: { step: 2, name: ['函数工坊', 'Function workshop'], desc: ['建议先完成主线旅程 · 作用域、应用、柯里化与 η', 'After Journey · scope, application, currying, η'] },
+  numbers: { step: 3, name: ['数字与归纳', 'Numbers & induction'], desc: ['建议先完成主线旅程 · 自然数、递归与归纳', 'After Journey · Nat, recursion, induction'] },
+  logic: { step: 4, name: ['逻辑工坊', 'Logic workshop'], desc: ['建议先完成主线旅程 · 蕴含、合取、真/假与否定', 'After Journey · implication, conjunction, truth/falsehood, negation'] },
+  dependent: { step: 5, name: ['依赖类型', 'Dependent types'], desc: ['建议先完成主线旅程、数字与逻辑 · 依赖类型与恒等消去', 'After Journey, Numbers & Logic · dependent types and J elimination'] },
+  identity: { step: 6, name: ['同一性与等价', 'Identity & equivalence'], desc: ['进阶终点 · 建议先完成依赖类型 · 路径、可缩、命题、集合与等价', 'Capstone · after Dependent types · paths, contractibility, propositions, sets, equivalences'] },
 };
+
+const SERIES_ORDER = Object.keys(SERIES);
 
 /** Selection uses stable global indices; each series remembers its own last level. */
 export function createSeriesNavigation({ getLevels, getIndex, loadLevel }) {
@@ -52,7 +64,10 @@ export function createSeriesNavigation({ getLevels, getIndex, loadLevel }) {
   }
   function refresh() {
     const levels = getLevels(), current = levels[getIndex()], series = seriesOf(current);
-    seriesSelect.replaceChildren(...Object.entries(SERIES).map(([key, names]) => option(key, words(...names))));
+    seriesSelect.replaceChildren(...SERIES_ORDER.map(key => {
+      const meta = SERIES[key];
+      return option(key, `${meta.step} · ${words(...meta.name)}`);
+    }));
     if (series === 'legacy') seriesSelect.append(option('legacy', words('原有关卡', 'Earlier levels'), true));
     seriesSelect.append(option('coming-soon', words('更多内容制作中', 'More coming soon'), true));
     seriesSelect.append(option('nng4', words('自然数游戏 ↗', 'Natural Number Game ↗')));
@@ -102,5 +117,20 @@ export function createSeriesNavigation({ getLevels, getIndex, loadLevel }) {
     };
     smallScreen.addEventListener('change', updatePanels); updatePanels(); refresh();
   }
-  return { init, refresh, move, nextIndex, setCustom };
+  function seriesGuideText(series) {
+    const meta = SERIES[series];
+    if (!meta) return '';
+    const zh = window.I18N.locale === 'zh-CN';
+    const header = zh ? `第 ${meta.step} 步 / ${SERIES_TOTAL} · ${meta.name[0]}` : `Step ${meta.step} / ${SERIES_TOTAL} · ${meta.name[1]}`;
+    const text = `${header} — ${meta.desc[zh ? 0 : 1]}`;
+    const prereqs = SERIES_PREREQS[series] || [];
+    const unvisited = prereqs.filter(p => !remembered[p]);
+    if (unvisited.length) {
+      const list = unvisited.map(p => SERIES[p].name[zh ? 0 : 1]).join('、');
+      const warn = zh ? `⚠ 建议先完成：${list} ` : `⚠ Recommended after: ${list} `;
+      return warn + text;
+    }
+    return text;
+  }
+  return { init, refresh, move, nextIndex, setCustom, seriesGuideText };
 }

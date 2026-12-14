@@ -24,6 +24,10 @@
       equationLeftRaw: app(ann(lam('x', v('x')), pi('_', v('A'), v('A'))), v('y')),
       equationLeftTypeRaw: v('A'),
       solutionRaw: v('y'), solutionText: 'y',
+      hints: [
+        'An identity function (λx. x) simply hands back whatever argument it receives.',
+        'Put y on the right; the checker reduces (λx. x) y to y.',
+      ],
       palette: ['tt_var'],
     },
     {
@@ -35,6 +39,10 @@
       equationLeftRaw: unitrec(STARo, v('C'), v('c')),
       equationLeftTypeRaw: app(v('C'), STARo),
       solutionRaw: v('c'), solutionText: 'c',
+      hints: [
+        'An eliminator applied to ★ reduces to the base case, ignoring the type family.',
+        'Put c on the right; ind_unit ★ C c computes to c.',
+      ],
       palette: ['tt_var'],
     },
     {
@@ -46,6 +54,10 @@
       equationLeftRaw: add(suc(suc(ZEROo)), suc(suc(ZEROo))),
       equationLeftTypeRaw: NATo,
       solutionRaw: suc(suc(suc(suc(ZEROo)))), solutionText: '4',
+      hints: [
+        'add is transparent, so the checker will actually compute 2 + 2 instead of leaving it as add 2 2.',
+        'The checker needs a numeral built from suc and 0; wrap suc four times around 0 to get 4.',
+      ],
       palette: ['tt_zero', 'tt_suc', 'tt_nat'],
     },
     {
@@ -57,6 +69,10 @@
       equationLeftRaw: ann(lam('x', app(v('f'), v('x'))), pi('_', v('A'), v('B'))),
       equationLeftTypeRaw: pi('_', v('A'), v('B')),
       solutionRaw: v('f'), solutionText: 'f',
+      hints: [
+        'λx. f x only feeds its argument to f, so it behaves exactly like f.',
+        'Put f on the right; the η rule makes λx. f x and f definitionally equal.',
+      ],
       palette: ['tt_var'],
     },
 
@@ -68,6 +84,10 @@
       givensRaw: [...types],
       goalRaw: pi('_', v('A'), pi('_', v('B'), v('A'))),
       solutionRaw: lam('a', lam('b', v('a'))), solutionText: 'λa. λb. a',
+      hints: [
+        'The goal A → B → A keeps the first input rather than the second.',
+        'Use two λs to accept an A and then a B, and return the first variable.',
+      ],
       palette: ['tt_lam', 'tt_var', 'tt_arrow'],
     },
     {
@@ -78,6 +98,10 @@
       givensRaw: [...types],
       goalRaw: pi('_', v('A'), pi('_', v('B'), v('B'))),
       solutionRaw: lam('a', lam('b', v('b'))), solutionText: 'λa. λb. b',
+      hints: [
+        'The goal A → B → B keeps the second input rather than the first.',
+        'Use two λs to accept an A and then a B, and return the second variable.',
+      ],
       palette: ['tt_lam', 'tt_var', 'tt_arrow'],
     },
     {
@@ -88,6 +112,11 @@
       givensRaw: [...types],
       goalRaw: pi('_', v('A'), pi('_', pi('_', v('A'), v('B')), v('B'))),
       solutionRaw: lam('a', lam('f', app(v('f'), v('a')))), solutionText: 'λa. λf. f a',
+      hints: [
+        'The goal asks you to turn an A and a rule A → B into a B.',
+        'Use two λs to bring a : A and f : A → B into scope.',
+        'Apply f to a with the application block to produce B.',
+      ],
       palette: ['tt_lam', 'tt_app', 'tt_var', 'tt_arrow'],
     },
     {
@@ -98,6 +127,11 @@
       givensRaw: [...types],
       goalRaw: pi('_', pi('_', v('A'), v('B')), pi('_', pi('_', v('B'), v('C')), pi('_', v('A'), v('C')))),
       solutionRaw: lam('f', lam('g', lam('a', app(v('g'), app(v('f'), v('a')))))), solutionText: 'λf. λg. λa. g (f a)',
+      hints: [
+        'The goal chains A → B and B → C so that an A ends up as a C.',
+        'Use three λs to bring f : A → B, g : B → C, and a : A into scope.',
+        'Apply f to a first, then feed that result to g.',
+      ],
       palette: ['tt_lam', 'tt_app', 'tt_var', 'tt_arrow'],
     },
     {
@@ -108,6 +142,10 @@
       givensRaw: [...types],
       goalRaw: pi('_', v('A'), pi('_', v('B'), sigma('_', v('A'), v('B')))),
       solutionRaw: lam('a', lam('b', pair(v('a'), v('b')))), solutionText: 'λa. λb. ⟨a, b⟩',
+      hints: [
+        'To build a pair A × B you need both an A and a B in hand.',
+        'Use two λs to accept a : A and b : B, then pack them with the pair block.',
+      ],
       palette: ['tt_lam', 'tt_pair', 'tt_var', 'tt_sigma'],
     },
     {
@@ -118,6 +156,11 @@
       givensRaw: [...types],
       goalRaw: pi('_', sigma('_', v('A'), v('B')), v('A')),
       solutionRaw: lam('p', fst(v('p'))), solutionText: 'λp. fst p',
+      hints: [
+        'You are given a package A × B and need to get its left component A.',
+        'Use λ to accept p : A × B into scope.',
+        'Apply fst to p to project out the left part.',
+      ],
       palette: ['tt_lam', 'tt_fst', 'tt_var', 'tt_sigma'],
     },
     {
@@ -128,6 +171,11 @@
       givensRaw: [...types],
       goalRaw: pi('_', sigma('_', v('A'), v('B')), v('B')),
       solutionRaw: lam('p', snd(v('p'))), solutionText: 'λp. snd p',
+      hints: [
+        'You are given a package A × B and need to get its right component B.',
+        'Use λ to accept p : A × B into scope.',
+        'Apply snd to p to project out the right part.',
+      ],
       palette: ['tt_lam', 'tt_snd', 'tt_var', 'tt_sigma'],
     },
     {
@@ -138,6 +186,10 @@
       givensRaw: [...types],
       goalRaw: pi('_', v('A'), UNITo),
       solutionRaw: lam('a', STARo), solutionText: 'λa. ★',
+      hints: [
+        'Truth is the unit type 1, and its only canonical proof is ★.',
+        'Use λ to accept any A, then return ★ in the body.',
+      ],
       palette: ['tt_lam', 'tt_star', 'tt_var', 'tt_unit'],
     },
     {
@@ -148,6 +200,11 @@
       givensRaw: [...types],
       goalRaw: pi('_', EMPTYo, v('A')),
       solutionRaw: lam('e', absurd(v('e'))), solutionText: 'λe. absurd e',
+      hints: [
+        'False is the empty type 0: once you have a proof of it, you can conclude any A.',
+        'Use λ to accept e : 0 into scope.',
+        'Apply absurd to e to produce a term of the goal type A.',
+      ],
       palette: ['tt_lam', 'tt_absurd', 'tt_var', 'tt_empty'],
     },
     {
@@ -158,6 +215,11 @@
       givensRaw: [...types],
       goalRaw: pi('_', v('A'), pi('_', pi('_', v('A'), EMPTYo), EMPTYo)),
       solutionRaw: lam('a', lam('na', app(v('na'), v('a')))), solutionText: 'λa. λna. na a',
+      hints: [
+        'Having both A and not A should lead to the empty type 0.',
+        'Use λ to accept a : A and na : A → 0 into scope.',
+        'Apply na to a to obtain 0.',
+      ],
       palette: ['tt_lam', 'tt_app', 'tt_var', 'tt_empty', 'tt_arrow'],
     },
     {
@@ -168,6 +230,11 @@
       givensRaw: [...types],
       goalRaw: pi('_', pi('_', v('A'), v('B')), pi('_', pi('_', v('B'), EMPTYo), pi('_', v('A'), EMPTYo))),
       solutionRaw: lam('f', lam('nb', lam('a', app(v('nb'), app(v('f'), v('a')))))), solutionText: 'λf. λnb. λa. nb (f a)',
+      hints: [
+        'If A implies B, then not B should imply not A, meaning 0.',
+        'Use λ to accept f : A → B, nb : B → 0, and a : A into scope.',
+        'Apply f to a to get B, then apply nb to that B to get 0.',
+      ],
       palette: ['tt_lam', 'tt_app', 'tt_var', 'tt_empty', 'tt_arrow'],
     },
     {
@@ -198,6 +265,11 @@
       answerBindersRaw: [type('A'), family, { name: 'a', ty: v('A') }, { name: 'b', ty: app(v('B'), v('a')) }],
       goalRaw: sigma('x', v('A'), app(v('B'), v('x'))),
       solutionRaw: pair(v('a'), v('b')), solutionText: '⟨a, b⟩',
+      hints: [
+        'You must build a dependent pair Σ x : A. B x from the supplied a and b.',
+        'The first slot has type A, so place a there; that fixes the second slot type to B a.',
+        'Since b : B a matches the specialized second slot, use the pair block to combine a and b.',
+      ],
       palette: ['tt_pair', 'tt_var'],
     },
     {
@@ -206,6 +278,11 @@
       story: 'The successor block is ready. Fill its input with a natural number, starting with zero.',
       storyZh: '自然数从 0 开始；suc 表示再往前走一步。题目已经放好了 suc，给它一个自然数作为起点吧。',
       goalRaw: NATo, solutionRaw: suc(ZEROo), solutionText: 'suc 0',
+      hints: [
+        'The goal is a natural number ℕ, and the outer suc block is already waiting for its input.',
+        'suc takes a natural number and produces its successor, so its input must also have type ℕ.',
+        'Put 0 (the starting point of ℕ) into suc to build the simplest step.',
+      ],
       palette: ['tt_zero', 'tt_suc', 'tt_nat'], requireBlock: 'tt_suc', requireBlockName: 'suc',
     },
     {
@@ -216,6 +293,11 @@
       answerBindersRaw: [{ name: 'n', ty: NATo }], goalRaw: NATo,
       solutionRaw: apply(ref('repeat_nat'), v('n'), ZEROo, lam('k', lam('ih', suc(suc(v('ih')))))),
       solutionText: 'repeat_nat n 0 (λk. λih. suc (suc ih))',
+      hints: [
+        'The goal is to fill in the recursive step of repeat_nat so that it doubles its input.',
+        'repeat_nat n starts from 0 and at each successor applies the step λk. λih, where ih is the double of k.',
+        'The next double is two more than ih, so wrap ih in suc twice.',
+      ],
       palette: ['tt_suc', 'tt_var', 'tt_app', 'tt_lam', 'tt_card'], cardNames: ['repeat_nat'],
       scaffoldPaths: [['A', 'BODY', 'BODY']],
     },
@@ -228,6 +310,11 @@
       goalRaw: naturalEquality(add(suc(v('k')), ZEROo), suc(v('k'))),
       solutionRaw: apply(ref('suc_cong'), add(v('k'), ZEROo), v('k'), v('ih')),
       solutionText: 'suc_cong (add k 0) k ih',
+      hints: [
+        'The goal is the inductive step add (suc k) 0 = suc k, with k and the hypothesis ih already in scope.',
+        'Use the suc_cong card, which turns an equality into the equality of their successors.',
+        'Apply suc_cong to (add k 0), k, and ih; add (suc k) 0 computes to suc (add k 0), matching the goal.',
+      ],
       palette: ['tt_app', 'tt_var', 'tt_card', 'tt_zero', 'tt_suc', 'tt_refl'], cardNames: ['add', 'suc_cong', 'add_zero'],
       scaffoldPaths: [['A']],
     },
@@ -259,6 +346,11 @@
       answerBindersRaw: [...types, { name: 'f', ty: pi('_', v('A'), v('B')) }, { name: 'g', ty: pi('_', v('B'), v('C')) }],
       goalRaw: pi('x', v('A'), v('C')),
       solutionRaw: lam('x', app(v('g'), app(v('f'), v('x')))), solutionText: 'λx. g (f x)',
+      hints: [
+        'The goal is a function A → C built by running f : A → B first and then g : B → C.',
+        'Use λ to accept x : A, then apply f to x to obtain a B.',
+        'Apply g to the result f x so the whole body has type C.',
+      ],
       palette: ['tt_lam', 'tt_app', 'tt_var'],
     },
     {
@@ -269,6 +361,11 @@
       answerBindersRaw: [...types, { name: 'h', ty: pi('_', sigma('_', v('A'), v('B')), v('C')) }],
       goalRaw: pi('a', v('A'), pi('b', v('B'), v('C'))),
       solutionRaw: lam('a', lam('b', app(v('h'), pair(v('a'), v('b'))))), solutionText: 'λa. λb. h ⟨a, b⟩',
+      hints: [
+        'The goal A → B → C takes its two arguments one at a time, while h expects a single pair A × B.',
+        'Use two λs to accept a : A and then b : B.',
+        'Pack a and b into the pair ⟨a, b⟩ and apply h to it to get C.',
+      ],
       palette: ['tt_lam', 'tt_app', 'tt_pair', 'tt_var'],
     },
     {
@@ -278,6 +375,11 @@
       storyZh: '函数也可以返回一个类型。无论交进来哪个 A 类型的对象，都返回类型 A 本身，做一台最简单的类型生产机吧。',
       answerBindersRaw: [type('A')], goalRaw: pi('x', v('A'), Uo(0)),
       solutionRaw: lam('_', v('A')), solutionText: 'λ_. A',
+      hints: [
+        'The goal is a function A → Type 0, so the result of the function is a type, not an element of A.',
+        'Use λ to accept an input of type A; the body is then checked against Type 0.',
+        'Return the type A from the context; the input can be left unused with _.',
+      ],
       palette: ['tt_lam', 'tt_var', 'tt_U'],
     },
     {
@@ -288,6 +390,11 @@
       answerBindersRaw: [type('A'), family, { name: 'f', ty: pi('x', v('A'), app(v('B'), v('x'))) }],
       inferTermRaw: v('f'), goalRaw: Uo(0),
       solutionRaw: pi('x', v('A'), app(v('B'), v('x'))), solutionText: 'Π (x : A) → B x',
+      hints: [
+        'The goal is to reconstruct the type of f, which is a dependent function type over A.',
+        'Use the Π block, bind x of type A, and let x be visible in the result-type slot.',
+        'In the result-type slot, apply the family B to the bound x to form B x.',
+      ],
       palette: ['tt_pi', 'tt_app', 'tt_var'],
     },
   ];
@@ -297,7 +404,6 @@
       ['L1', 'Return the input', '原样返回'],
       ['L3', 'Use a function', '使用一个函数'],
       ['journey_beta'],
-      ['L7', 'The type follows the argument', '类型跟着参数变'],
       ['L8', 'One little star', '唯一的一颗星'],
       ['L9', 'Open unit', '拆开单元'],
       ['journey_iota_unit'],
@@ -314,6 +420,7 @@
     ],
     numbers: [['journey_nat'], ['journey_double'], ['journey_delta'], ['journey_induction'], ['journey_ind_nat']],
     dependent: [
+      ['L7', 'The type follows the argument', '类型跟着参数变'],
       ['dependent_constant'], ['dependent_pi'], ['L17', 'An identity for every type', '多态恒等函数'],
       ['L14', 'Sigma: snd via ind', '用 ind_sigma 取第二项'], ['L16', 'Universe', '宇宙'],
       ['L20', 'Types are terms', '类型也是项'], ['L19', 'Use an equality', '相等可以拿来用'],
@@ -330,15 +437,15 @@
       ['id_trans', 'Glue two paths', '拼接相等'],
       ['id_cong', 'Functions carry paths', '函数传递相等'],
       ['id_sym_trans', 'A path there and back', '一去一回'],
-      ['contr_prop', 'Contractible types are propositions', '可缩类型是命题'],
       ['prop_contr', 'A point makes a proposition contractible', '命题加点即可缩'],
-      ['contr_path', 'Paths in a contractible type', '可缩类型的相等'],
+      ['contr_prop', 'Contractible types are propositions', '可缩类型是命题'],
+      ['contr_path', 'Paths in a contractible type (advanced)', '可缩类型的相等（进阶）'],
       ['prop_set', 'Propositions are sets', '命题是集合'],
-      ['prod_unit', 'A × 1 is A', '乘积与单元'],
       ['swap_equiv', 'Swap a product', '交换乘积'],
       ['curry_equiv', 'Curry an argument order', '柯里化等价'],
-      ['nat_code_prop', 'A code for natural number equality', '自然数相等的编码'],
-      ['nat_set', 'Nat is a set', '自然数是集合'],
+      ['prod_unit', 'A × 1 is A', '乘积与单元'],
+      ['nat_code_prop', 'A code for natural number equality (advanced)', '自然数相等的编码（进阶）'],
+      ['nat_set', 'Nat is a set (final challenge)', '自然数是集合（最终挑战）'],
     ],
   };
   const all = [...existing, ...added], byId = new Map(all.map(level => [level.id, level]));
@@ -365,12 +472,11 @@
   for (const id of ['L0', 'L1', 'L3', 'journey_beta']) { const level = byId.get(id); if (level) level.showTermTypeHints = true; }
   byId.get('L1').recommendedBranch = 'functions';
   byId.get('L3').recommendedBranch = 'functions';
-  byId.get('L7').recommendedBranch = 'dependent';
   byId.get('L15').recommendedBranch = 'numbers';
-  byId.get('journey_eta_fun').recommendedBranch = 'dependent';
-  byId.get('journey_ind_nat').recommendedBranch = 'dependent';
-  byId.get('L21').recommendedBranch = 'logic';
-  byId.get('R1').recommendedBranch = 'functions';
+  byId.get('journey_eta_fun').recommendedBranch = 'numbers';
+  byId.get('journey_ind_nat').recommendedBranch = 'logic';
+  byId.get('L21').recommendedBranch = 'identity';
+  byId.get('R1').recommendedBranch = 'dependent';
   Object.assign(byId.get('L13'), {
     answerBindersRaw: [type('A'), family, { name: 'p', ty: sigma('x', v('A'), app(v('B'), v('x'))) }],
     goalRaw: v('A'), goalText: 'A',

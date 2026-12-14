@@ -33,7 +33,8 @@ const path = require('node:path');
       await page.selectOption('#seriesSelect', series);
       await page.selectOption('#levelSelect', String(index));
     }
-    assert.equal(await page.locator('#stars, #hintBtn, #hintBox, #winStars, #restoreTutorial, #clearNotes, #symbolSearch, #symbolList, #addAssumption, #addDefinition, #addAxiom, #declarationList').count(), 0);
+    assert.equal(await page.locator('#stars, #winStars, #restoreTutorial, #clearNotes, #symbolSearch, #symbolList, #addAssumption, #addDefinition, #addAxiom, #declarationList').count(), 0);
+    assert(await page.locator('#hintBtn').isVisible(), 'The progressive hint control is available on a hinted level');
     await selectLevel('L5');
     assert.match(await page.textContent('#levelStory'), /柯里化/);
     const refs = await page.evaluate(() => __mltt.workspace.getFlyout().getWorkspace().getBlocksByType('tt_var').map(b => LBM.decodeRef(b.getFieldValue('REF')).name));

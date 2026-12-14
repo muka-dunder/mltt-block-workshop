@@ -33,7 +33,9 @@ Try clicking the x block on the canvas to inspect its type. Notice the key disti
 That produces λx. x: a function that returns whatever input it receives, working for any type A. Remember the scope boundary too: x only exists inside this λ's body; dragging x outside the λ makes it out of scope.`
   },
   L2: {
-    'zh-CN': `参考答案写着 λy. x。仔细看：这个函数的参数叫 y，可函数体里返回的却是 x！为什么这样完全合法呢？我们拆开来看：
+    'zh-CN': `一句话：答案是 λy. x——用 λ 收下 B 类型的输入 y，忽略它并返回外层已有的 x : A。
+
+参考答案写着 λy. x。仔细看：这个函数的参数叫 y，可函数体里返回的却是 x！为什么这样完全合法呢？我们拆开来看：
 
 1. 先满足函数外形：目标类型是 B → A，它要求一台“吃进一个 B，吐出一个 A”的函数机器。所以最外层放一块 λ 积木，把新接收的参数命名为 y。根据目标类型，检查器自动确定 y : B。
 2. 走进函数体找结果：进入 λ 的函数体后，当前目标变成了“交出一个类型为 A 的项”。此时我们手头其实有两个变量可用：
@@ -42,7 +44,9 @@ That produces λx. x: a function that returns whatever input it receives, workin
 3. 选对变量放进去：函数完全有权忽略自己的参数 y，直接把外层可见的 x 返回出去，这就得到了常函数 λy. x（“不管你投给我什么 B，我永远只返回那个 x”）。
 
 这道题想告诉你两件事：第一，作用域是可以嵌套的，内层函数体看得到外层变量；第二，判断一个变量能不能填进去，关键看它的“类型”是否匹配目标，而不是看它是不是最新引入的那个名字。`,
-    en: `The completed answer is λy. x. Notice that the function takes a parameter named y, yet ignores it and returns x! Let's see why that works cleanly:
+    en: `In one line: the answer is λy. x—accept the B input y with λ, ignore it, and return the outer x : A.
+
+The completed answer is λy. x. Notice that the function takes a parameter named y, yet ignores it and returns x! Let's see why that works cleanly:
 
 1. Match the function shape: the goal B → A asks for a machine that accepts a B and produces an A. Placing a λ block in the answer slot introduces the input y, and the goal determines that y : B.
 2. Look around inside the body: inside the λ body, we now need to produce an A. Two variables are visible in scope here:
@@ -96,13 +100,17 @@ Keeping the two positions straight is essential: the function always goes on the
 Click the inner f x block and then the outer application block on the canvas to watch the type change from B → C to C. And notice why we could never combine x and y first as x y: x has type A, not a function type, so it cannot take y as an argument.`
   },
   L5: {
-    'zh-CN': `看看画布上的答案：只有一块应用积木，里面拼着 f x。比连续两次应用还要简洁！为什么只用喂一个参数就大功告成了呢？
+    'zh-CN': `一句话：答案是 f x——f : A → B → C 只喂 x : A，就得到目标 B → C 的函数。
+
+看看画布上的答案：只有一块应用积木，里面拼着 f x。比连续两次应用还要简洁！为什么只用喂一个参数就大功告成了呢？
 
 1. 读懂条件和目标：f 的类型是 A → B → C，按右结合展开就是 A → (B → C)。而本关的目标类型恰恰就是括号里的那半截：B → C！
 2. 观察“部分应用”的威力：当你用应用积木把 x : A 喂给 f 时，f 吃掉了第一个参数 A，吐出来的返回值正好就是一个类型为 B → C 的函数！既然这已经完全符合目标要求，我们就不需要多此一举再去套一层 λ，也不用去找本来就不存在的 y。
 
 在类型论和函数式编程中，把接收多个参数的函数拆成“一次接收一个参数、并交出等待下一个参数的函数”的技巧，叫作“柯里化（Currying）”；而像 f x 这样只传了一部分参数的写法，叫作“部分应用（Partial Application）”。这说明：一个应用表达式的结果，同样可以是一台正儿八经的函数！`,
-    en: `Look at the completed answer: just a single application block forming f x—even simpler than the two-application build! Why is one application already enough?
+    en: `In one line: the answer is f x—feeding x : A to f : A → B → C already produces the goal type B → C.
+
+Look at the completed answer: just a single application block forming f x—even simpler than the two-application build! Why is one application already enough?
 
 1. Match the goal to the arrows: f has type A → B → C, which means A → (B → C). Meanwhile, our goal is B → C—literally the second half of f's type!
 2. Partial application in action: applying f to x : A satisfies the first input A and immediately returns a function of type B → C. Because that already matches the target type B → C, we don't need to invent a y or wrap everything in a λ.
@@ -126,22 +134,26 @@ Turning a multi-argument function into a chain of single-argument functions is c
 Always notice which side of the colon is empty: the left side asks you to build a term (a program or proof), while the right side asks you to name a type (a specification or proposition)—and types can be placed directly as blocks too.`
   },
   L7: {
-    'zh-CN': `画布上冒号右边的答案，是一块由 B 和 a 组成的应用积木：B a。为什么一个“类型”位置里也会出现“函数应用”呢？这正是依赖类型的精彩之处！
+    'zh-CN': `这一课是依赖类型（Dependent Types）的第一课。画布上冒号右边的答案，是一块由 B 和 a 组成的应用积木：B a。为什么一个“类型”位置里也会出现“函数应用”呢？这正是依赖类型的精彩之处！
 
 我们按步骤追踪一下类型检查器是怎么算的：
 1. 先看函数 f 的接口：f : Π x : A. B x。和普通箭头 A → B 不同，这里的返回类型写着“B x”——它用到了输入变量 x 的名字！
 2. 进行参数替换：当左侧给定的项把具体参数 a 传给 f（写成 f a）时，f 的返回类型也要同步把 x 替换成实际传入的参数 a，于是结果类型就变成了 B a。
 3. 为什么不能只填一个单独的 B？看看条件区 B 的类型：B : A → Type。这说明单独的 B 还只是一台“吃进 A 才能产出类型”的类型族（函数），它自己并不是一个具体类型（Type 0）。只有用应用积木把 a 喂给 B，组成的 B a 才真正产出一个具体的类型！
 
-选一下冒号右边的 B a 看看：题目左边的 f a 是项层面的应用，而右边填的 B a 则是类型层面的应用，两者配合得天衣无缝！`,
-    en: `In the type slot on the right of the colon, the answer is the application block B a. Seeing a function application inside a TYPE slot might look surprising at first—that is the magic of dependent types!
+选一下冒号右边的 B a 看看：题目左边的 f a 是项层面的应用，而右边填的 B a 则是类型层面的应用，两者配合得天衣无缝！
+
+（小提示：如果你对“把函数应用到参数”“推断函数类型”还不太熟，可以先做函数工坊的 L2–L6；这一课作为依赖类型的第一课，只额外需要把同样的应用用于依赖函数和类型族。）`,
+    en: `This lesson opens Dependent types. In the type slot on the right of the colon, the answer is the application block B a. Seeing a function application inside a TYPE slot might look surprising at first—that is the magic of dependent types!
 
 Let's trace how the type checker computes it:
 1. Read f's dependent type: f : Π x : A. B x. Unlike an ordinary arrow A → B, the return type B x mentions the input variable x.
 2. Substitute the actual argument: in the given term f a, the function f is being applied to the specific argument a. Replacing x with a in the return type B x tells us that f a has type B a.
 3. Why isn't bare B enough? Look at B's declaration: B : A → Type. B is a type family—a machine waiting for an A before it produces a type! Only when you apply B to a using an application block do you get the concrete type B a.
 
-Compare both sides of the colon now: f a on the left is an application at the term level, and B a on the right is the matching application at the type level.`
+Compare both sides of the colon now: f a on the left is an application at the term level, and B a on the right is the matching application at the type level.
+
+(Friendly note: if applying functions or inferring function types is still new, try Function workshop lessons L2–L6 first; this lesson opens Dependent types and only adds dependent application on top of that.)`
   },
   L8: {
     'zh-CN': `答案槽里静静地躺着一颗五角星 ★——这就是单元类型 1 的全部秘密。
@@ -232,7 +244,9 @@ Let's check why both the choice of block and the order of its slots matter:
 Just like logical conjunction (“A and B”), proving A × B means bundling together a proof of A and a proof of B. Later, we'll learn how to unpack a pair back into its pieces!`
   },
   L14: {
-    'zh-CN': `这一课的答案是 λp. ind_sigma A (λ_. B) p (λ_. B) (λa. λb. b)。我们用底层的 ind_sigma 直接完成了“第二投影函数 snd”：
+    'zh-CN': `一句话：答案是 λp. ind_sigma A (λ_. B) p (λ_. B) (λa. λb. b)，用底层的 ind_sigma 拆开序对并返回第二项 b。
+
+这一课的答案是 λp. ind_sigma A (λ_. B) p (λ_. B) (λa. λb. b)。我们用底层的 ind_sigma 直接完成了“第二投影函数 snd”：
 
 1. 用常量族包装第 2 个实参（λ_. B）：条件区里的 B 只是一个固定类型，不是 A → Type 的类型族。但 ind_sigma 的第 2 个参数仍然需要一个“给定第一项、返回第二项类型”的函数，所以我们用一块普通的 λ 构造出常量族 λ_. B（“不管第一项是谁，第二项的类型永远是 B”）。
 2. 第 3 个实参传入外层 λ 收到的序对 p。
@@ -240,7 +254,9 @@ Just like logical conjunction (“A and B”), proving A × B means bundling tog
 4. 第 5 个实参（分支函数 λa. λb. b）：两层 λ 依次接收拆出来的 a : A 和 b : B 后，这次返回第二项 b！
 
 仔细欣赏一下那两个长得一模一样的 λ_. B：第 2 个实参描述的是“序对包裹内部的第二格结构”，而第 4 个实参描述的是“整个消去函数最终想输出的目标类型”——一个管内部结构，一个管外部目标！通过普通 λ 和应用积木的组合，我们顺利定义出了“第二投影函数 snd”。`,
-    en: `This lesson's answer is λp. ind_sigma A (λ_. B) p (λ_. B) (λa. λb. b). We use the underlying ind_sigma directly to define the second projection snd:
+    en: `In one line: the answer is λp. ind_sigma A (λ_. B) p (λ_. B) (λa. λb. b), unpacking the pair with raw ind_sigma and returning the second component b.
+
+This lesson's answer is λp. ind_sigma A (λ_. B) p (λ_. B) (λa. λb. b). We use the underlying ind_sigma directly to define the second projection snd:
 
 1. Wrap B as a constant family for argument 2 (λ_. B): B in the context is a plain type rather than a family A → Type. Because ind_sigma's second argument still expects a family taking the first component, we build the constant family λ_. B with an ordinary λ (“no matter what the first component is, the second component has type B”).
 2. Argument 3 passes the pair p received by the outer λ.
@@ -266,14 +282,18 @@ Why doesn't refl need any slots filled in to prove Id A a a?
 Fun fact: refl doesn't only work when both sides look identical character-for-character—whenever both sides compute to the same result (like 2 + 2 and 4), a single refl proves them equal too!`
   },
   L16: {
-    'zh-CN': `答案槽里的积木写着 Type 0。让我们最后确认一遍宇宙层级的规则，为什么 Type 0 恰好是目标 Type 1 的合法答案：
+    'zh-CN': `一句话：答案是 Type 0，因为 Type 0 : Type 1，正好满足目标 Type 1。
+
+答案槽里的积木写着 Type 0。让我们最后确认一遍宇宙层级的规则，为什么 Type 0 恰好是目标 Type 1 的合法答案：
 
 1. 题目要求：冒号右边是 Type 1，这意味着冒号左边需要提交一个“住在第 1 层宇宙里的项”。
 2. 宇宙积木的作用：拖出宇宙积木 Type，它上面的数字决定这是第几层宇宙。保持默认层级 0 时，它就代表第 0 层宇宙 Type 0——里面住着所有普通类型（像 1、0、A × B）。
 3. 层级逐级上升：在 MLTT 的宇宙层级里，每一层宇宙本身都是上一层宇宙里的一个合法对象，即 Type 0 : Type 1、Type 1 : Type 2、Type 2 : Type 3……以此类推。
 
 你可以试着把宇宙积木上的数字从 0 改成 1：你会发现它的类型立刻跟着跳到了 Type 2，也就不再符合本关的 Type 1 目标了。通过这套井然有序的层级阶梯，类型论既能把类型当成普通对象来操作，又完美避开了“自己包含自己”的逻辑悖论！`,
-    en: `Inside the answer slot sits the universe block Type 0. Let's review why Type 0 satisfies the target Type 1:
+    en: `In one line: the answer is Type 0, since Type 0 : Type 1 fits the target Type 1.
+
+Inside the answer slot sits the universe block Type 0. Let's review why Type 0 satisfies the target Type 1:
 
 1. Read the goal: the right side of the colon is Type 1, asking for a term that lives inside the level-1 universe.
 2. Check the universe block: the number on the Type block selects its universe level. At its default level 0, the block represents Type 0—the universe containing ordinary types like 1, 0, and A × B.

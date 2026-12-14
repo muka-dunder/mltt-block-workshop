@@ -38,6 +38,8 @@ So sym is not a new axiom: it is the most trivial proof “x equals itself” tr
   id_trans: {
     'zh-CN': `一句话：p : Id A x y 与 q : Id A y z 共享中点 y；对 q 做 J，动机写成 λw r. Id A x w，起点证据用 p，终点就得到 Id A x z。
 
+如果你已经做过“传递性（BOSS: transitivity）”那一关，这里就是把同一个证明作为路径代数的第二步再走一遍：对 q 做 J，动机 λw r. Id A x w，起点证据 p；这次重点看动机和起点证据如何配合。
+
 目标是一条从 x 到 z 的路径，上下文给了两段路：p 从 x 到 y，q 从 y 到 z。直觉上把两段接起来即可；类型论里“接起来”不是新公理，而是对其中一条路径做路径归纳。
 
 参考证明选择消去 q。为什么可以消去 q？因为 q 的起点是 y，而 p 的终点正是 y，p 可以直接充当“起点处已经成立的事情”。
@@ -55,6 +57,8 @@ J 的参数：
 
 这项构造在“传递性（BOSS: transitivity）”一课里已经以定理卡片的形式出现过；这里把它拆成原始 J，是为了看清动机和起点证据如何配合。sym_trans 与 isContr_path 都会反复用到“把一条路径当起点证据”这一招。`,
     en: `In one line: p : Id A x y and q : Id A y z share the midpoint y; eliminate q with J, motive λw r. Id A x w, base evidence p, and the endpoint gives Id A x z.
+
+If you have already done the “BOSS: transitivity” level, this walks the same proof once more as the second step of the path algebra: eliminate q with J, motive λw r. Id A x w, base evidence p; this time focus on how the motive and base evidence cooperate.
 
 The goal is a path from x to z, and the context gives two legs: p from x to y and q from y to z. Intuitively we glue them; in type theory gluing is not a new axiom but path induction on one of the legs.
 
@@ -168,7 +172,7 @@ J 的参数：
 
 为什么动机必须写成 w = y？J 会用终点 x 替换动机里的 w。写成 w = y，终点就变成 x = y；若写成 a = y（常量），终点仍是 a = y，得不到目标；若写成 a = w，终点会给出 a = x，方向也不对。只有让 w 出现在左端，终点才会长成 x = y。
 
-为什么一次 J 就够？y 是固定的右端点，s y 在起点处已经提供了 a = y；J 只需要把左端的 a 换成 x。整个证明只有一个 J，这正是本关“target 1”的含义。
+为什么一次 J 就够？y 是固定的右端点，s y 在起点处已经提供了 a = y；J 只需要把左端的 a 换成 x。这正是本关的核心：整个证明只有一个 J。
 
 这一课是“可缩 → 命题”的第一级台阶。“命题加点即可缩（A point makes a proposition contractible）”会证明反向（在有居民的前提下）；“可缩类型的相等（Paths in a contractible type）”和“命题是集合（Propositions are sets）”会把这条阶梯接到集合。`,
     en: `In one line: unpack c : isContr A into a center a and a contraction s : Π x : A. Id A a x; eliminate s x with J, motive λw q. Id A w y, base evidence s y, and the endpoint gives Id A x y, so A is a proposition.
@@ -193,7 +197,7 @@ The result C x (s x) is Id A x y.
 
 Why must the motive be w = y? J replaces w by the endpoint x. With w = y the endpoint becomes x = y. With a = y (a constant) the endpoint remains a = y and misses the goal; with a = w the endpoint gives a = x, the wrong direction. Only putting w on the left lets the endpoint grow into x = y.
 
-Why does one J suffice? y is fixed as the right endpoint, and s y already supplies a = y at the base point; J only has to replace the left side a by x. The whole proof contains a single J, which is what “target 1” means here.
+Why does one J suffice? y is fixed as the right endpoint, and s y already supplies a = y at the base point; J only has to replace the left side a by x. The whole proof contains a single J—that is the core of this lesson.
 
 This lesson is the first rung of the ladder “contractible → proposition”. “A point makes a proposition contractible” proves the converse when a point is available; “Paths in a contractible type” and “Propositions are sets” then extend the ladder to sets.`
   },
@@ -292,7 +296,7 @@ isSet A := Π x : A. Π y : A. isProp (Id A x y)
 
 注意方向：本关证明“命题 → 集合”，不是“集合 → 命题”。集合可以有很多不同的点（比如 ℕ），所以反过来不成立。
 
-这一关表面上是三张卡片，实际上用了两个 J：isContr_path 内部一个，isProp_of_isContr 内部一个，正好对应本关“target 2”。isContr_of_isProp 只是配对，不需要消去子。看清每个 J 藏在哪里，比死记卡片顺序更重要。`,
+这一关表面上是三张卡片，实际上用了两个 J：isContr_path 内部一个，isProp_of_isContr 内部一个——这正是本关的核心：两个 J 藏在卡片内部。isContr_of_isProp 只是配对，不需要消去子。看清每个 J 藏在哪里，比死记卡片顺序更重要。`,
     en: `In one line: to prove isSet A, show that Id A x y is a proposition for every x y; H and x make A contractible, path spaces of a contractible type are contractible, and a contractible type is a proposition—chain the three cards.
 
 Unfold isSet:
@@ -313,7 +317,7 @@ Why does the chain show “propositions are sets”? In a proposition any two po
 
 Mind the direction: this lesson proves “proposition → set”, not “set → proposition”. A set may have many distinct points (ℕ, for example), so the converse fails.
 
-On the surface the lesson is three cards, but two Js are hidden inside: one in isContr_path and one in isProp_of_isContr, matching “target 2”. isContr_of_isProp is only a pair and needs no eliminator. Seeing where each J lives matters more than memorizing the card order.`
+On the surface the lesson is three cards, but two Js are hidden inside: one in isContr_path and one in isProp_of_isContr—that is the core of this lesson: two Js live inside the cards. isContr_of_isProp is only a pair and needs no eliminator. Seeing where each J lives matters more than memorizing the card order.`
   },
   prod_unit: {
     'zh-CN': `一句话：f := fst : A × 1 → A 与 g := λa. (a, ★) : A → A × 1 互为逆；f ∘ g ~ id_A 由 refl，g ∘ f ~ id_{A×1} 由 Σ 消去、unit_contr 和 cong 得到。
@@ -521,7 +525,7 @@ trans (sym (decode_encode p))
 
 为什么这样就够了？code_prop 说编码类型至多有一个元素，所以 p 和 q 的编码相同；decode 是函数，作用在相等的编码上得到相等的路径；而 decode_encode 又把每条这样的路径认回原来的 p、q。三步合起来，任意两条路径相等。
 
-必须强调：这不是 Hedberg 定理。Hedberg 会从可判定相等出发构造一个常值端映射，再借助“常值函数 + 路径”得到集合性；本引擎没有截断、没有 K、没有证明无关性，也没有 funext，所以这里直接使用 code 家族和 encode/decode 的截面—收缩对。所用的消去子只有 J、natrec 和 absurd，全部在检查器的能力范围内。把卡片展开后一共能看到三个 J：encode 一个，decode_encode 的外层一个、对角线后继步一个，正好对应本关 target 3。ℕ 的集合性因此是真正被证明的，而不是被假设的。`,
+必须强调：这不是 Hedberg 定理。Hedberg 会从可判定相等出发构造一个常值端映射，再借助“常值函数 + 路径”得到集合性；本引擎没有截断、没有 K、没有证明无关性，也没有 funext，所以这里直接使用 code 家族和 encode/decode 的截面—收缩对。所用的消去子只有 J、natrec 和 absurd，全部在检查器的能力范围内。把卡片展开后一共能看到三个 J：encode 一个，decode_encode 的外层一个、对角线后继步一个。这正是本关的核心：整个证明恰好用到三个 J。ℕ 的集合性因此是真正被证明的，而不是被假设的。`,
     en: `In one line: encode sends m = k into code m k, code_prop identifies the two codes, and decode brings them back; both p and q equal decode (encode ·), so p = q and ℕ is a set.
 
 The goal is isSet ℕ := Π x y : ℕ. isProp (Id ℕ x y), that is, for any x, y and any two paths p, q : Id ℕ x y, prove p = q.
@@ -547,6 +551,6 @@ This gives Id (Id ℕ x y) p q, so λx y p q. … : isSet ℕ.
 
 Why is that enough? code_prop says the code type has at most one element, so p and q have the same code; decode is a function, so equal codes give equal paths; and decode_encode identifies each of those paths with the original p or q. Together, any two paths are equal.
 
-A crucial warning: this is not Hedberg's theorem. Hedberg starts from decidable equality, builds a constant endomap, and uses “constant function plus path” to obtain sethood. This engine has no truncation, no K, no proof irrelevance, and no funext, so the proof instead uses the code family and the section–retraction pair encode/decode. The only eliminators used are J, natrec, and absurd, all within the checker's capabilities. Expanding the cards reveals exactly three Js: one in encode, one in the outer J of decode_encode, and one in its diagonal successor step, matching target 3. Sethood of ℕ is therefore genuinely proved, not assumed.`
+A crucial warning: this is not Hedberg's theorem. Hedberg starts from decidable equality, builds a constant endomap, and uses “constant function plus path” to obtain sethood. This engine has no truncation, no K, no proof irrelevance, and no funext, so the proof instead uses the code family and the section–retraction pair encode/decode. The only eliminators used are J, natrec, and absurd, all within the checker's capabilities. Expanding the cards reveals exactly three Js: one in encode, one in the outer J of decode_encode, and one in its diagonal successor step. That is the core of this lesson: the proof uses exactly three Js. Sethood of ℕ is therefore genuinely proved, not assumed.`
   },
 };

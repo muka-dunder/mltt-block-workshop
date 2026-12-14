@@ -33,7 +33,9 @@ To build a function machine, you use the λ (lambda) block from the toolbox. A �
 Notice an important rule called “scope”: the parameter created by a λ block only exists inside that λ block's body. You cannot use that parameter outside the function that created it. If your machine receives an input of type A and needs to return a result of type A, what should it output inside its body?`
   },
   L2: {
-    'zh-CN': `这一关我们来体会“多层作用域”是如何协同工作的。先看顶部的条件区：我们不仅有两个类型 A 和 B，手头还已经拿到了一个现成的项 x : A。再看下方的目标类型：Π y : B. A，也就是 B → A。
+    'zh-CN': `一句话：目标是 B → A；用 λ 收下 B 类型输入，忽略它并返回外层的 x : A。
+
+这一关我们来体会“多层作用域”是如何协同工作的。先看顶部的条件区：我们不仅有两个类型 A 和 B，手头还已经拿到了一个现成的项 x : A。再看下方的目标类型：Π y : B. A，也就是 B → A。
 
 读懂这个目标了吗？它要求你建造一台函数机器：这台机器需要接收一个 B 类型的参数，但最后吐出来的却必须是一个 A 类型的结果！
 
@@ -42,7 +44,9 @@ Notice an important rule called “scope”: the parameter created by a λ block
 第二，没有任何法律规定函数必须“用掉”它收到的输入。一台机器完全可以收下你投进去的 B 类型硬币，然后置之不理，直接把外层现成的 A 类型物品交给你。
 
 动手之前，先分清外层条件里的变量与 λ 新绑定的参数各自是什么类型，再看看函数的输出槽究竟需要哪一个类型吧。`,
-    en: `This level explores how outer declarations and inner function parameters work together across different levels of scope. Look at the context at the top: besides two types A and B, you already possess a ready-made term x : A. Now look at the target type below: Π y : B. A, or simply B → A.
+    en: `In one line: the goal B → A asks for a machine that accepts a B and returns A; bind the B with λ, ignore it, and return the outer x : A.
+
+This level explores how outer declarations and inner function parameters work together across different levels of scope. Look at the context at the top: besides two types A and B, you already possess a ready-made term x : A. Now look at the target type below: Π y : B. A, or simply B → A.
 
 What is the goal asking for? It wants a function machine that accepts an input of type B and returns an output of type A.
 
@@ -91,7 +95,9 @@ Here is a central insight of MLTT: every function actually takes one argument at
 Because a single application block feeds only one argument, feeding two arguments requires nesting two application blocks. The inner application feeds the first argument to produce a B → C function; the outer application takes that entire inner application as its function and feeds it the second argument. Track the type after each step!`
   },
   L5: {
-    'zh-CN': `再来看看这一关的条件：我们依然有双参数函数 f : A → B → C，以及第一个参数 x : A；但仔细看，这次没有给你 y : B，而且冒号右边的目标类型也变成了 B → C！
+    'zh-CN': `一句话：箭头向右结合，f : A → B → C 其实是 A → (B → C)；只喂第一个参数，剩下的就是一台 B → C 的新函数。
+
+再来看看这一关的条件：我们依然有双参数函数 f : A → B → C，以及第一个参数 x : A；但仔细看，这次没有给你 y : B，而且冒号右边的目标类型也变成了 B → C！
 
 先回忆一下前面刚学到的秘密：A → B → C 其实就是 A → (B → C)。也就是说，f 是一台“吃进一个 A，吐出一台 B → C 函数机器”的母机。
 
@@ -99,7 +105,9 @@ Because a single application block feeds only one argument, feeding two argument
 在编程语言和类型论中，这叫作“部分应用（Partial Application）”或“柯里化（Currying）”。一个只吃了一半参数的双参数函数，它剩下的部分本身就是一个完完整整的单参数函数！
 
 对照一下你手里的 f : A → (B → C) 和 x : A，再看看目标要求的 B → C，想想是不是只需要走完连续应用中的“第一步”，就已经大功告成了呢？`,
-    en: `Look closely at how this level differs from the last one: you still have f : A → B → C and x : A in the context, but there is no y : B—and the target type after the colon is now B → C!
+    en: `In one line: arrows group to the right, so f : A → B → C is really A → (B → C); feed it just x : A and the result is already a new function of type B → C.
+
+Look closely at how this level differs from the last one: you still have f : A → B → C and x : A in the context, but there is no y : B—and the target type after the colon is now B → C!
 
 Recall the secret we uncovered earlier: arrows group to the right, so A → B → C really means A → (B → C). In other words, f is a function that takes an A and returns a function of type B → C.
 
@@ -125,7 +133,7 @@ Check the declarations at the top: A and B are types, f : A → B is a function 
 Notice something cool here: in MLTT, types like A and B are represented by symbol blocks just like terms! You can drag and place a type expression directly into a type slot.`
   },
   L7: {
-    'zh-CN': `这一关依然是“给你冒号左边的项 f a，请你填写冒号右边的类型”，但它将带你见识马丁-洛夫类型论最核心、最强大的超能力——“依赖类型（Dependent Types）”！
+    'zh-CN': `这一课是依赖类型（Dependent Types）的第一课。它依然延续“给你冒号左边的项 f a，请你填写冒号右边的类型”的题型，但将带你见识马丁-洛夫类型论最核心、最强大的超能力——“依赖类型（Dependent Types）”！
 
 在普通编程中，函数的返回类型总是固定不变的（比如 A → B，不管你传入哪个 A，出来的永远是同一个类型 B）。但如果“返回值的类型”本身要随着“输入的具体数值”而改变呢？比如：输入一个自然数 n，返回“长度为 n 的数组”这个类型——输入 3 就返回“长度为 3 的数组”，输入 5 就返回“长度为 5 的数组”！
 
@@ -133,8 +141,10 @@ Notice something cool here: in MLTT, types like A and B are represented by symbo
 1. 类型族（Type Family）B : A → Type —— 注意它的箭头右边是 Type！这说明 B 不是普通函数，而是一台“生产类型的机器”：你给它喂一个值 a : A，它就会为你定制出一个专属的具体类型 B a。
 2. 依赖函数（Π 类型）f : Π x : A. B x —— 仔细看箭头右边写着 B x，里面引用了输入参数的名字 x！这表示：当你把某个具体的参数传入 f 时，返回类型里的 x 也会同步被替换成那个具体的参数。
 
-现在，题目左边的项是 f a（把具体参数 a 传给了 f）。顺着上面的替换规律想一想：单独的 B 只是一个还没吃参数的“类型族”，要想在冒号右边填上 f a 对应的“具体类型”，你应该用哪块积木把 B 和实际参数组合起来呢？`,
-    en: `As in the earlier type-inference puzzle, the term f a on the left of the colon is already given, and your task is to fill in its type on the right. But this puzzle introduces the superpower that makes Martin-Löf Type Theory special: “Dependent Types”!
+现在，题目左边的项是 f a（把具体参数 a 传给了 f）。顺着上面的替换规律想一想：单独的 B 只是一个还没吃参数的“类型族”，要想在冒号右边填上 f a 对应的“具体类型”，你应该用哪块积木把 B 和实际参数组合起来呢？
+
+（小提示：如果你对“把函数应用到参数”“推断函数类型”还不太熟，可以先做函数工坊的 L2–L6；这一课作为依赖类型的第一课，只额外需要把同样的应用用于依赖函数和类型族。）`,
+    en: `This lesson opens Dependent types. It keeps the same type-inference format—the term f a on the left of the colon is already given, and you fill in its type on the right—while introducing the superpower that makes Martin-Löf Type Theory special: “Dependent Types”!
 
 In an ordinary function A → B, the return type B is fixed no matter which input of type A you pass in. But what if the type of the output depends on the specific value of the input? (For example, a function that takes a number n and returns a list of length n—passing 3 returns a type of 3-element lists, while passing 5 returns a type of 5-element lists!)
 
@@ -142,7 +152,9 @@ Two ingredients make this work in our context:
 1. A “type family” B : A → Type. Notice that its output is Type! That means B is a function that takes a value of type A and produces a type. Alone, B is not a finished type yet; only when you apply B to a value a : A do you get a concrete type B a.
 2. A “dependent function” f : Π x : A. B x. Notice how the return type B x mentions the input variable x! Whenever you apply f to a specific argument, every x in the return type B x gets replaced by that actual argument.
 
-Look at the given term f a: which argument was passed into f, and how do you construct the resulting concrete type in the right-hand slot?`
+Look at the given term f a: which argument was passed into f, and how do you construct the resulting concrete type in the right-hand slot?
+
+(Friendly note: if applying functions or inferring function types is still new, try Function workshop lessons L2–L6 first; this lesson opens Dependent types and only adds dependent application on top of that.)`
   },
   L8: {
     'zh-CN': `从这一关开始，我们要逐一认识类型论大厦里的几种基本数据类型。在类型论中，每认识一种新类型，我们都会问三个黄金问题：
@@ -271,7 +283,9 @@ Be careful not to confuse the two new blocks in the toolbox:
 Since the empty slot is on the left of the colon (a term position), use the block that builds an actual pair, and make sure its first and second slots match the required types A and B in order.`
   },
   L14: {
-    'zh-CN': `这一关我们直接请出底层的拆包工具 ind_sigma，来写一个从普通积类型里取出第二项的函数（相当于投影函数 snd）。
+    'zh-CN': `一句话：用 ind_sigma 配合常量族 λ_. B 拆开 p : A × B，在分支 λa. λb. b 里返回第二项 b : B，得到 snd : (A × B) → B。
+
+这一关我们直接请出底层的拆包工具 ind_sigma，来写一个从普通积类型里取出第二项的函数（相当于投影函数 snd）。
 
 先看本关的目标类型：(A × B) → B。也就是说，我们要建造一台函数机器，它接收一个普通序对 A × B，然后返回里面类型为 B 的第二项。
 
@@ -282,7 +296,9 @@ Since the empty slot is on the left of the colon (a term position), use the bloc
 别慌，回想一下常函数技巧：只要用一块普通的 λ 积木写一个忽略输入、永远返回 B 的常量族（λa. B 或 λ_. B），就完美地把固定类型 B 包装成类型族啦！
 
 接下来传入第 3 个参数（外层 λ 收到的包裹 p）、第 4 个参数（说明整个消去过程最终想返回什么类型的目标族）以及第 5 个参数（用两层 λ 接收拆出来的 a 和 b 的分支函数）。注意第 2 个参数和第 4 个参数虽然长得可能很像，职责却不同：一个描述“包裹里面第二格的类型”，另一个描述“拆包之后最终想得到的结果类型”！`,
-    en: `This lesson brings out the underlying unpacking tool ind_sigma to build a function that extracts the second component of an ordinary product (the second projection, snd).
+    en: `In one line: use ind_sigma with the constant family λ_. B to unpack p : A × B and return the second component b in the branch λa. λb. b, building snd : (A × B) → B.
+
+This lesson brings out the underlying unpacking tool ind_sigma to build a function that extracts the second component of an ordinary product (the second projection, snd).
 
 Look at the target type: (A × B) → B. You need to construct a function that accepts a pair of type A × B and returns a result of type B.
 
@@ -319,28 +335,30 @@ If an equality statement is a type, what does it mean to prove that two things a
 And what is the introduction rule for the identity type? It is the law of “reflexivity”, represented by the block “refl”: every object is equal to itself. Whenever the left and right endpoints of an Id type are the same (or compute to the exact same value), refl serves as a direct proof of their equality. Distinguish the Id block (which writes the equality claim) from the refl block (which proves it), and look at what the empty slot on the left of the colon needs.`
   },
   L16: {
-    'zh-CN': `这一课我们来看“类型本身也是项（Types are terms）”。回想一下声明 A : Type，以及前面把类型 A、B 当作普通积木一样拖进插槽的操作。在 MLTT 中，“类型本身也是项”——类型不仅可以放在冒号右边用来约束别人，它自己也可以放在冒号左边，作为一个被讨论、被计算的对象！
+    'zh-CN': `一句话：目标是 Type 1，要交一个住在第 1 层宇宙里的项；每一层宇宙恰好住在上一层里，所以 Type 0 就是答案。
 
-但这立刻会引出一个让人脑洞大开的哲学问题：既然在类型论里“每一个项都必须有它的类型”，而“类型本身也是一个项”，那么——Type 自己的类型又是什么呢？
-能不能直接规定 Type : Type（自己属于自己）？不行！20 世纪初著名的“罗素悖论”（所有不包含自身的集合组成的集合是否包含自身）和类型论中的“吉拉德悖论”证明了：如果允许一个容纳所有类型的盒子直接装下它自己，整个逻辑系统就会产生矛盾而崩溃！
+这一课来看“类型本身也是项（Types are terms）”。在 MLTT 中，类型不仅能放在冒号右边约束别的项，也能像普通项一样放在冒号左边，作为一个被讨论、被计算的对象。
 
-为了解决这个危机，马丁-洛夫设计了优雅的“宇宙层级（Hierarchy of Universes）”：
-• 第 0 层宇宙 Type 0（平时简写为 Type）：装着我们熟悉的普通类型，比如单元类型 1、空类型 0、自然数类型等；
-• 第 1 层宇宙 Type 1：专门用来装 Type 0（也就是说，Type 0 : Type 1），以及那些涉及 Type 0 的大家伙；
-• 第 2 层宇宙 Type 2：用来装 Type 1（即 Type 1 : Type 2）……就这样像俄罗斯套娃一样，一层套一层，永无止境地向上延伸！
+既然类型也是项，那么 Type 自己的类型是什么呢？宇宙层级（Hierarchy of Universes）给出了整齐的答案：
+• Type 0（平时简写为 Type）装着我们熟悉的普通类型，比如单元类型 1、空类型 0、自然数类型等；
+• Type 1 专门用来装 Type 0（也就是说，Type 0 : Type 1），以及那些涉及 Type 0 的大家伙；
+• Type 2 用来装 Type 1（即 Type 1 : Type 2）……就这样像俄罗斯套娃一样，一层套一层，永无止境地向上延伸！
 
-现在看看本关的判断卡：冒号右边的目标类型是“Type 1”，要求你在冒号左边放入一个属于 Type 1 的项。观察一下左侧工具箱里的宇宙积木 Type 以及它上面的层级数字，想一想几号宇宙恰好住在 Type 1 里面呢？`,
-    en: `This lesson looks at “types are terms”. Looking back, you have seen declarations like A : Type, and you have dragged types like A and B into slots just like ordinary terms. In MLTT, types are first-class citizens: a type can sit on the right of a colon to classify other terms, or sit on the left of a colon as a term in its own right!
+回到本关的判断卡：冒号右边的目标类型是 Type 1，要求你在冒号左边放入一个属于 Type 1 的项。观察一下左侧工具箱里的宇宙积木 Type 以及它上面的层级数字，想一想几号宇宙恰好住在 Type 1 里面呢？
 
-That naturally raises a deep question: if every term in type theory must have a type, and types are themselves terms, what is the type of Type?
-Could we simply say Type : Type? No! Just like Russell's Paradox in set theory (“the set of all sets that do not contain themselves”), allowing a single universe of types to contain itself leads to logical contradictions (Girard's Paradox) that break the soundness of the system.
+最后补充一点背景：为什么不能直接规定 Type : Type？因为一个宇宙若包含自身，就会引发类似罗素悖论和吉拉德悖论的自指矛盾，让整个逻辑系统崩溃。宇宙层级正是为了避免这种矛盾，同时保留“类型也是项”的灵活性。`,
+    en: `In one line: the goal is Type 1, so you must submit a term that lives in the level-1 universe; each universe lives in the next one up, so Type 0 is the answer.
 
-Martin-Löf solved this with an infinite “hierarchy of universes”:
-• Type 0 (often abbreviated simply as Type) is the ground-floor universe containing ordinary types like 1, 0, and A × B.
-• Type 1 is the next universe up, and Type 0 lives inside it as an element: Type 0 : Type 1.
-• Type 2 contains Type 1 (Type 1 : Type 2), and so on upward forever, like infinitely nested Russian dolls!
+This lesson looks at “types are terms”. In MLTT, a type can sit on the right of a colon to classify other terms, and it can also sit on the left of a colon as a term in its own right, discussed and computed like any other object.
 
-In the judgment on your canvas, the target type to the right of the colon is Type 1. Look at the universe block in the toolbox and its level number: which universe level belongs inside Type 1?`
+Since types are terms too, what is the type of Type itself? The “hierarchy of universes” gives a tidy answer:
+• Type 0 (often abbreviated simply as Type) is the ground-floor universe containing ordinary types such as the unit type 1, the empty type 0, and the natural numbers.
+• Type 1 holds Type 0 as an element: that is, Type 0 : Type 1.
+• Type 2 holds Type 1 (Type 1 : Type 2), and so on upward forever, like infinitely nested Russian dolls!
+
+Back to the judgment on your canvas: the target type to the right of the colon is Type 1, so the left slot needs a term belonging to Type 1. Look at the universe block Type in the toolbox and its level number—which universe level lives inside Type 1?
+
+One last bit of background: why not simply declare Type : Type? Because a universe that contains itself triggers self-referential paradoxes like Russell's and Girard's, which break the soundness of the whole system. The hierarchy of universes avoids those contradictions while keeping types usable as first-class terms.`
   },
   L18: {
     'zh-CN': `一句话：add 是透明定义，检查器会把 add 2 2 真正算成 4，所以 refl 就能证明 Id ℕ (add 2 2) 4。

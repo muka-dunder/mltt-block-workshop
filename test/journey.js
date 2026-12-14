@@ -27,21 +27,21 @@ const shadow = structuredClone(cards[0].declaration); shadow.id = 'different_add
 assert.equal(M.checkWorkshop({ givens: [], entry: true }, { type: 'tt_answer', inputs: { TERM: addBlock } }, [shadow]).error.code, 'E_DECLARATION');
 const series = name => levels.filter(level => level.series === name).sort((a, b) => a.seriesOrder - b.seriesOrder);
 const expectedSeries = {
-  journey: ['L0', 'L1', 'L3', 'journey_beta', 'L7', 'L8', 'L9', 'journey_iota_unit', 'L11', 'L12', 'journey_pair', 'L13', 'L15'],
+  journey: ['L0', 'L1', 'L3', 'journey_beta', 'L8', 'L9', 'journey_iota_unit', 'L11', 'L12', 'journey_pair', 'L13', 'L15'],
   functions: ['L2', 'L4', 'L5', 'L6', 'function_compose', 'function_curry', 'journey_eta_fun'],
   numbers: ['journey_nat', 'journey_double', 'journey_delta', 'journey_induction', 'journey_ind_nat'],
-  dependent: ['dependent_constant', 'dependent_pi', 'L17', 'L14', 'L16', 'L20', 'L19', 'L21'],
+  dependent: ['L7', 'dependent_constant', 'dependent_pi', 'L17', 'L14', 'L16', 'L20', 'L19', 'L21'],
   logic: ['logic_keep_first', 'logic_keep_second', 'logic_modus_ponens', 'logic_syllogism', 'logic_and_intro',
     'logic_and_elim_left', 'logic_and_elim_right', 'logic_true_intro', 'logic_false_elim',
     'logic_contradiction', 'logic_contrapositive', 'L22', 'R0', 'R1'],
-  identity: ['id_sym', 'id_trans', 'id_cong', 'id_sym_trans', 'contr_prop', 'prop_contr', 'contr_path',
-    'prop_set', 'prod_unit', 'swap_equiv', 'curry_equiv', 'nat_code_prop', 'nat_set'],
+  identity: ['id_sym', 'id_trans', 'id_cong', 'id_sym_trans', 'prop_contr', 'contr_prop', 'contr_path',
+    'prop_set', 'swap_equiv', 'curry_equiv', 'prod_unit', 'nat_code_prop', 'nat_set'],
 };
 for (const [name, ids] of Object.entries(expectedSeries)) {
   assert.deepEqual(series(name).map(level => level.id), ids, name + ' series order');
 }
 assert.deepEqual(Object.fromEntries(Object.keys(expectedSeries).map(name => [name, series(name).length])),
-  { journey: 13, functions: 7, numbers: 5, dependent: 8, logic: 14, identity: 13 }, 'Series sizes');
+  { journey: 12, functions: 7, numbers: 5, dependent: 9, logic: 14, identity: 13 }, 'Series sizes');
 assert.equal(levels.length, 64, '64 total level objects');
 assert.equal(levels.filter(level => level.series).length, 60, '60 exposed levels across the six curated series');
 assert.deepEqual(levels.slice(25, 38).map(level => level.id), expectedSeries.identity, 'Identity levels occupy the stable 25-37 block');
@@ -56,27 +56,43 @@ for (const id of ['L12', 'journey_pair']) {
 }
 assert.notEqual(get('L12').title, get('journey_pair').title, 'Curated titles are unique');
 assert.deepEqual({
+  L1: get('L1').recommendedBranch,
+  L3: get('L3').recommendedBranch,
   L15: get('L15').recommendedBranch,
   journey_eta_fun: get('journey_eta_fun').recommendedBranch,
   journey_ind_nat: get('journey_ind_nat').recommendedBranch,
-  L21: get('L21').recommendedBranch,
   R1: get('R1').recommendedBranch,
-}, { L15: 'numbers', journey_eta_fun: 'dependent', journey_ind_nat: 'dependent', L21: 'logic', R1: 'functions' },
-'Every series ends with a forward branch link');
+  L21: get('L21').recommendedBranch,
+  nat_set: get('nat_set').recommendedBranch,
+}, {
+  L1: 'functions', L3: 'functions', L15: 'numbers',
+  journey_eta_fun: 'numbers', journey_ind_nat: 'logic', R1: 'dependent', L21: 'identity',
+  nat_set: undefined,
+}, 'Every series ends with a forward branch link');
 
 const exposedLevels = levels.filter(item => item.series);
 assert.equal(exposedLevels.length, 60, 'The reference-solution sweep covers all 60 exposed levels');
 assert(exposedLevels.some(item => item.series === 'identity' && item.id === 'nat_set'), 'The reference-solution sweep includes the identity series');
+const LEVELS_ZH_CN = require('../src/i18n/locales/levels.zh-CN.js');
 for (const level of exposedLevels) {
   const result = M.checkLevel(level, level.solution);
   assert(result.ok, level.id + ': ' + (result.error?.message || 'incomplete reference solution'));
   assert(level.titleZh, 'Missing Chinese display title: ' + level.id);
   assert(Number.isInteger(level.seriesOrder));
+  const localized = LEVELS_ZH_CN[level.id];
+  assert(localized, 'Missing Chinese locale entry: ' + level.id);
+  assert(Array.isArray(level.hints) && level.hints.length >= 2, 'Expected at least two English hints: ' + level.id);
+  assert(level.hints.every(hint => typeof hint === 'string' && hint.trim().length > 0), 'Empty English hint: ' + level.id);
+  assert(Array.isArray(localized.hints), 'Missing Chinese hints: ' + level.id);
+  assert.equal(localized.hints.length, level.hints.length, 'Chinese hint count mismatch: ' + level.id);
+  assert(localized.hints.every(hint => typeof hint === 'string' && hint.trim().length > 0), 'Empty Chinese hint: ' + level.id);
 }
 
 const key = (term, input) => {
   if (input === 'BODY') return ['pi', 'sigma'].includes(term.t) ? 'cod' : 'body';
-  return { F: 'f', A: 'a' }[input];
+  if (input === 'DOM') return 'dom';
+  return { F: 'f', A: 'a', B: 'b', TY: 'ty', L: 'l', R: 'r', N: 'n', P: 'p',
+    E: 'e', X: 'x', Y: 'y', TERM: 'term', TYPE: 'ty' }[input];
 };
 function holeAt(term, path) {
   if (!path.length) return M.Hole('journey-step');

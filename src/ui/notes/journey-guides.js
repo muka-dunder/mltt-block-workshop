@@ -69,18 +69,22 @@ Pay attention to the order: which block is the machine, and which is its input?`
   L7: {
     'zh-CN': `一句话：B : A → Type 是关于 A 的类型族；f a 把 a 代入 B，结果类型是 B a。
 
+（小提示：这一课是依赖类型（Dependent Types）的第一课；如果你对“把函数应用到参数”“推断函数类型”还不太熟，可以先做函数工坊的 L2–L6，这一课只额外需要把同样的应用用于依赖函数和类型族。）
+
 咦？有没有发现这一关的判断卡反过来了？以前都是冒号右边写好类型、左边留空让你造项；这回冒号左边的项 f a 已经锁好了，空槽跑到了冒号右边！现在请你扮演一小会儿“类型检查器”——推断出 f a 究竟是什么类型。
 
-这关还将带你见识类型论最强大的超能力——“依赖类型（Dependent Types）”。看看条件区里的两个新搭档：
+作为依赖类型的第一课，这一课带你见识类型论最强大的超能力——“依赖类型（Dependent Types）”。看看条件区里的两个新搭档：
 1. B : A → Type 0 —— 它也是一台函数机器，只不过输入一个 A 之后，吐出来的不是普通物品，而是一个“类型”！所以我们叫它“类型族（Type Family）”，就像一台按订单定制分类标签的小机器。
 2. f : Π x : A. B x —— 注意看箭头右边写着 B x，里面用到了输入参数的名字 x！这说明 f 是一台“依赖函数”：你传入不同的具体参数，它返回的结果类型也会跟着把 x 替换成那个参数！
 
 现在左边的项 f a 已经把具体参数 a 喂给了 f。想一想：结果类型 B x 里的 x 会被谁顶替？另外要注意，单独的 B 只是一台还没吃参数的“类型族机器”，要想得到具体类型，别忘了应用积木同样可以把“类型族”和“它的参数”组合起来哦！`,
     en: `In one line: B : A → Type is a type family over A; f a substitutes a into B, so its type is B a.
 
+(Friendly note: this lesson opens Dependent types; if applying functions or inferring function types is still new, try Function workshop lessons L2–L6 first—this lesson only adds dependent application on top of that.)
+
 Notice how the judgment card has flipped! In earlier puzzles, the type on the right of “:” was fixed and you built a term on the left. Here, the term f a on the left is already locked in place, while the empty slot sits on the right—your turn to play type checker and infer the type of f a!
 
-This level introduces the superpower of MLTT: “Dependent Types”. Look at the two declarations in the context:
+As the first lesson in Dependent types, this level introduces the superpower of MLTT: “Dependent Types”. Look at the two declarations in the context:
 1. B : A → Type 0 — a function whose return value is itself a type! We call B a “type family”: give it an input of type A, and it produces a custom type for that input.
 2. f : Π x : A. B x — notice how the result type B x mentions the input variable x! That makes f a “dependent function”: whatever concrete argument you pass into f gets substituted for x in its return type.
 
@@ -267,14 +271,18 @@ Look at the helper card suc_cong on the canvas: give it two numbers and a proof 
 Look at Γ: which item is that exact relay baton? Once you pass, try right-clicking add_zero in the card shelf (“View type and construction…”) to see how refl settles 0 and ind_nat chains this exact step across every natural number!`
   },
   L2: {
-    'zh-CN': `欢迎来到函数工坊！先来看看这一关的条件与目标：条件区里已经有了两个类型 A、B，以及一个现成的项 x : A；而下方的目标类型是 B → A——要你建造一台“接收 B、返回 A”的函数机器。
+    'zh-CN': `一句话：目标是 B → A；用 λ 收下 B 类型输入，忽略它并返回外层的 x : A。
+
+欢迎来到函数工坊！先来看看这一关的条件与目标：条件区里已经有了两个类型 A、B，以及一个现成的项 x : A；而下方的目标类型是 B → A——要你建造一台“接收 B、返回 A”的函数机器。
 
 很多同学一看到这里就犯嘀咕：“我收到的输入是 B 类型的，又没有办法把 B 变成 A，这怎么可能造出 A 呢？”其实这里藏着两个非常实用的小秘密：
 1. 作用域是嵌套的：站在 λ 函数体里面时，你既看得到 λ 自己刚刚接收的新参数（内层），也依然看得到顶部条件区里早就准备好的 x（外层）！
 2. 函数不是非得“用掉”它的输入：一台机器完全有权收下你投进去的 B 类型参数，然后置之不理，直接把外层现成的 A 交出来。
 
 动手时先根据目标确定外层 λ 的输入类型是什么、输出类型又是什么；挑选变量时永远看“类型是否匹配”，别被刚刚新起的名字带偏啦。`,
-    en: `Welcome to the Function Workshop! Look at what you have and what you need: the context gives types A and B along with a term x : A, while the goal B → A asks for a function machine that accepts a B and returns an A.
+    en: `In one line: the goal B → A asks for a machine that accepts a B and returns A; bind the B with λ, ignore it, and return the outer x : A.
+
+Welcome to the Function Workshop! Look at what you have and what you need: the context gives types A and B along with a term x : A, while the goal B → A asks for a function machine that accepts a B and returns an A.
 
 At first glance this feels tricky: “If my machine only receives a B, and I have no way to turn a B into an A, how can I return an A?” Two helpful facts unlock it:
 1. Scopes nest: from inside a λ's body, you can see both the function's own new parameter (inner scope) and the outer declaration x : A from the top context (outer scope)!
@@ -283,14 +291,18 @@ At first glance this feels tricky: “If my machine only receives a B, and I hav
 Always match variables by their types rather than automatically reaching for the newest parameter!`
   },
   L5: {
-    'zh-CN': `如果一台函数机器本来需要两个参数，而我们只给它喂了第一个参数就停下来，会发生什么？来看看本关的条件与目标：条件里有 f : A → B → C 和 x : A，而目标类型写着 B → C！
+    'zh-CN': `一句话：箭头向右结合，f : A → B → C 其实是 A → (B → C)；只喂第一个参数，剩下的就是一台 B → C 的新函数。
+
+如果一台函数机器本来需要两个参数，而我们只给它喂了第一个参数就停下来，会发生什么？来看看本关的条件与目标：条件里有 f : A → B → C 和 x : A，而目标类型写着 B → C！
 
 秘密在于箭头“→”的结合方向——类型论中的箭头是向右结合的，所以 A → B → C 的真实结构其实是 A → (B → C)。换句话说，f 是一台“吃进一个 A 后，就会吐出一台 B → C 新机器”的母机！
 
 很多同学看到目标 B → C 带了个箭头，就会条件反射地去拖 λ 积木自己造函数。但在动手之前先停下来想想：如果你把手头的 x : A 喂给 f，吐出来的成果本身属于什么类型？
 
 这就是编程和类型论中非常有名的“部分应用（Partial Application）”：多参数函数只接收前面一部分参数后，剩下的计算本身就是一台完完整整的新函数！画一下 f 类型被消耗掉第一段后的剩余部分，看看这一关到底需不需要 λ 吧。`,
-    en: `What happens if a function expects two inputs, and you only feed it the first one? Look at the puzzle: you have f : A → B → C and x : A, and the goal is B → C!
+    en: `In one line: arrows group to the right, so f : A → B → C is really A → (B → C); feed it just x : A and the result is already a new function of type B → C.
+
+What happens if a function expects two inputs, and you only feed it the first one? Look at the puzzle: you have f : A → B → C and x : A, and the goal is B → C!
 
 The secret lies in how arrows group: arrows in types associate to the right, so A → B → C really means A → (B → C). In other words, f is a function that takes an A and returns a brand-new function of type B → C!
 
@@ -465,6 +477,17 @@ A small caution: do not put Type 0 into the second slot as if it were an endpoin
   L21: {
     'zh-CN': `一句话：把 p : Id A x y 当作起点证据，沿着 q : Id A y z 做一次等式消去，动机 λw r. Id A x w，就得到 Id A x z。
 
+如何读 ind_=（也就是 J）：它一次接收六个参数
+• A：在哪个类型里比较；
+• a：起点；
+• C：动机，形如 C : Π y. Id A a y → Type 0，告诉 J“从 a 走到任意终点 y、手里拿着路径时，要证明什么”；
+• d：起点证据 d : C a refl（当终点就是 a、路径是 refl 时，动机要求的东西）；
+• b：终点；
+• p：一条从 a 到 b 的路径 p : Id A a b。
+结果 C b p 就是把起点证据 d 沿着路径送到终点 b 后得到的证明。
+
+在本关里，a := y（q 的左端），C := λw r. Id A x w，d := p（题目的 p : Id A x y 正好充当起点证据），b := z，最后的路径参数填 q。注意这里有两个都叫 p 的东西：J 的参数名 p 是“要沿着走的路径”，本关取它为 q；而题目的 p 则放在 d 的位置。
+
 这一课把两条相等证据接起来：已知
 p : Id A x y（x 等于 y）
 q : Id A y z（y 等于 z）
@@ -487,6 +510,17 @@ ind_eq (a := y; C := λw r. Id A x w; d := p; b := z; p := q)
 
 也可以把两条相等看成“两段路”：p 把你从 x 带到 y，q 把你从 y 带到 z；动机就是“我现在在 w，仍然要证明 x = w”。先站在 y（手里有 p），再沿 q 走到 z。`,
     en: `In one line: take p : Id A x y as the base evidence and eliminate q : Id A y z with motive λw r. Id A x w, yielding Id A x z.
+
+How to read ind_= (that is, J): it takes six arguments at once:
+• A: the type in which we are comparing;
+• a: the base point;
+• C: the motive, of the form C : Π y. Id A a y → Type 0, telling J “for any endpoint y and path from a to y, what must I prove?”;
+• d: the base evidence d : C a refl (what the motive asks for when the endpoint is a and the path is refl);
+• b: the endpoint;
+• p: a path p : Id A a b from a to b.
+The result C b p is the proof obtained by carrying the base evidence d along the path to the endpoint b.
+
+In this level, a := y (the left endpoint of q), C := λw r. Id A x w, d := p (the level's p : Id A x y serves as the base evidence), b := z, and the path argument is q. Watch out for the two things named p: J's parameter p is the path to follow—here q—while the level's own p sits in the d slot.
 
 This lesson chains two equality proofs:
 p : Id A x y (x equals y)

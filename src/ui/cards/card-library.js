@@ -143,7 +143,11 @@ export function createCardLibrary({ onChange, inspect, edit, onRemove, requestDe
       this.setOutput(true, null); this.setColour(cardColour());
       this.setTooltip(() => {
         const record = records.find(item => item.id === this.getFieldValue('CARD'));
-        return record?.typeText || '';
+        if (!record) return '';
+        const parts = [record.name];
+        if (record.description) parts.push(record.description);
+        if (record.typeText) parts.push(record.typeText);
+        return parts.join(' · ');
       });
     },
     customContextMenu(options) {

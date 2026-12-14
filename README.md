@@ -49,9 +49,15 @@ to switch between the level's suggested blocks and the complete library; the
 level palette no longer limits what can be constructed.
 In custom mode, drag a **Problem** card from the left library to the desired canvas position, just like other blocks. There are no duplicate add buttons or automatic recentering. Preset mode keeps **Locate problem** to find its existing frozen container.
 
-The workshop panel displays the level introduction, an **+ Note** button, and
-selected-expression type feedback. Symbols and local variables are dragged from
-the left shelf; local references must remain inside their binder's scope.
+The workshop panel displays the series guide line (step, series name, and
+suggested prerequisite/description), the level introduction, a **Hint** button
+that reveals bilingual hints one at a time, an **+ Note** button, and
+selected-expression type feedback. The hint button shows progress (for example,
+`Hint 1/3`) and disables after the last hint; revealed hints survive panel re-renders
+such as **View answer** and custom refresh, and reset when the level or language changes;
+custom mode hides the hint controls and series guide. Hovering a card shows its name, optional description,
+and type in a tooltip. Symbols and local variables are dragged from the
+left shelf; local references must remain inside their binder's scope.
 The panel has no duplicate symbol browser or declaration-creation controls.
 Older shared workspaces containing assumptions, definitions, or axioms remain
 readable and checked; dependency feedback still identifies assumptions used.
@@ -144,7 +150,9 @@ src/
   ui/
     app.js        application shell and level navigation
     style.css     shared application styles
-    workspace/    block library, scope feedback and workspace tools
+    navigation/   series ordering, step guide and level selectors
+    cards/        card library, references, inspection and editing
+    workspace/    hint panel, block shelf, scope feedback and workspace tools
     problems/     preset construction, custom mode and answer switching
     notes/        canvas notes and both sets of lesson explanations
     sharing/      compressed URLs and session sharing
@@ -239,15 +247,15 @@ Six layers of defense:
 
 ## Levels
 
-The selector offers six series: **Journey** (13 lessons), **Function workshop** (7), **Numbers & induction** (5), **Dependent types** (8), **Logic workshop** (14), and **Identity & equivalence** (13). Series remember their last lesson; previous/next stay within the current series. The win screen’s **Explore** link and the header series selector move to related series, and workshop lessons offer **Return to journey**.
+The selector offers six series in recommended order, with step numbers in the option labels: **Journey** (12 lessons, step 1), **Function workshop** (7, step 2), **Numbers & induction** (5, step 3), **Logic workshop** (14, step 4), **Dependent types** (9, step 5), and **Identity & equivalence** (13, step 6). The workshop panel shows a guide line with the current step, series name, and a short description/prerequisite recommendation (for example, Dependent types after Journey, Numbers & Logic; Identity & equivalence as the capstone after Dependent types). When prerequisite series have not yet been visited, the line is prefixed with `⚠ 建议先完成：…` / `⚠ Recommended after: …` (Function workshop, Numbers & induction, and Logic workshop require Journey; Dependent types requires Journey, Numbers & induction, and Logic workshop; Identity & equivalence requires Dependent types). The guidance remains informational: any series can be opened at any time, with no hard gating. Series remember their last lesson; previous/next stay within the current series. The **Explore** links in the workshop panel and win screen follow the recommended path: L1 and L3 point to Function workshop; L15 and journey_eta_fun to Numbers & induction; journey_ind_nat to Logic workshop; R1 to Dependent types; and L21 to Identity & equivalence. The header series selector moves between series, and workshop lessons offer **Return to journey**.
 
-The Journey is the spine: variables, functions, β-computation, dependent application, unit introduction and elimination/computation, empty elimination, products and dependent pairs, Sigma elimination, and the introduction of equality. The other series continue from there. **Function workshop** covers scope, nested application, currying and partial application, type inference, composition, and η. **Numbers & induction** covers natural numbers, recursion, δ-computation, the induction step, and the raw `ind_nat` eliminator (proving `Id ℕ (add n 0) n`). The selector also links to the external **Natural Number Game ↗ / 自然数游戏 ↗** at `https://adam.math.hhu.de/g/leanprover-community/nng4`; it opens in a new tab, does not change the current level, and is not a level series. **Dependent types** covers type families, Π construction, polymorphic identity, raw `ind_sigma`, universes, types-as-terms, transport, and transitivity with J. **Logic workshop** covers implication, conjunction, truth, falsehood, negation, triple negation, and the R0/R1 inference cards. **Identity & equivalence** is the capstone after Dependent types and Logic workshop: it covers path symmetry, transitivity, and congruence; the there-and-back path lemma; contractible-to-proposition and proposition-to-contractible; paths in contractible types; product-with-unit, product-swap, and curry equivalences; and the proposition-to-set and Nat-sethood targets, with Nat sethood proved via `eqb`, `code`, and `encode`/`decode`.
+The Journey is the spine: variables, functions, β-computation, unit introduction and elimination/computation, empty elimination, products and dependent pairs, Sigma elimination, and the introduction of equality. The other series continue from there along the recommended path **Journey** → **Function workshop** → **Numbers & induction** → **Logic workshop** → **Dependent types** → **Identity & equivalence**. **Function workshop** covers scope, nested application, currying and partial application, type inference, composition, and η. **Numbers & induction** covers natural numbers, recursion, δ-computation, the induction step, and the raw `ind_nat` eliminator (proving `Id ℕ (add n 0) n`). The selector also links to the external **Natural Number Game ↗ / 自然数游戏 ↗** at `https://adam.math.hhu.de/g/leanprover-community/nng4`; it opens in a new tab, does not change the current level, and is not a level series. **Logic workshop** covers implication, conjunction, truth, falsehood, negation, triple negation, and the R0/R1 inference cards. **Dependent types** starts with dependent application (`L7`) and covers type families, Π construction, polymorphic identity, raw `ind_sigma`, universes, types-as-terms, transport, and transitivity with J. **Identity & equivalence** is the capstone intended after Dependent types: it covers path symmetry, transitivity, and congruence; the there-and-back path lemma; proposition-to-contractible and contractible-to-proposition; advanced paths in contractible types; propositions are sets; product-swap, curry, and product-with-unit equivalences; then the advanced code family for natural number equality and the Nat-sethood final challenge, proved via `eqb`, `code`, and `encode`/`decode`.
 
 The Identity & equivalence cards define `isContr A` as `Σ a : A. Π x : A. Id A a x`, `isProp A` as `Π x y : A. Id A x y`, and `isSet A` as `Π x y : A. isProp (Id A x y)`. The series defines an equivalence as a quasi-inverse: a function, an inverse, and two pointwise homotopies.
 
-All 60 exposed lessons include separate bilingual problem guides and solution walkthroughs. Their canvases use the same editable blocks as the custom canvas; the only exception is the preset equation card used by the computation lessons, which custom mode does not offer. Internal IDs remain stable for sharing. The catalog has 64 level objects: 60 exposed and four hidden. L10 and L18 are older lessons; `logic_double_neg` and `logic_and_curry` are hidden duplicate drafts. These four are not listed in any series but remain loadable by direct URL; the “Earlier levels” entry appears when one is open. The table below lists the historical L0-L22 IDs for reference; R0 and R1 remain the stable inference-card IDs. The Identity & equivalence series instead uses these descriptive IDs in series order: `id_sym`, `id_trans`, `id_cong`, `id_sym_trans`, `contr_prop`, `prop_contr`, `contr_path`, `prop_set`, `prod_unit`, `swap_equiv`, `curry_equiv`, `nat_code_prop`, and `nat_set`. Curated lessons also use descriptive IDs: `L12` (product introduction) and `journey_pair` (dependent pairs) are distinct lessons. Several historical IDs now appear in the workshops—L14, L16, L20, and L21 in Dependent types, and L22, R0, and R1 in Logic workshop.
+All 60 exposed lessons include bilingual progressive hints, separate bilingual problem guides, and solution walkthroughs. Their canvases use the same editable blocks as the custom canvas; the only exception is the preset equation card used by the computation lessons, which custom mode does not offer. Internal IDs remain stable for sharing. The catalog has 64 level objects: 60 exposed and four hidden. L10 and L18 are older lessons; `logic_double_neg` and `logic_and_curry` are hidden duplicate drafts. These four are not listed in any series but remain loadable by direct URL; the “Earlier levels” entry appears when one is open. The table below lists the historical L0-L22 IDs for reference; R0 and R1 remain the stable inference-card IDs. The Identity & equivalence series instead uses these descriptive IDs in series order: `id_sym`, `id_trans`, `id_cong`, `id_sym_trans`, `prop_contr`, `contr_prop`, `contr_path`, `prop_set`, `swap_equiv`, `curry_equiv`, `prod_unit`, `nat_code_prop`, and `nat_set`. `contr_path` and `nat_code_prop` are labeled `(advanced)` / `（进阶）`, and `nat_set` is labeled `(final challenge)` / `（最终挑战）`. Those advanced and final-challenge levels ship partial scaffolds (`scaffoldPaths`) that pre-fill their outer structure while leaving key slots for the player to complete. Curated lessons also use descriptive IDs: `L12` (product introduction) and `journey_pair` (dependent pairs) are distinct lessons. Several historical IDs now appear in the workshops—L7, L14, L16, L20, and L21 in Dependent types, and L22, R0, and R1 in Logic workshop.
 
-On small screens settings fold into a menu, and the workshop panel starts collapsed to preserve canvas space. Phones use a Blocks drawer; the shelf stays expanded on wider screens. Run `npm run test:journey:ui` for lesson, navigation and responsive checks.
+On small screens settings fold into a menu, and the workshop panel starts collapsed to preserve canvas space. Phones use a Blocks drawer; the shelf stays expanded on wider screens. Run `npm run test:journey:ui` for lesson, navigation, series-guide, hint, and responsive checks.
 
 R0 (“Your first inference”) starts with an inference card inside the submission
 entry. Fill its premise slots with `f` and `x`, choose `Π-elim` beside the line,
@@ -290,7 +298,7 @@ Run `node test/contexts.js`, `node tools/browser/context-freeze-test.js`, and `n
 | 21 | `Id A x z` (transitivity) | two Js |
 | 22 | `not not not P -> not P` (triple negation) | negation as `P -> 0` |
 
-Levels provide direct checking and series navigation, with no star ratings or hint controls.
+Levels provide direct checking and series navigation, with no star ratings. In the workshop panel, **Hint** reveals one progressive hint at a time, shows progress such as `Hint 1/3`, and becomes disabled after the final hint; custom mode hides the hint controls.
 
 ## Tests
 

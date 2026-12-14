@@ -25,6 +25,8 @@ export const IDENTITY_ANSWERS = {
   id_trans: {
     'zh-CN': `一句话：答案是 J A y (λw r. Id A x w) p z q；起点在 y，起点证据是 p，终点 z 就得到 x = z。
 
+如果你已经做过“传递性（BOSS: transitivity）”那一关，这里就是把同一个证明作为路径代数的第二步再走一遍：对 q 做 J，动机 λw r. Id A x w，起点证据 p；这次重点看动机和起点证据如何配合。
+
 1. 目标 Id A x z；两条路径 p : x = y、q : y = z 共享中点 y。
 2. 选择消去 q：它的起点是 y，而 p 的终点正是 y，p 可以直接当起点证据。
 3. 起点 a := y。
@@ -36,6 +38,8 @@ export const IDENTITY_ANSWERS = {
 9. 为什么消去 q 而不是 p：消去 p 时起点 x 处需要的正是目标 x = z 本身，没有独立的起点证据；q 的起点 y 处则有 p 可用。
 10. 这与“传递性（BOSS: transitivity）”卡片内部的构造一致；这里把它拆成原始 J，看清动机和起点证据如何配合。`,
     en: `In one line: the answer is J A y (λw r. Id A x w) p z q; the base point is y, the base evidence is p, and the endpoint z yields x = z.
+
+If you have already done the “BOSS: transitivity” level, this walks the same proof once more as the second step of the path algebra: eliminate q with J, motive λw r. Id A x w, base evidence p; this time focus on how the motive and base evidence cooperate.
 
 1. The goal is Id A x z; the paths p : x = y and q : y = z share the midpoint y.
 2. Choose to eliminate q: it starts at y, and p ends at y, so p can serve directly as the base evidence.
@@ -104,7 +108,7 @@ export const IDENTITY_ANSWERS = {
 7. 终点 b := x、路径 s x：C x (s x) = Id A x y。
 8. 完整项：λx y. J A a (λw q. Id A w y) (s y) x (s x)。
 9. 为什么动机是 w = y：J 用终点 x 替换 w；写成常量 a = y 终点仍是 a = y，写成 a = w 终点给出 a = x，都到不了 x = y。
-10. 整个证明只有一个 J（target 1）：y 固定作右端，s y 提供起点证据，J 只负责把左端的 a 换成 x。`,
+10. 这正是本关的核心：整个证明只有一个 J。y 固定作右端，s y 提供起点证据，J 只负责把左端的 a 换成 x。`,
     en: `In one line: the answer is λx y. J A a (λw q. Id A w y) (s y) x (s x), where a := fst c and s := snd c; a single J carries the center's path to x.
 
 1. The goal is isProp A = Π x y. Id A x y; c : isContr A = Σ a. Π x. a = x.
@@ -116,7 +120,7 @@ export const IDENTITY_ANSWERS = {
 7. Endpoint b := x and path s x: C x (s x) = Id A x y.
 8. Full term: λx y. J A a (λw q. Id A w y) (s y) x (s x).
 9. Why the motive is w = y: J replaces w by the endpoint x. The constant a = y leaves a = y at the endpoint, while a = w gives a = x; neither reaches x = y.
-10. The whole proof has a single J (target 1): y is fixed as the right endpoint, s y supplies the base evidence, and J only replaces the left side a by x.`
+10. That is the core of this lesson: the whole proof has a single J. y is fixed as the right endpoint, s y supplies the base evidence, and J only replaces the left side a by x.`
   },
   prop_contr: {
     'zh-CN': `一句话：答案是 pair a (λx. H a x)；中心就是给定的 a，收缩是命题假设 H 给出的 a = x。
@@ -179,7 +183,7 @@ export const IDENTITY_ANSWERS = {
 6. 完整项：λx y. isProp_of_isContr (Id A x y) (isContr_path A (isContr_of_isProp A H x) x y)。
 7. 为什么能说明“命题是集合”：命题里任意两点相等，所以 A 以 x 为中心可缩；可缩类型的路径空间可缩；可缩类型是命题。于是任意两点间的路径类型是命题，即任意两条路径相等。
 8. 方向不要反：命题 → 集合成立；集合 → 命题不成立（ℕ 是集合但有不同的点）。
-9. 这一关的证明项里没有显式的 J，但卡片内部有两个：isContr_path 一个、isProp_of_isContr 一个，正好对应 target 2；isContr_of_isProp 只是配对。`,
+9. 这一关的证明项里没有显式的 J，但卡片内部有两个：isContr_path 一个、isProp_of_isContr 一个——这正是本关的核心。isContr_of_isProp 只是配对。`,
     en: `In one line: the answer is λx y. isProp_of_isContr (Id A x y) (isContr_path A (isContr_of_isProp A H x) x y); the three-card chain proves that x = y is a proposition.
 
 1. The goal is isSet A = Π x y. isProp (Id A x y).
@@ -190,7 +194,7 @@ export const IDENTITY_ANSWERS = {
 6. Full term: λx y. isProp_of_isContr (Id A x y) (isContr_path A (isContr_of_isProp A H x) x y).
 7. Why this shows “propositions are sets”: in a proposition any two points are equal, so A is contractible with center x; path spaces of a contractible type are contractible; and a contractible type is a proposition. Hence the path type between any two points is a proposition, so any two paths are equal.
 8. Do not reverse the direction: proposition → set holds; set → proposition fails (ℕ is a set but has distinct points).
-9. The proof term has no explicit J, but two Js are hidden in the cards: one in isContr_path and one in isProp_of_isContr, matching target 2; isContr_of_isProp is only a pair.`
+9. The proof term has no explicit J, but two Js are hidden in the cards: one in isContr_path and one in isProp_of_isContr—that is the core of this lesson. isContr_of_isProp is only a pair.`
   },
   prod_unit: {
     'zh-CN': `一句话：答案是 pair fst (pair (λa. (a,★)) (pair h1 h2))，其中 h2 := λa. refl，h1 用 ind_sigma、unit_contr 和 cong 构造。
@@ -306,7 +310,7 @@ export const IDENTITY_ANSWERS = {
 6. 完整项：λx y p q. 上述链条。
 7. 为什么这能证明集合性：code_prop 说编码类型至多一个元素，所以 p、q 的编码相同；decode 是函数，保持相等；decode_encode 又把 decode(encode p) 认回 p、decode(encode q) 认回 q。于是任意两条路径相等。
 8. 这不是 Hedberg：没有用可判定相等去造常值端映射，也没有截断、K、证明无关性或 funext；用的是 code 家族和 encode/decode 的截面—收缩对。
-9. 所用消去子只有 J、natrec 和 absurd，全部在检查器能力范围内；展开后正好是三个 J：encode 一个，decode_encode 外层一个、对角线后继步一个（target 3）。ℕ 的集合性是被证明的，不是被假设的。`,
+9. 所用消去子只有 J、natrec 和 absurd，全部在检查器能力范围内。这正是本关的核心：展开后正好是三个 J：encode 一个，decode_encode 外层一个、对角线后继步一个。ℕ 的集合性是被证明的，不是被假设的。`,
     en: `In one line: the answer is λx y p q. trans (sym (decode_encode p)) (trans (cong (λc. decode x y c) (code_prop x y (encode p) (encode q))) (decode_encode q)); the three-step chain links both p and q to decode (encode ·).
 
 1. The goal is isSet ℕ = Π x y. isProp (Id ℕ x y), i.e. prove p = q for p, q : Id ℕ x y.
@@ -322,6 +326,6 @@ export const IDENTITY_ANSWERS = {
 6. Full term: λx y p q. the chain above.
 7. Why this proves sethood: code_prop says the code type has at most one element, so p and q have the same code; decode is a function and preserves equality; decode_encode identifies decode(encode p) with p and decode(encode q) with q. Hence any two paths are equal.
 8. This is not Hedberg: it does not use decidable equality to build a constant endomap, and it uses no truncation, K, proof irrelevance, or funext; it uses the code family and the section–retraction pair encode/decode.
-9. The only eliminators used are J, natrec, and absurd, all within the checker's capabilities; expanded, the proof contains exactly three Js: one in encode, one in the outer J of decode_encode, and one in its diagonal successor step (target 3). Sethood of ℕ is proved, not assumed.`
+9. The only eliminators used are J, natrec, and absurd, all within the checker's capabilities. That is the core of this lesson: expanded, the proof contains exactly three Js—one in encode, one in the outer J of decode_encode, and one in its diagonal successor step. Sethood of ℕ is proved, not assumed.`
   },
 };

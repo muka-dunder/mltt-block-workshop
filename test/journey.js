@@ -34,14 +34,17 @@ const expectedSeries = {
   logic: ['logic_keep_first', 'logic_keep_second', 'logic_modus_ponens', 'logic_syllogism', 'logic_and_intro',
     'logic_and_elim_left', 'logic_and_elim_right', 'logic_true_intro', 'logic_false_elim',
     'logic_contradiction', 'logic_contrapositive', 'L22', 'R0', 'R1'],
+  identity: ['id_sym', 'id_trans', 'id_cong', 'id_sym_trans', 'contr_prop', 'prop_contr', 'contr_path',
+    'prop_set', 'prod_unit', 'swap_equiv', 'curry_equiv', 'nat_code_prop', 'nat_set'],
 };
 for (const [name, ids] of Object.entries(expectedSeries)) {
   assert.deepEqual(series(name).map(level => level.id), ids, name + ' series order');
 }
 assert.deepEqual(Object.fromEntries(Object.keys(expectedSeries).map(name => [name, series(name).length])),
-  { journey: 13, functions: 7, numbers: 5, dependent: 8, logic: 14 }, 'Series sizes');
-assert.equal(levels.length, 51, '51 total level objects');
-assert.equal(levels.filter(level => level.series).length, 47, '47 exposed levels across the five curated series');
+  { journey: 13, functions: 7, numbers: 5, dependent: 8, logic: 14, identity: 13 }, 'Series sizes');
+assert.equal(levels.length, 64, '64 total level objects');
+assert.equal(levels.filter(level => level.series).length, 60, '60 exposed levels across the six curated series');
+assert.deepEqual(levels.slice(25, 38).map(level => level.id), expectedSeries.identity, 'Identity levels occupy the stable 25-37 block');
 assert.equal(new Set(levels.map(level => level.id)).size, levels.length);
 assert.deepEqual(levels.slice(0, 23).map(level => level.id), Array.from({ length: 23 }, (_, i) => 'L' + i), 'Existing indexed references remain stable');
 assert.deepEqual(levels.slice(23, 25).map(level => level.id), ['R0', 'R1']);
@@ -62,7 +65,8 @@ assert.deepEqual({
 'Every series ends with a forward branch link');
 
 const exposedLevels = levels.filter(item => item.series);
-assert.equal(exposedLevels.length, 47, 'The reference-solution sweep covers all 47 exposed levels');
+assert.equal(exposedLevels.length, 60, 'The reference-solution sweep covers all 60 exposed levels');
+assert(exposedLevels.some(item => item.series === 'identity' && item.id === 'nat_set'), 'The reference-solution sweep includes the identity series');
 for (const level of exposedLevels) {
   const result = M.checkLevel(level, level.solution);
   assert(result.ok, level.id + ': ' + (result.error?.message || 'incomplete reference solution'));
@@ -109,4 +113,4 @@ assert(!M.checkLevel(rawInduction, M.REFL).ok, 'refl cannot prove add n 0 = n fo
 assert(!M.checkLevel(rawInduction, M.ZERO).ok, 'The numeral 0 alone does not inhabit the equality goal');
 const noSucCong = { ...rawInduction.solution, a: M.Lam('k', M.Lam('ih', M.Var(0), null), null) };
 assert(!M.checkLevel(rawInduction, noSucCong).ok, 'The induction step must apply suc_cong instead of returning ih unchanged');
-console.log('PASS: five curated series in the approved order, stable legacy IDs, scoped scaffolds, reference computation and wrong-answer rejection');
+console.log('PASS: six curated series in the approved order, stable legacy IDs, scoped scaffolds, reference computation and wrong-answer rejection');

@@ -27,9 +27,11 @@ async function start() {
   await import('./core/block-checking.js');
   await import('./core/mltt.js');
   await import('./core/preset-cards.js');
+  await import('./core/identity-cards.js');
   await import('./levels/foundations.js');
   await import('./levels/advanced.js');
   await import('./levels/proofs.js');
+  await import('./levels/identity.js');
   await import('./levels/journey.js');
   await import('./levels/index.js');
   await import('./blockly/palette.js');

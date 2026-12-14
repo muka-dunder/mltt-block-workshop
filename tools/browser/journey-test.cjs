@@ -21,7 +21,7 @@ const { chromium } = require('playwright');
     await chooseLanguage(page, 'zh-CN');
     assert.equal(await page.locator('#seriesSelect option[value="coming-soon"]').textContent(), '更多内容制作中');
     assert(await page.locator('#seriesSelect option[value="coming-soon"]').isDisabled());
-    for (const [series, count] of [['journey', 13], ['functions', 7], ['dependent', 8], ['numbers', 5], ['logic', 14]]) {
+    for (const [series, count] of [['journey', 13], ['functions', 7], ['dependent', 8], ['numbers', 5], ['logic', 14], ['identity', 13]]) {
       await page.selectOption('#seriesSelect', series);
       const options = await page.locator('#levelSelect option').evaluateAll(items => items.map(item => ({ value: item.value, text: item.textContent })));
       assert.equal(options.length, count);
@@ -76,6 +76,52 @@ const { chromium } = require('playwright');
       }
       assert(await page.locator('#nextBtn2').isDisabled(), 'End of series does not wrap');
     }
+    // The external natural-number-game entry stays a selectable link: it opens
+    // the exact destination in a new tab without moving the current lesson,
+    // then snaps the selector back to that lesson's series.
+    const NNG4_URL = 'https://adam.math.hhu.de/g/leanprover-community/nng4';
+    const nng4Option = page.locator('#seriesSelect option[value="nng4"]');
+    assert.equal(await nng4Option.count(), 1, 'The natural-number-game link is listed');
+    assert.equal(await nng4Option.textContent(), '自然数游戏 ↗');
+    assert.equal(await nng4Option.isDisabled(), false, 'The external link stays selectable');
+    await chooseLanguage(page, 'en');
+    assert.equal(await nng4Option.textContent(), 'Natural Number Game ↗');
+    await chooseLanguage(page, 'zh-CN');
+    // The previous level load writes the URL asynchronously; let it settle so
+    // the comparison below measures only the external-link action.
+    await page.waitForFunction(() => new URLSearchParams(location.search).get('level') === __mltt.state.level.id);
+    const beforeExternal = await page.evaluate(() => ({
+      id: __mltt.state.level.id, index: __mltt.state.index,
+      level: document.querySelector('#levelSelect').value, series: document.querySelector('#seriesSelect').value,
+      search: location.search,
+    }));
+    const popupPromise = page.context().waitForEvent('page', { timeout: 3000 }).catch(() => null);
+    await page.selectOption('#seriesSelect', 'nng4');
+    const popup = await popupPromise;
+    let requested = null;
+    if (popup) {
+      await popup.waitForURL(NNG4_URL, { timeout: 5000 }).catch(() => {});
+      requested = popup.url();
+      await popup.close();
+    }
+    if (requested !== NNG4_URL) {
+      // Popup blocking or an offline sandbox can swallow window.open. Record
+      // the requested destination instead, then still require the snap-back.
+      await page.evaluate(() => {
+        window.__externalOpen = null; window.__originalOpen = window.open;
+        window.open = url => { window.__externalOpen = url; return null; };
+      });
+      await page.selectOption('#seriesSelect', 'nng4');
+      requested = await page.evaluate(() => window.__externalOpen);
+      await page.evaluate(() => { if (window.__originalOpen) window.open = window.__originalOpen; });
+    }
+    assert.equal(requested, NNG4_URL, 'The external link targets the natural-number game');
+    const afterExternal = await page.evaluate(() => ({
+      id: __mltt.state.level.id, index: __mltt.state.index,
+      level: document.querySelector('#levelSelect').value, series: document.querySelector('#seriesSelect').value,
+      search: location.search,
+    }));
+    assert.deepEqual(afterExternal, beforeExternal, 'Opening the external link leaves the lesson untouched and snaps the selector back');
     await page.selectOption('#seriesSelect', 'journey');
     const remembered = await page.inputValue('#levelSelect');
     await page.selectOption('#seriesSelect', 'functions');

@@ -325,6 +325,21 @@
       ['L22', 'Triple negation', '三重否定'],
       ['R0', 'Your first inference', '你的第一张推导'],
       ['R1', 'Judgments inside a rule', '规则里的判断']],
+    identity: [
+      ['id_sym', 'Turn a path around', '反向相等'],
+      ['id_trans', 'Glue two paths', '拼接相等'],
+      ['id_cong', 'Functions carry paths', '函数传递相等'],
+      ['id_sym_trans', 'A path there and back', '一去一回'],
+      ['contr_prop', 'Contractible types are propositions', '可缩类型是命题'],
+      ['prop_contr', 'A point makes a proposition contractible', '命题加点即可缩'],
+      ['contr_path', 'Paths in a contractible type', '可缩类型的相等'],
+      ['prop_set', 'Propositions are sets', '命题是集合'],
+      ['prod_unit', 'A × 1 is A', '乘积与单元'],
+      ['swap_equiv', 'Swap a product', '交换乘积'],
+      ['curry_equiv', 'Curry an argument order', '柯里化等价'],
+      ['nat_code_prop', 'A code for natural number equality', '自然数相等的编码'],
+      ['nat_set', 'Nat is a set', '自然数是集合'],
+    ],
   };
   const all = [...existing, ...added], byId = new Map(all.map(level => [level.id, level]));
   for (const [series, entries] of Object.entries(catalog)) entries.forEach(([id, title, titleZh], seriesOrder) => {

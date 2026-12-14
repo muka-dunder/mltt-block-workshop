@@ -169,13 +169,13 @@ import { createCardEditor } from './cards/card-editor.js';
 
   function renderBranchLinks() {
     const zh = window.I18N.locale === 'zh-CN', level = state.level;
-    const names = { functions: zh ? '函数工坊' : 'Function workshop', dependent: zh ? '依赖类型' : 'Dependent types', logic: zh ? '逻辑工坊' : 'Logic workshop', numbers: zh ? '数字与归纳' : 'Numbers & induction' };
+    const names = { functions: zh ? '函数工坊' : 'Function workshop', dependent: zh ? '依赖类型' : 'Dependent types', logic: zh ? '逻辑工坊' : 'Logic workshop', numbers: zh ? '数字与归纳' : 'Numbers & induction', identity: zh ? '同一性与等价' : 'Identity & equivalence' };
     for (const id of ['branchBtn', 'winBranchBtn']) {
       const button = $('#' + id), branch = level.recommendedBranch;
       button.hidden = state.mode === 'custom' || !names[branch];
       button.textContent = (zh ? '深入：' : 'Explore: ') + (names[branch] || '');
     }
-    $('#returnJourneyBtn').hidden = state.mode === 'custom' || !['functions', 'dependent', 'logic', 'numbers'].includes(level.series);
+    $('#returnJourneyBtn').hidden = state.mode === 'custom' || !['functions', 'dependent', 'logic', 'numbers', 'identity'].includes(level.series);
     $('#returnJourneyBtn').textContent = zh ? '返回主线' : 'Return to journey';
   }
 

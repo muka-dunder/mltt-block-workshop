@@ -1,11 +1,14 @@
 import { versionedStorageKey } from '../version.js';
 
+const NNG4_URL = 'https://adam.math.hhu.de/g/leanprover-community/nng4';
+
 const SERIES = {
   journey: ['主线旅程', 'Journey'],
   functions: ['函数工坊', 'Function workshop'],
   dependent: ['依赖类型', 'Dependent types'],
   numbers: ['数字与归纳', 'Numbers & induction'],
   logic: ['逻辑工坊', 'Logic workshop'],
+  identity: ['同一性与等价', 'Identity & equivalence'],
 };
 
 /** Selection uses stable global indices; each series remembers its own last level. */
@@ -52,6 +55,7 @@ export function createSeriesNavigation({ getLevels, getIndex, loadLevel }) {
     seriesSelect.replaceChildren(...Object.entries(SERIES).map(([key, names]) => option(key, words(...names))));
     if (series === 'legacy') seriesSelect.append(option('legacy', words('原有关卡', 'Earlier levels'), true));
     seriesSelect.append(option('coming-soon', words('更多内容制作中', 'More coming soon'), true));
+    seriesSelect.append(option('nng4', words('自然数游戏 ↗', 'Natural Number Game ↗')));
     seriesSelect.value = series;
     seriesSelect.setAttribute('aria-label', words('选择系列', 'Select series'));
     seriesSelect.title = seriesSelect.selectedOptions[0]?.textContent || '';
@@ -74,6 +78,13 @@ export function createSeriesNavigation({ getLevels, getIndex, loadLevel }) {
   function setCustom(active) { custom = !!active; refresh(); }
   function init() {
     seriesSelect.addEventListener('change', () => {
+      if (seriesSelect.value === 'nng4') {
+        // External practice site: open it in a new tab, then snap the selector
+        // back to the current level's series so no level changes.
+        window.open(NNG4_URL, '_blank', 'noopener');
+        seriesSelect.value = seriesOf(getLevels()[getIndex()]);
+        return;
+      }
       if (!SERIES[seriesSelect.value] || custom) return;
       const list = members(seriesSelect.value);
       const target = list.find(item => item.level.id === remembered[seriesSelect.value]) || list[0];

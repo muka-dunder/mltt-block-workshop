@@ -4,9 +4,11 @@ import { TUTORIALS as LEGACY_TUTORIALS } from './tutorials.js';
 import { ANSWER_TUTORIALS as LEGACY_ANSWERS } from './answer-tutorials.js';
 import { JOURNEY_GUIDES } from './journey-guides.js';
 import { JOURNEY_ANSWERS } from './journey-answers.js';
+import { IDENTITY_GUIDES } from './identity-guides.js';
+import { IDENTITY_ANSWERS } from './identity-answers.js';
 import { CONCISE_GUIDES, CONCISE_ANSWERS } from './concise-guides.js';
-const TUTORIALS = { ...LEGACY_TUTORIALS, ...JOURNEY_GUIDES, ...CONCISE_GUIDES };
-const ANSWER_TUTORIALS = { ...LEGACY_ANSWERS, ...JOURNEY_ANSWERS, ...CONCISE_ANSWERS };
+const TUTORIALS = { ...LEGACY_TUTORIALS, ...JOURNEY_GUIDES, ...IDENTITY_GUIDES, ...CONCISE_GUIDES };
+const ANSWER_TUTORIALS = { ...LEGACY_ANSWERS, ...JOURNEY_ANSWERS, ...IDENTITY_ANSWERS, ...CONCISE_ANSWERS };
 
 const WORDS = {
   'zh-CN': { note: '注释', tutorial: '题目解说', answerTutorial: '解题思路', placeholder: '写下解释、想法或公式，例如 λx. x', collapse: '折叠', expand: '展开', remove: '删除注释', attach: '附着到选中的积木', detach: '解除附着', restore: '恢复原位', close: '关闭解说', attached: '跟随积木', free: '自由摆放', noSelection: '先选中一个积木，再点击附着。' },

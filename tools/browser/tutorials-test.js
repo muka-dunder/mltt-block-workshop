@@ -14,10 +14,11 @@ const PLACEHOLDER = /TODO|TBD|FIXME|coming soon|lorem ipsum|待补|暂无|占位
   const { createServer } = await import('vite');
   const notesDir = path.resolve(__dirname, '../../src/ui/notes');
   const load = name => import(pathToFileURL(path.join(notesDir, name)).href);
-  const [{ TUTORIALS }, { ANSWER_TUTORIALS }, { JOURNEY_GUIDES }, { JOURNEY_ANSWERS }, { CONCISE_GUIDES, CONCISE_ANSWERS }] =
-    await Promise.all([load('tutorials.js'), load('answer-tutorials.js'), load('journey-guides.js'), load('journey-answers.js'), load('concise-guides.js')]);
-  const guides = { ...TUTORIALS, ...JOURNEY_GUIDES, ...CONCISE_GUIDES };
-  const answers = { ...ANSWER_TUTORIALS, ...JOURNEY_ANSWERS, ...CONCISE_ANSWERS };
+  const [{ TUTORIALS }, { ANSWER_TUTORIALS }, { JOURNEY_GUIDES }, { JOURNEY_ANSWERS }, { IDENTITY_GUIDES }, { IDENTITY_ANSWERS }, { CONCISE_GUIDES, CONCISE_ANSWERS }] =
+    await Promise.all([load('tutorials.js'), load('answer-tutorials.js'), load('journey-guides.js'), load('journey-answers.js'),
+      load('identity-guides.js'), load('identity-answers.js'), load('concise-guides.js')]);
+  const guides = { ...TUTORIALS, ...JOURNEY_GUIDES, ...IDENTITY_GUIDES, ...CONCISE_GUIDES };
+  const answers = { ...ANSWER_TUTORIALS, ...JOURNEY_ANSWERS, ...IDENTITY_ANSWERS, ...CONCISE_ANSWERS };
   // CONCISE_GUIDES also holds the beginner-first logic lessons; they are
   // one-sentence instructions, so they share the concise floor rather than the
   // detailed 100-character floor.

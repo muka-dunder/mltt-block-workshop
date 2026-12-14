@@ -131,6 +131,71 @@
       title: '用原始归纳规则', tag: '归纳',
       story: '用原始的自然数消去子证明 add n 0 = n。动机必须提到 k：归纳走到哪个数 k，就证哪个数的等式 add k 0 = k。',
       hints: ['ind_{ℕ} 沿着 n 走一遍，需要四样东西：自然数 n、动机、起点和接力步。', '动机 λk. Id ℕ (add k 0) k 必须提到 k；不依赖 k 的动机无法在 suc k 处把目标变成 ih 能用的形状。', '起点：add 0 0 会算成 0，所以 refl 就能证明 Id ℕ 0 0。', '接力 λk. λih.：add (suc k) 0 会算成 suc (add k 0)，把 ih 交给 suc_cong，就得到 Id ℕ (suc (add k 0)) (suc k)。']
+    },
+    id_sym: {
+      title: '反向相等', tag: '相等 · J',
+      story: '已知 p : x = y，要把它反过来得到 y = x。用 J 消去 p，动机要提到终点。',
+      hints: ['目标是从 y 回到 x 的路径，而 p 是唯一可用的路径。', '在基点 x 处用 J 消去 p。', '动机 λw q. Id A w x 提到的是终点 w，而不是固定的 x。', '当 w = x、q = refl 时，refl 证明 x = x；到终点就得到 y = x。']
+    },
+    id_trans: {
+      title: '拼接相等', tag: '相等 · J',
+      story: '两条路径在中间点 y 相接。消去 q，并把 p 当作起点情形的证明。',
+      hints: ['在基点 y 处用 J 消去第二条路径 q。', '动机 λw r. Id A x w 把左端保持在 x。', '起点情形的证明正好是 p : Id A x y。', '当 w = z 时，结果就是 Id A x z。']
+    },
+    id_cong: {
+      title: '函数传递相等', tag: '相等 · J',
+      story: '函数把路径 x = y 送到路径 f x = f y。消去 p，并在 f x 处使用 refl。',
+      hints: ['在基点 x 处用 J 消去 p。', '动机 λw q. Id B (f x) (f w) 让终点经过 f 变化。', '起点情形 f x = f x 由 refl 证明。', '当 w = y 时，目标正好是 f x = f y。']
+    },
+    id_sym_trans: {
+      title: '一去一回', tag: '相等 · J',
+      story: '从 a 走到 x 再立刻走回来。消去 u；在起点情形，两边都会计算成 refl。',
+      hints: ['回路 trans (sym u) u 应该是自反的。', '在基点 a 处用 J 消去 u。', '动机 λw q. Id (w = w) (trans (sym q) q) refl 会随 w 改变。', '在起点情形，trans refl refl 会计算成 refl，所以 refl 直接由定义相等证明它。']
+    },
+    contr_prop: {
+      title: '可缩类型是命题', tag: '可缩 → 命题',
+      story: '把可缩类型拆成中心 a 和收缩 s，再消去 s x 来比较 x 与 y。',
+      hints: ['c : isContr A 是一个序对：中心 a 和收缩 s : Π x. a = x。', '对 x y : A，在基点 a 处用 J 消去 s x。', '动机 λw q. Id A w y 把终点放在左边。', '起点情形的证明是 s y : a = y；当 w = x 时结果就是 x = y。']
+    },
+    prop_contr: {
+      title: '命题加点即可缩', tag: '命题加点',
+      story: '命题至多有一个点。给它一个点 a，再用 H a x 作为收缩。',
+      hints: ['收缩的中心就是已知的 a。', '对任意 x，H a x 是一条 a = x 的路径。', '把中心和收缩打包成序对；不需要任何消去子。']
+    },
+    contr_path: {
+      title: '可缩类型的相等', tag: '可缩的相等类型',
+      story: '在可缩类型中，先从 x 走到中心，再走到 y。收缩消去 q，并在起点情形使用 sym_trans。',
+      hints: ['把 c 拆成 <a, s>，其中 s : Π x. a = x。', 'x = y 的中心是 trans (sym (s x)) (s y)。', '在基点 x 处用 J 消去 q。', '动机必须在每个终点 z 处重新计算中心。', '在起点情形，中心化简为 trans (sym (s x)) (s x)，也就是 sym_trans (s x)。']
+    },
+    prop_set: {
+      title: '命题是集合', tag: '命题 → 集合',
+      story: '展开 isSet：由 H 和 x 得到可缩的 A，再取其可缩的相等类型，最后用“可缩即命题”。',
+      hints: ['展开 isSet：对 x y : A，证明 x = y 是命题。', 'H : isProp A 与 x : A 通过 isContr_of_isProp 让 A 可缩。', 'isContr_path 把可缩性带到相等类型上。', '最后用 isProp_of_isContr：可缩类型是命题。']
+    },
+    prod_unit: {
+      title: '乘积与单元', tag: '等价 · A × 1',
+      story: '等价由一个函数、一个逆和两个逐点同伦组成。用 fst 与 λa. <a, ★>，再消去序对。',
+      hints: ['取 f := fst，g := λa. <a, ★>。', 'f (g a) 会计算成 a，所以这一侧的同伦是 refl。', '要证 g (f p) = p，用 ind_sigma 消去 p，于是 p = <a, b>。', '把 cong (λu. <a, u>) 用在 unit_contr b 上，就得到 <a, ★> = <a, b>。']
+    },
+    swap_equiv: {
+      title: '交换乘积', tag: '等价 · 交换',
+      story: '交换在定义上就是自己的逆。序对 η 让两个复合都等于恒等，所以两个同伦都是 refl。',
+      hints: ['定义 swap p := <snd p, fst p>。', '交换在定义上就是自己的逆。', 'swap (swap p) 是 <fst p, snd p>，由序对 η 等于 p。', '因此两个同伦都是 refl。']
+    },
+    curry_equiv: {
+      title: '柯里化等价', tag: '等价 · 柯里化',
+      story: '柯里化与反柯里化在 β 和 η 下互逆。两个复合都化简为恒等，所以两个同伦都是 refl。',
+      hints: ['f h := λa b. h <a, b>；g k := λp. k (fst p) (snd p)。', 'g (f h) 是 λp. h <fst p, snd p>，由序对 η 与函数 η 等于 h。', 'f (g k) 是 λa b. k a b，由 β 与函数 η 等于 k。', '完全不需要归纳：两个同伦都是 refl。']
+    },
+    nat_code_prop: {
+      title: '自然数相等的编码', tag: '自然数 · 编码族',
+      story: 'code 是一个 Bool 测试，而不是递归类型族。先对 m、再对 k 做归纳，证明 Π m k. isProp (code m k)。',
+      hints: ['code m k 就是若 eqb m k 则 1 否则 0，并在 Type 0 处标注。', '先对 m 归纳；动机是 Π k. isProp (code m k)，这样内层归纳仍能看到 k。', 'm = 0、k = 0 时 code 计算成 1，用 isProp_unit。', 'm = 0、k = suc j 以及对偶情形都计算成 0，用 isProp_empty。', 'suc/suc 会化简为 code m1 j，用内层归纳假设。']
+    },
+    nat_set: {
+      title: '自然数是集合', tag: '自然数 · 集合性',
+      story: '先把路径编码进 code 族，再解码回来。code_prop 说明两个编码相等，于是 p 与 q 相等。',
+      hints: ['encode 把 m = k 送到 code m k；decode 把 code m k 送回 m = k。', 'decode_encode 说明 decode (encode p) = p。', 'code_prop 说明 code m k 中任意两个元素都相等。', '用 sym、cong 和 trans 串起 p = decode (encode p) = decode (encode q) = q。']
     }
   };
   if (typeof module === 'object' && module.exports) module.exports = LEVELS_ZH_CN;

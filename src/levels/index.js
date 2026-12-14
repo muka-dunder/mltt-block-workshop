@@ -88,8 +88,11 @@
     }
   }
 
-  const cards = (typeof window === 'undefined' && typeof module === 'object' && module.exports
-    ? require('../core/preset-cards.js') : globalThis.MLTTCreatePresetCards)(M);
+  const presetCards = typeof window === 'undefined' && typeof module === 'object' && module.exports
+    ? require('../core/preset-cards.js') : globalThis.MLTTCreatePresetCards;
+  const identityCards = typeof window === 'undefined' && typeof module === 'object' && module.exports
+    ? require('../core/identity-cards.js') : globalThis.MLTTCreateIdentityCards;
+  const cards = [...presetCards(M), ...identityCards(M)];
   for (const card of cards) {
     const probe = { type: 'tt_answer', inputs: { TERM: { type: 'tt_symbol', fields: { REF: card.id } } } };
     const checked = M.checkWorkshop({ givens: [], entry: true }, probe, cards.map(item => item.declaration));
@@ -107,9 +110,11 @@
     ? require('./advanced.js') : globalThis.MLTTLevelAdvanced;
   const proofs = typeof window === 'undefined' && typeof module === 'object' && module.exports
     ? require('./proofs.js') : globalThis.MLTTLevelProofs;
+  const identity = typeof window === 'undefined' && typeof module === 'object' && module.exports
+    ? require('./identity.js') : globalThis.MLTTLevelIdentity;
   const journey = typeof window === 'undefined' && typeof module === 'object' && module.exports
     ? require('./journey.js') : globalThis.MLTTLevelJourney;
-  const raw = journey(syntax, [...foundations(syntax), ...advanced(syntax), ...proofs(syntax)]);
+  const raw = journey(syntax, [...foundations(syntax), ...advanced(syntax), ...proofs(syntax), ...identity(syntax)]);
 
   // Expand: close each given ty in the context of all preceding names.
   // ---------- Reference solution block counts (used for stars) ----------
@@ -170,7 +175,7 @@
       equationLeftType: equationLeftType ? M.functionForm(ctx, equationLeftType) : null,
       goal: goal ? M.functionForm(ctx, goal) : null,
       solution,
-      solutionText: solution === source ? lv.solutionText : M.show(ctx, solution),
+      solutionText: solution === source ? (lv.solutionText || M.show(ctx, solution)) : M.show(ctx, solution),
       par: countOpen(lv.solutionRaw) + (lv.parExtra || 0)
     });
   });

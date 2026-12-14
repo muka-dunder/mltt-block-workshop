@@ -82,52 +82,6 @@ const { chromium } = require('playwright');
       }
       assert(await page.locator('#nextBtn2').isDisabled(), 'End of series does not wrap');
     }
-    // The external natural-number-game entry stays a selectable link: it opens
-    // the exact destination in a new tab without moving the current lesson,
-    // then snaps the selector back to that lesson's series.
-    const NNG4_URL = 'https://adam.math.hhu.de/g/leanprover-community/nng4';
-    const nng4Option = page.locator('#seriesSelect option[value="nng4"]');
-    assert.equal(await nng4Option.count(), 1, 'The natural-number-game link is listed');
-    assert.equal(await nng4Option.textContent(), '自然数游戏 ↗');
-    assert.equal(await nng4Option.isDisabled(), false, 'The external link stays selectable');
-    await chooseLanguage(page, 'en');
-    assert.equal(await nng4Option.textContent(), 'Natural Number Game ↗');
-    await chooseLanguage(page, 'zh-CN');
-    // The previous level load writes the URL asynchronously; let it settle so
-    // the comparison below measures only the external-link action.
-    await page.waitForFunction(() => new URLSearchParams(location.search).get('level') === __mltt.state.level.id);
-    const beforeExternal = await page.evaluate(() => ({
-      id: __mltt.state.level.id, index: __mltt.state.index,
-      level: document.querySelector('#levelSelect').value, series: document.querySelector('#seriesSelect').value,
-      search: location.search,
-    }));
-    const popupPromise = page.context().waitForEvent('page', { timeout: 3000 }).catch(() => null);
-    await page.selectOption('#seriesSelect', 'nng4');
-    const popup = await popupPromise;
-    let requested = null;
-    if (popup) {
-      await popup.waitForURL(NNG4_URL, { timeout: 5000 }).catch(() => {});
-      requested = popup.url();
-      await popup.close();
-    }
-    if (requested !== NNG4_URL) {
-      // Popup blocking or an offline sandbox can swallow window.open. Record
-      // the requested destination instead, then still require the snap-back.
-      await page.evaluate(() => {
-        window.__externalOpen = null; window.__originalOpen = window.open;
-        window.open = url => { window.__externalOpen = url; return null; };
-      });
-      await page.selectOption('#seriesSelect', 'nng4');
-      requested = await page.evaluate(() => window.__externalOpen);
-      await page.evaluate(() => { if (window.__originalOpen) window.open = window.__originalOpen; });
-    }
-    assert.equal(requested, NNG4_URL, 'The external link targets the natural-number game');
-    const afterExternal = await page.evaluate(() => ({
-      id: __mltt.state.level.id, index: __mltt.state.index,
-      level: document.querySelector('#levelSelect').value, series: document.querySelector('#seriesSelect').value,
-      search: location.search,
-    }));
-    assert.deepEqual(afterExternal, beforeExternal, 'Opening the external link leaves the lesson untouched and snaps the selector back');
     // Hint UI: reveal one hint at a time; localized on language switch; reset on
     // level change; hidden in custom mode. L0 has 3 hints.
     await page.selectOption('#seriesSelect', 'journey');
@@ -139,27 +93,27 @@ const { chromium } = require('playwright');
     assert.equal(await hintBtn.isVisible(), true, 'Hint button is visible on L0');
     assert.equal(await hintList.count(), 1, 'Hint list exists on L0');
     assert.equal(await hintList.isVisible(), false, 'Hint list starts collapsed');
-    assert.match(await hintBtn.textContent(), /提示 1\/3/, 'Hint button shows localized progress');
+    assert.match(await hintBtn.textContent(), /看提示 1\/3/, 'Hint button shows localized progress');
     await hintBtn.click();
     assert.equal(await hintList.locator('li').count(), 1, 'First click reveals one hint');
-    assert.match(await hintBtn.textContent(), /提示 2\/3/, 'Progress advances to 2/3');
+    assert.match(await hintBtn.textContent(), /看提示 2\/3/, 'Progress advances to 2/3');
     // Hint persistence: a plain panel re-render (View answer toggle) must not
     // wipe revealed progress; only level or language change resets it.
     await page.click('#viewAnswerBtn');
     await page.click('#viewAnswerBtn');
     await page.waitForFunction(() => window.__mltt?.state.level.id === 'L0');
     assert.equal(await hintList.locator('li').count(), 1, 'Revealed hint survives a panel re-render');
-    assert.match(await hintBtn.textContent(), /提示 2\/3/, 'Progress survives a panel re-render');
+    assert.match(await hintBtn.textContent(), /看提示 2\/3/, 'Progress survives a panel re-render');
     // Switching language re-renders localized hints and resets progress.
     await chooseLanguage(page, 'en');
     assert.equal(await hintList.locator('li').count(), 0, 'Language switch resets revealed hints');
-    assert.match(await hintBtn.textContent(), /Hint 1\/3/, 'Localized hint progress in English');
+    assert.match(await hintBtn.textContent(), /Show hint 1\/3/, 'Localized hint progress in English');
     // Click through all hints: used N hints message and disabled button.
     await hintBtn.click();
     await hintBtn.click();
     await hintBtn.click();
     assert.equal(await hintList.locator('li').count(), 3, 'All 3 hints revealed');
-    assert.match(await hintBtn.textContent(), /used 3 hints/, 'All hints used message');
+    assert.match(await hintBtn.textContent(), /All hints shown/, 'All hints used message');
     assert.equal(await hintBtn.isDisabled(), true, 'Hint button disabled after all hints');
     // Custom mode hides hint UI (and the series guide).
     await page.selectOption('#modeSelect', 'custom');
@@ -202,12 +156,16 @@ const { chromium } = require('playwright');
     let guide2 = await page.locator('#seriesGuide').textContent();
     assert.ok(guide2.includes('⚠'), 'Identity guide warns about unvisited prerequisite: ' + guide2);
     assert.ok(guide2.includes('依赖类型') || guide2.includes('Dependent types'), 'Warning names dependent types: ' + guide2);
+    const prereqHits2 = (guide2.match(/建议先完成|Recommended after/g) || []).length;
+    assert.equal(prereqHits2, 1, 'Prerequisite guidance appears once only: ' + guide2);
+    assert.ok(guide2.includes('⚠ 第 6 步') || guide2.includes('⚠ Step 6'), 'Warning keeps the step header: ' + guide2);
     await page.selectOption('#seriesSelect', 'dependent');
     await page.waitForFunction(() => window.__mltt?.state.level.series === 'dependent');
     await page.selectOption('#seriesSelect', 'identity');
     await page.waitForFunction(() => window.__mltt?.state.level.id === 'nat_set');
     guide2 = await page.locator('#seriesGuide').textContent();
     assert.ok(!guide2.includes('⚠'), 'Identity guide warning clears after visiting dependent: ' + guide2);
+    assert.ok(!/建议先完成|Recommended after/.test(guide2), 'No prerequisite note once cleared: ' + guide2);
     await page.selectOption('#seriesSelect', 'journey');
     await page.selectOption('#levelSelect', '0');
     assert(await page.evaluate(() => {

@@ -1,6 +1,6 @@
 # MLTT Block Workshop
 
-Build Martin-Lof type theory terms with Blockly and get **bidirectional type checking** in real time. Runtime dependencies are installed with npm; Vite provides development and production builds.
+Build Martin-Löf type theory terms with Blockly and get **bidirectional type checking** in real time. New to type theory? Start with **Journey**, step 1; later series assume the earlier ones. Each lesson has a short task, a guide, progressive hints, and an answer walkthrough.
 
 ## Run
 
@@ -10,7 +10,9 @@ npm start
 # open http://localhost:8000
 ```
 
-Requires Node.js 18.18+, 20.9+, or 22 and later. Use `npm run dev` for the same development
+**First time here?** Work through the series in the recommended order: Journey → Function workshop → Numbers & induction → Logic workshop → Dependent types → Identity & equivalence. The numbered series selector and **Explore** links follow that path, and no series is hard-gated.
+
+`npm install` installs runtime and development dependencies; Vite provides development and production builds. Requires Node.js 18.18+, 20.9+, or 22 and later. Use `npm run dev` for the same development
 server, or `npm start -- --port 8080` to choose another port. Open the app through
 HTTP during development; the source HTML uses module imports. Production builds also work directly via `file://`.
 
@@ -50,10 +52,11 @@ level palette no longer limits what can be constructed.
 In custom mode, drag a **Problem** card from the left library to the desired canvas position, just like other blocks. There are no duplicate add buttons or automatic recentering. Preset mode keeps **Locate problem** to find its existing frozen container.
 
 The workshop panel displays the series guide line (step, series name, and
-suggested prerequisite/description), the level introduction, a **Hint** button
-that reveals bilingual hints one at a time, an **+ Note** button, and
-selected-expression type feedback. The hint button shows progress (for example,
-`Hint 1/3`) and disables after the last hint; revealed hints survive panel re-renders
+topic description, with a `⚠` prerequisite note when needed), the level introduction,
+a **Show hint** button that reveals bilingual hints one at a time, an **+ Note** button, and
+selected-expression type feedback. The hint button shows next/total progress
+(`Show hint 1/3`; Chinese `看提示 1/3`), then changes to `All hints shown` / `全部提示已显示`
+and disables after the last hint; revealed hints survive panel re-renders
 such as **View answer** and custom refresh, and reset when the level or language changes;
 custom mode hides the hint controls and series guide. Hovering a card shows its name, optional description,
 and type in a tooltip. Symbols and local variables are dragged from the
@@ -67,8 +70,9 @@ context menu to create a plain-text card. Cards can be moved, resized, collapsed
 and attached to a block so they follow it. Tutorial explanations are read-only
 and keep their own position-restoration control. All exposed lessons include bilingual
 explanations beside the answer, with larger text and cards for detailed guidance.
-Personal notes are saved per level in this
-browser and survive answer resets and reloads. Delete each personal note using
+Notes are saved automatically per level in this browser and survive answer resets
+and reloads (the panel help reads `Notes are saved automatically and survive answer resets.`
+/ `注释会自动保存；重置答案不会删除注释。`). Delete each personal note using
 its own × button. Notes do not affect type checking. If a referenced scratch block is removed, its note stays on the
 canvas as a free card.
 
@@ -82,8 +86,8 @@ Run `node tools/browser/tutorials-test.js` to verify exposed lesson tutorial cov
 ## Custom mode and sharing
 
 Choose **Custom** in the header to open an independent blank canvas with the full
-block library. Add a **Problem** checking container and place any expression,
-judgment, or inference card in its single `TERM` submission input. A judgment
+block library. Drag a **Problem** card from the left library and place any expression,
+judgment, or inference card in its single `TERM` submission slot. A judgment
 has real term and type inputs; an inference has real premise, rule, and conclusion
 inputs.
 When several problems exist, select a problem or one of its children before
@@ -212,7 +216,7 @@ requirement/submission workspaces migrate to the single-entry representation.
 
 Every preset provides **View answer** below its description. It temporarily fills the main canvas with a complete checked answer. The button changes to **Back to work**, which restores the player’s exact blocks, notes, and view. Answer blocks use the existing inspection and editing tools. Answer-mode URLs also retain the original work, so reloading still lets the player return to it.
 
-Problem guides explain notation, available conditions, and the goal. Answer mode switches the same tutorial card to a solution walkthrough, explaining the construction and why each step is valid. Personal notes remain separate.
+Problem guides open with a short goal and, for many lessons, a few numbered steps; deeper detail is in a collapsed “More detail” / “详细一点” section inside the guide card that can be expanded (for example reading Γ/⊢ in L0 or the J primer in L21, and the deep proof sections of the Identity & equivalence guides). Identity & equivalence guides open with `目标：` / `Goal:` rather than the full construction. Answer mode switches the same tutorial card to a solution walkthrough, explaining the construction and why each step is valid. Personal notes remain separate.
 
 Run `node tools/browser/answers-test.js` to verify the exposed answer previews.
 
@@ -247,13 +251,26 @@ Six layers of defense:
 
 ## Levels
 
-The selector offers six series in recommended order, with step numbers in the option labels: **Journey** (12 lessons, step 1), **Function workshop** (7, step 2), **Numbers & induction** (5, step 3), **Logic workshop** (14, step 4), **Dependent types** (9, step 5), and **Identity & equivalence** (13, step 6). The workshop panel shows a guide line with the current step, series name, and a short description/prerequisite recommendation (for example, Dependent types after Journey, Numbers & Logic; Identity & equivalence as the capstone after Dependent types). When prerequisite series have not yet been visited, the line is prefixed with `⚠ 建议先完成：…` / `⚠ Recommended after: …` (Function workshop, Numbers & induction, and Logic workshop require Journey; Dependent types requires Journey, Numbers & induction, and Logic workshop; Identity & equivalence requires Dependent types). The guidance remains informational: any series can be opened at any time, with no hard gating. Series remember their last lesson; previous/next stay within the current series. The **Explore** links in the workshop panel and win screen follow the recommended path: L1 and L3 point to Function workshop; L15 and journey_eta_fun to Numbers & induction; journey_ind_nat to Logic workshop; R1 to Dependent types; and L21 to Identity & equivalence. The header series selector moves between series, and workshop lessons offer **Return to journey**.
+The selector offers six series in recommended order, with step numbers in the option labels. The header selector moves between series, series remember their last lesson, previous/next stay within the current series, and workshop lessons offer **Return to journey**. The guidance is informational: any series can be opened at any time, with no hard gating. **Identity & equivalence** is the capstone intended after Dependent types.
 
-The Journey is the spine: variables, functions, β-computation, unit introduction and elimination/computation, empty elimination, products and dependent pairs, Sigma elimination, and the introduction of equality. The other series continue from there along the recommended path **Journey** → **Function workshop** → **Numbers & induction** → **Logic workshop** → **Dependent types** → **Identity & equivalence**. **Function workshop** covers scope, nested application, currying and partial application, type inference, composition, and η. **Numbers & induction** covers natural numbers, recursion, δ-computation, the induction step, and the raw `ind_nat` eliminator (proving `Id ℕ (add n 0) n`). The selector also links to the external **Natural Number Game ↗ / 自然数游戏 ↗** at `https://adam.math.hhu.de/g/leanprover-community/nng4`; it opens in a new tab, does not change the current level, and is not a level series. **Logic workshop** covers implication, conjunction, truth, falsehood, negation, triple negation, and the R0/R1 inference cards. **Dependent types** starts with dependent application (`L7`) and covers type families, Π construction, polymorphic identity, raw `ind_sigma`, universes, types-as-terms, transport, and transitivity with J. **Identity & equivalence** is the capstone intended after Dependent types: it covers path symmetry, transitivity, and congruence; the there-and-back path lemma; proposition-to-contractible and contractible-to-proposition; advanced paths in contractible types; propositions are sets; product-swap, curry, and product-with-unit equivalences; then the advanced code family for natural number equality and the Nat-sethood final challenge, proved via `eqb`, `code`, and `encode`/`decode`.
+| Step | Series | Lessons | Covers |
+|---|---|---|---|
+| 1 | Journey | 12 | variables, functions, β-computation, unit introduction and elimination/computation, empty elimination, products and dependent pairs, Sigma elimination, and equality introduction |
+| 2 | Function workshop | 7 | scope, nested application, currying and partial application, type inference, composition, and η |
+| 3 | Numbers & induction | 5 | natural numbers, recursion, δ-computation, the induction step, and the raw `ind_nat` eliminator (proving `Id ℕ (add n 0) n`) |
+| 4 | Logic workshop | 14 | implication, conjunction, truth, falsehood, negation, triple negation, and the R0/R1 inference cards |
+| 5 | Dependent types | 9 | dependent application (`L7`), type families, Π construction, polymorphic identity, raw `ind_sigma`, universes, types-as-terms, transport, and transitivity with J |
+| 6 | Identity & equivalence | 13 | path symmetry, transitivity, and congruence; the there-and-back path lemma; proposition-to-contractible and contractible-to-proposition; advanced paths in contractible types; propositions are sets; product-swap, curry, and product-with-unit equivalences; then the advanced code family for natural number equality and the Nat-sethood final challenge, proved via `eqb`, `code`, and `encode`/`decode` |
+
+The Journey is the spine along the recommended path **Journey** → **Function workshop** → **Numbers & induction** → **Logic workshop** → **Dependent types** → **Identity & equivalence**. The workshop panel's series guide line has the form `Step N / 6 · Name — topic` (`第 N 步 / 6 · 名称 — 主题` in Chinese), for example `Step 1 / 6 · Journey — judgments, functions, and equality`. When prerequisite series have not yet been visited, the line begins with `⚠` and adds one parenthetical after the series name, `(Recommended after: …)` / `（建议先完成：…）`; each prerequisite is listed once and the trailing topic stays description-only. Function workshop, Numbers & induction, and Logic workshop require Journey; Dependent types requires Journey, Numbers & induction, and Logic workshop; Identity & equivalence requires Dependent types. The **Explore** links in the workshop panel and win screen follow the same path: L1 and L3 point to Function workshop; L15 and `journey_eta_fun` to Numbers & induction; `journey_ind_nat` to Logic workshop; R1 to Dependent types; and L21 to Identity & equivalence.
 
 The Identity & equivalence cards define `isContr A` as `Σ a : A. Π x : A. Id A a x`, `isProp A` as `Π x y : A. Id A x y`, and `isSet A` as `Π x y : A. isProp (Id A x y)`. The series defines an equivalence as a quasi-inverse: a function, an inverse, and two pointwise homotopies.
 
-All 60 exposed lessons include bilingual progressive hints, separate bilingual problem guides, and solution walkthroughs. Their canvases use the same editable blocks as the custom canvas; the only exception is the preset equation card used by the computation lessons, which custom mode does not offer. Internal IDs remain stable for sharing. The catalog has 64 level objects: 60 exposed and four hidden. L10 and L18 are older lessons; `logic_double_neg` and `logic_and_curry` are hidden duplicate drafts. These four are not listed in any series but remain loadable by direct URL; the “Earlier levels” entry appears when one is open. The table below lists the historical L0-L22 IDs for reference; R0 and R1 remain the stable inference-card IDs. The Identity & equivalence series instead uses these descriptive IDs in series order: `id_sym`, `id_trans`, `id_cong`, `id_sym_trans`, `prop_contr`, `contr_prop`, `contr_path`, `prop_set`, `swap_equiv`, `curry_equiv`, `prod_unit`, `nat_code_prop`, and `nat_set`. `contr_path` and `nat_code_prop` are labeled `(advanced)` / `（进阶）`, and `nat_set` is labeled `(final challenge)` / `（最终挑战）`. Those advanced and final-challenge levels ship partial scaffolds (`scaffoldPaths`) that pre-fill their outer structure while leaving key slots for the player to complete. Curated lessons also use descriptive IDs: `L12` (product introduction) and `journey_pair` (dependent pairs) are distinct lessons. Several historical IDs now appear in the workshops—L7, L14, L16, L20, and L21 in Dependent types, and L22, R0, and R1 in Logic workshop.
+All 60 exposed lessons include bilingual progressive hints, separate bilingual problem guides, and solution walkthroughs. Their canvases use the same editable blocks as the custom canvas; the only exception is the preset equation card used by the computation lessons, which custom mode does not offer. Internal IDs remain stable for sharing. The catalog has 64 level objects: 60 exposed and four hidden. L10 and L18 are older lessons; `logic_double_neg` and `logic_and_curry` are hidden duplicate drafts. These four are not listed in any series but remain loadable by direct URL; the “Earlier levels” entry appears when one is open.
+
+The table below lists the historical L0-L22 IDs for reference; R0 and R1 remain the stable inference-card IDs. The Identity & equivalence series instead uses these descriptive IDs in series order: `id_sym`, `id_trans`, `id_cong`, `id_sym_trans`, `prop_contr`, `contr_prop`, `contr_path`, `prop_set`, `swap_equiv`, `curry_equiv`, `prod_unit`, `nat_code_prop`, and `nat_set`. `contr_path` and `nat_code_prop` are labeled `(advanced)` / `（进阶）`, and `nat_set` is labeled `(final challenge)` / `（最终挑战）`. Several lessons ship partial scaffolds (`scaffoldPaths`) that pre-fill their outer structure while leaving key slots for the player to complete, including the advanced and final-challenge levels. Curated lessons also use descriptive IDs: `L12` (product introduction) and `journey_pair` (dependent pairs) are distinct lessons.
+
+Historical IDs also appear in the later series: `L2`, `L4`, `L5`, and `L6` in Function workshop; `L7`, `L14`, `L16`, `L17`, `L19`, `L20`, and `L21` in Dependent types; and `L22`, `R0`, and `R1` in Logic workshop.
 
 On small screens settings fold into a menu, and the workshop panel starts collapsed to preserve canvas space. Phones use a Blocks drawer; the shelf stays expanded on wider screens. Run `npm run test:journey:ui` for lesson, navigation, series-guide, hint, and responsive checks.
 
@@ -298,7 +315,7 @@ Run `node test/contexts.js`, `node tools/browser/context-freeze-test.js`, and `n
 | 21 | `Id A x z` (transitivity) | two Js |
 | 22 | `not not not P -> not P` (triple negation) | negation as `P -> 0` |
 
-Levels provide direct checking and series navigation, with no star ratings. In the workshop panel, **Hint** reveals one progressive hint at a time, shows progress such as `Hint 1/3`, and becomes disabled after the final hint; custom mode hides the hint controls.
+Levels provide direct checking and series navigation, with no star ratings. In the workshop panel, **Show hint** reveals one progressive hint at a time and shows next/total progress (for example, `Show hint 1/3`); after the final hint it reads `All hints shown` and is disabled. Custom mode hides the hint controls.
 
 ## Tests
 

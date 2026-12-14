@@ -1,5 +1,5 @@
 .notes-layer { position: absolute; overflow: hidden; pointer-events: none; z-index: 15; }
-.note-card { position: absolute; min-width: 180px; min-height: 100px; overflow: hidden; pointer-events: auto; border: 1px solid #81a1c1; border-radius: 10px; background: #ffffff; color: #2e3440; box-shadow: 0 6px 20px rgba(46, 52, 64, 0.18); }
+.note-card { position: absolute; min-width: 180px; min-height: 100px; overflow: hidden; pointer-events: auto; border: 1px solid #5e81ac; border-radius: 10px; background: #ffffff; color: #2e3440; box-shadow: 0 6px 20px rgba(46, 52, 64, 0.18); }
 .note-header { height: 37px; display: flex; align-items: center; gap: 3px; padding: 5px 7px 5px 11px; border-bottom: 1px solid #d8dee9; cursor: grab; touch-action: none; user-select: none; }
 .note-header:active { cursor: grabbing; }
 .note-title { flex: 1; font-size: 12px; font-weight: 650; white-space: nowrap; }
@@ -9,6 +9,20 @@
 .note-card textarea::placeholder { color: #646a7f; }
 .note-prose { display: block; width: 100%; height: calc(100% - 37px); padding: 14px 16px; margin: 0; border: 0; resize: none; background: transparent; color: inherit; font: 14px/1.8 ui-sans-serif, system-ui, sans-serif; white-space: pre-wrap; overflow-y: auto; outline: none; }
 .note-prose:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+.guide-details { margin: 4px 0 0; white-space: normal; }
+.guide-details > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  color: #286983;
+  font-weight: 600;
+  list-style: none;
+}
+.guide-details > summary::-webkit-details-marker { display: none; }
+.guide-details > summary::before { content: '▸'; font-size: 10px; line-height: 1; }
+.guide-details[open] > summary::before { content: '▾'; }
+.guide-details > .guide-details-body { margin-top: 2px; white-space: pre-wrap; }
 .note-prose::placeholder { color: #646a7f; }
 .note-card.is-tutorial { background: #eef6f5; border-color: #8fbcbb; color: #2e3440; max-height: 320px; }
 .note-card.is-tutorial .note-header { border-bottom-color: #8fbcbb66; }

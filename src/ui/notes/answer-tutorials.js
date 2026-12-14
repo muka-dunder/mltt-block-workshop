@@ -113,7 +113,7 @@ Click the inner f x block and then the outer application block on the canvas to 
 Look at the completed answer: just a single application block forming f x—even simpler than the two-application build! Why is one application already enough?
 
 1. Match the goal to the arrows: f has type A → B → C, which means A → (B → C). Meanwhile, our goal is B → C—literally the second half of f's type!
-2. Partial application in action: applying f to x : A satisfies the first input A and immediately returns a function of type B → C. Because that already matches the target type B → C, we don't need to invent a y or wrap everything in a λ.
+2. Partial application in action: applying f to x : A satisfies the first input A and immediately returns a function of type B → C. Because that already matches the goal type B → C, we don't need to invent a y or wrap everything in a λ.
 
 Turning a multi-argument function into a chain of single-argument functions is called “currying”, and supplying only the first argument (as in f x) is called “partial application”. It shows that the result of applying a function doesn't have to be plain data—it can itself be another function ready for its next input!`
   },
@@ -134,7 +134,7 @@ Turning a multi-argument function into a chain of single-argument functions is c
 Always notice which side of the colon is empty: the left side asks you to build a term (a program or proof), while the right side asks you to name a type (a specification or proposition)—and types can be placed directly as blocks too.`
   },
   L7: {
-    'zh-CN': `这一课是依赖类型（Dependent Types）的第一课。画布上冒号右边的答案，是一块由 B 和 a 组成的应用积木：B a。为什么一个“类型”位置里也会出现“函数应用”呢？这正是依赖类型的精彩之处！
+    'zh-CN': `目标是推断 f a 的类型。画布上冒号右边的答案，是一块由 B 和 a 组成的应用积木：B a。为什么一个“类型”位置里也会出现“函数应用”呢？这正是依赖类型的精彩之处！
 
 我们按步骤追踪一下类型检查器是怎么算的：
 1. 先看函数 f 的接口：f : Π x : A. B x。和普通箭头 A → B 不同，这里的返回类型写着“B x”——它用到了输入变量 x 的名字！
@@ -143,8 +143,8 @@ Always notice which side of the colon is empty: the left side asks you to build 
 
 选一下冒号右边的 B a 看看：题目左边的 f a 是项层面的应用，而右边填的 B a 则是类型层面的应用，两者配合得天衣无缝！
 
-（小提示：如果你对“把函数应用到参数”“推断函数类型”还不太熟，可以先做函数工坊的 L2–L6；这一课作为依赖类型的第一课，只额外需要把同样的应用用于依赖函数和类型族。）`,
-    en: `This lesson opens Dependent types. In the type slot on the right of the colon, the answer is the application block B a. Seeing a function application inside a TYPE slot might look surprising at first—that is the magic of dependent types!
+（前置提示：如果你对“把函数应用到参数”“推断函数类型”还不太熟，可以先做函数系列的 L2–L6。）`,
+    en: `Goal: infer the type of f a. In the type slot on the right of the colon, the answer is the application block B a. Seeing a function application inside a TYPE slot might look surprising at first—that is the magic of dependent types!
 
 Let's trace how the type checker computes it:
 1. Read f's dependent type: f : Π x : A. B x. Unlike an ordinary arrow A → B, the return type B x mentions the input variable x.
@@ -153,7 +153,7 @@ Let's trace how the type checker computes it:
 
 Compare both sides of the colon now: f a on the left is an application at the term level, and B a on the right is the matching application at the type level.
 
-(Friendly note: if applying functions or inferring function types is still new, try Function workshop lessons L2–L6 first; this lesson opens Dependent types and only adds dependent application on top of that.)`
+(Prerequisite note: if applying functions or inferring function types is still new, try Function series L2–L6 first.)`
   },
   L8: {
     'zh-CN': `答案槽里静静地躺着一颗五角星 ★——这就是单元类型 1 的全部秘密。
@@ -180,7 +180,7 @@ Watch out for a common mix-up: the toolbox contains both 1 and ★. The block 1 
 2. 第 2 层应用（(ind_unit u) C）：接着传入目标类型族 C : 1 → Type。它告诉 ind_unit：“对于任意单元值 x，我想要的最终类型是 C x”，于是剩下最后一个参数的类型就确定成了基本情况 C ★！
 3. 第 3 层应用（((ind_unit u) C) c）：最后传入基本情况 c : C ★，所有参数齐全，整个表达式的结果类型就恰好变成了我们想要的 C u！
 
-你也可以试着分别点选只套了一层或两层应用的内层积木，观察类型面板的变化——这就是为什么我们把消去子做成“柯里化函数”：它能像普通函数一样部分应用！还要记得：因为 u 还是一个未知变量，所以表达式不会直接化简成 c；只有当输入真正算成 ★ 时，才会触发下一步的计算规则。`,
+你也可以试着分别点选只套了一层或两层应用的内层积木，观察类型面板的变化——这就是为什么我们把消去子（eliminator）做成“柯里化函数”：它能像普通函数一样部分应用！还要记得：因为 u 还是一个未知变量，所以表达式不会直接化简成 c；只有当输入真正算成 ★ 时，才会触发下一步的计算规则。`,
     en: `The completed answer is ind_unit u C c, built by nesting three ordinary application blocks. It safely extends the base case c (which works at ★) to any arbitrary unit value u. Let's trace the types from the innermost application outward:
 
 1. First application (ind_unit u): feeds the unknown variable u : 1 into ind_unit, leaving a function waiting for a type family and a base case.
@@ -223,7 +223,7 @@ Notice how clean the machinery is: instead of needing a dedicated multi-slot eli
 Let's appreciate why this works:
 1. Because the empty type 0 has no introduction rule, you can never construct an element of 0 from nothing.
 2. However, the context supplies a hypothesis e : 0—much like assuming a contradiction in a proof by contradiction.
-3. Passing e to ind_empty (also called absurd; shown on the block as ind_{0}) invokes empty elimination: since type 0 has zero possible constructors, there are zero cases to handle, so ind_empty e immediately produces a term of whatever target type A the judgment requests!
+3. Passing e to ind_empty (also called absurd; shown on the block as ind_{0}) invokes empty elimination: since type 0 has zero possible constructors, there are zero cases to handle, so ind_empty e immediately produces a term of whatever goal type A the judgment requests!
 
 Click the ind_empty e block on the canvas and watch its checked type match A. Keep the boundary clear too: ind_empty consumes an existing contradiction e : 0 from your context; it can never create an element of 0 out of thin air.`
   },
@@ -291,9 +291,9 @@ Fun fact: refl doesn't only work when both sides look identical character-for-ch
 3. 层级逐级上升：在 MLTT 的宇宙层级里，每一层宇宙本身都是上一层宇宙里的一个合法对象，即 Type 0 : Type 1、Type 1 : Type 2、Type 2 : Type 3……以此类推。
 
 你可以试着把宇宙积木上的数字从 0 改成 1：你会发现它的类型立刻跟着跳到了 Type 2，也就不再符合本关的 Type 1 目标了。通过这套井然有序的层级阶梯，类型论既能把类型当成普通对象来操作，又完美避开了“自己包含自己”的逻辑悖论！`,
-    en: `In one line: the answer is Type 0, since Type 0 : Type 1 fits the target Type 1.
+    en: `In one line: the answer is Type 0, since Type 0 : Type 1 fits the goal Type 1.
 
-Inside the answer slot sits the universe block Type 0. Let's review why Type 0 satisfies the target Type 1:
+Inside the answer slot sits the universe block Type 0. Let's review why Type 0 satisfies the goal Type 1:
 
 1. Read the goal: the right side of the colon is Type 1, asking for a term that lives inside the level-1 universe.
 2. Check the universe block: the number on the Type block selects its universe level. At its default level 0, the block represents Type 0—the universe containing ordinary types like 1, 0, and A × B.

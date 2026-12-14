@@ -38,7 +38,7 @@ export function createCustomMode({ workspace, state, notes, levels, loadLevel, r
   let active = false, levelSession = null, timer = null;
   const customLevel = () => ({ id: 'custom', custom: true, givens: [], answerBinders: [], palette: [],
     title: words('自定义模式', 'Custom mode'), tag: words('自由构造', 'Free construction'),
-    story: words('从空白画布开始。从左侧拖出题目卡；把要检查的卡片放进题目的提交入口。多道题时，先选中要检查的题目。',
+    story: words('从空白画布开始。从左侧拖出题目卡；把要检查的卡片放进题目的提交槽。多道题时，先选中要检查的题目。',
       'Start with a blank canvas. Drag problem cards from the left. Place the card to check in the problem’s submission slot. Select a problem when there are several.') });
 
   function selectedProblem() {
@@ -131,7 +131,7 @@ export function createCustomMode({ workspace, state, notes, levels, loadLevel, r
       btn.addEventListener('click', () => {
         const toggle = document.querySelector('#blocksToggle');
         if (toggle && !toggle.hidden) { toggle.click(); }
-        else { status(words('从左侧工具箱拖一张题目卡上来，再把要检查的内容放进卡片的“提交内容”槽。', 'Drag a problem card from the left, then place the content to check inside it.'), 'idle'); }
+        else { status(words('从左侧工具箱拖一张题目卡上来，再把要检查的内容放进题目卡的提交槽。', 'Drag a problem card from the left, then place the content to check in its submission slot.'), 'idle'); }
       });
       el.append(message, btn);
       host.append(el);
@@ -179,7 +179,7 @@ export function createCustomMode({ workspace, state, notes, levels, loadLevel, r
       try { saved = JSON.parse(localStorage.getItem(STORAGE) || 'null'); if (saved) validate(saved); } catch (_) { saved = null; }
       prepareCustom();
       restoreCanvas(saved || { workspace: {} }, false);
-      status(words('空白画布已准备好。从左侧拖出题目卡，然后放入要检查的内容。', 'The canvas is ready. Drag a problem card from the left, then put the content to check inside.'), 'idle');
+      status(words('空白画布已准备好。从左侧拖出题目卡，再把要检查的内容放进提交槽。', 'The canvas is ready. Drag a problem card from the left, then put the content to check in its submission slot.'), 'idle');
     } else {
       save(); active = false; state.mode = 'level';
       hideEmptyState();
@@ -255,8 +255,8 @@ export function createCustomMode({ workspace, state, notes, levels, loadLevel, r
   function check() {
     const problem = selectedProblem();
     if (!problem) {
-      status(words(workspace.getBlocksByType('tt_problem', false).length ? '请先选中要检查的题目卡。' : '先从左侧拖出题目卡，再把要检查的内容放进去。',
-        workspace.getBlocksByType('tt_problem', false).length ? 'Select the problem you want to check.' : 'Drag a problem card from the left and place the content to check inside it.'), 'warn');
+      status(words(workspace.getBlocksByType('tt_problem', false).length ? '请先选中要检查的题目卡。' : '先从左侧拖出题目卡，再把要检查的内容放进提交槽。',
+        workspace.getBlocksByType('tt_problem', false).length ? 'Select the problem you want to check.' : 'Drag a problem card from the left and place the content to check in its submission slot.'), 'warn');
       return;
     }
     const declarations = [...cards.declarations(workspace.getTopBlocks(false).map(toJson)), ...workspace.getTopBlocks(false).filter(b => b.type === 'tt_declare').map(toJson)];

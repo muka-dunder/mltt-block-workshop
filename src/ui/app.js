@@ -73,9 +73,9 @@ import { createCardEditor } from './cards/card-editor.js';
     for (const [id, key] of Object.entries({ checkBtn: 'check', viewAnswerBtn: 'viewAnswer', resetBtn: 'reset', winClose: 'stay' })) {
       $('#' + id).textContent = t(key);
     }
-    for (const [id, key] of Object.entries({ prevBtn: 'previous', nextBtn2: 'next' })) {
-      $('#' + id).title = t(key);
-    }
+    for (const [id, key] of Object.entries({ prevBtn: 'previous', nextBtn2: 'next' })) $('#' + id).title = t(key);
+    const fit = $('#fitBtn'); fit.title = t('fit'); fit.setAttribute('aria-label', t('fit'));
+    $('#overlay').setAttribute('aria-label', t('levelComplete'));
     $('#levelSelect').setAttribute('aria-label', t('selectLevel'));
     $('#languageSelect').setAttribute('aria-label', t('language'));
     $('#languageSelect').value = window.I18N.locale;

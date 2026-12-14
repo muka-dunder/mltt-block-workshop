@@ -1,6 +1,5 @@
 import { versionedStorageKey } from '../version.js';
 
-const NNG4_URL = 'https://adam.math.hhu.de/g/leanprover-community/nng4';
 const SERIES_TOTAL = 6;
 
 // Prerequisite series per series (empty = no prerequisite).
@@ -13,12 +12,12 @@ const SERIES_PREREQS = {
 };
 
 const SERIES = {
-  journey: { step: 1, name: ['主线旅程', 'Journey'], desc: ['从这里开始 · 类型、函数、积木与相等的第一课', 'Start here · types, functions, blocks, and equality'] },
-  functions: { step: 2, name: ['函数工坊', 'Function workshop'], desc: ['建议先完成主线旅程 · 作用域、应用、柯里化与 η', 'After Journey · scope, application, currying, η'] },
-  numbers: { step: 3, name: ['数字与归纳', 'Numbers & induction'], desc: ['建议先完成主线旅程 · 自然数、递归与归纳', 'After Journey · Nat, recursion, induction'] },
-  logic: { step: 4, name: ['逻辑工坊', 'Logic workshop'], desc: ['建议先完成主线旅程 · 蕴含、合取、真/假与否定', 'After Journey · implication, conjunction, truth/falsehood, negation'] },
-  dependent: { step: 5, name: ['依赖类型', 'Dependent types'], desc: ['建议先完成主线旅程、数字与逻辑 · 依赖类型与恒等消去', 'After Journey, Numbers & Logic · dependent types and J elimination'] },
-  identity: { step: 6, name: ['同一性与等价', 'Identity & equivalence'], desc: ['进阶终点 · 建议先完成依赖类型 · 路径、可缩、命题、集合与等价', 'Capstone · after Dependent types · paths, contractibility, propositions, sets, equivalences'] },
+  journey: { step: 1, name: ['主线旅程', 'Journey'], desc: ['判断、函数与相等的第一课', 'judgments, functions, and equality'] },
+  functions: { step: 2, name: ['函数工坊', 'Function workshop'], desc: ['作用域、应用、柯里化与 η', 'Scope, application, currying, η'] },
+  numbers: { step: 3, name: ['数字与归纳', 'Numbers & induction'], desc: ['自然数、递归与归纳', 'Nat, recursion, induction'] },
+  logic: { step: 4, name: ['逻辑工坊', 'Logic workshop'], desc: ['蕴含、合取、真假与否定', 'Implication, conjunction, truth/falsehood, negation'] },
+  dependent: { step: 5, name: ['依赖类型', 'Dependent types'], desc: ['依赖函数、类型族与 J', 'Dependent functions, type families, J'] },
+  identity: { step: 6, name: ['同一性与等价', 'Identity & equivalence'], desc: ['相等类型（同一性）、路径、可缩、命题、集合与等价', 'Equality types (identity), paths, contractibility, props, sets, equivalences'] },
 };
 
 const SERIES_ORDER = Object.keys(SERIES);
@@ -70,7 +69,6 @@ export function createSeriesNavigation({ getLevels, getIndex, loadLevel }) {
     }));
     if (series === 'legacy') seriesSelect.append(option('legacy', words('原有关卡', 'Earlier levels'), true));
     seriesSelect.append(option('coming-soon', words('更多内容制作中', 'More coming soon'), true));
-    seriesSelect.append(option('nng4', words('自然数游戏 ↗', 'Natural Number Game ↗')));
     seriesSelect.value = series;
     seriesSelect.setAttribute('aria-label', words('选择系列', 'Select series'));
     seriesSelect.title = seriesSelect.selectedOptions[0]?.textContent || '';
@@ -93,13 +91,6 @@ export function createSeriesNavigation({ getLevels, getIndex, loadLevel }) {
   function setCustom(active) { custom = !!active; refresh(); }
   function init() {
     seriesSelect.addEventListener('change', () => {
-      if (seriesSelect.value === 'nng4') {
-        // External practice site: open it in a new tab, then snap the selector
-        // back to the current level's series so no level changes.
-        window.open(NNG4_URL, '_blank', 'noopener');
-        seriesSelect.value = seriesOf(getLevels()[getIndex()]);
-        return;
-      }
       if (!SERIES[seriesSelect.value] || custom) return;
       const list = members(seriesSelect.value);
       const target = list.find(item => item.level.id === remembered[seriesSelect.value]) || list[0];
@@ -121,16 +112,15 @@ export function createSeriesNavigation({ getLevels, getIndex, loadLevel }) {
     const meta = SERIES[series];
     if (!meta) return '';
     const zh = window.I18N.locale === 'zh-CN';
-    const header = zh ? `第 ${meta.step} 步 / ${SERIES_TOTAL} · ${meta.name[0]}` : `Step ${meta.step} / ${SERIES_TOTAL} · ${meta.name[1]}`;
-    const text = `${header} — ${meta.desc[zh ? 0 : 1]}`;
-    const prereqs = SERIES_PREREQS[series] || [];
-    const unvisited = prereqs.filter(p => !remembered[p]);
+    const name = meta.name[zh ? 0 : 1], topic = meta.desc[zh ? 0 : 1];
+    const lead = zh ? `第 ${meta.step} 步 / ${SERIES_TOTAL} · ${name}` : `Step ${meta.step} / ${SERIES_TOTAL} · ${name}`;
+    const unvisited = (SERIES_PREREQS[series] || []).filter(p => !remembered[p]);
     if (unvisited.length) {
-      const list = unvisited.map(p => SERIES[p].name[zh ? 0 : 1]).join('、');
-      const warn = zh ? `⚠ 建议先完成：${list} ` : `⚠ Recommended after: ${list} `;
-      return warn + text;
+      const list = unvisited.map(p => SERIES[p].name[zh ? 0 : 1]).join(zh ? '、' : ', ');
+      const note = zh ? `（建议先完成：${list}）` : ` (Recommended after: ${list})`;
+      return `⚠ ${lead}${note} — ${topic}`;
     }
-    return text;
+    return `${lead} — ${topic}`;
   }
   return { init, refresh, move, nextIndex, setCustom, seriesGuideText };
 }

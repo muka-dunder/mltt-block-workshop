@@ -21,9 +21,8 @@ const { chromium } = require('playwright');
       const types = __mltt.workspace.getFlyout().getWorkspace().getAllBlocks(false).map(block => block.type);
       __mltt.custom.setMode('level'); return types;
     });
-    // The selector also carries an external natural-number-game link (nng4).
-    // It is not an in-app series and exposes no levels, so keep only the
-    // values that the loaded catalog actually backs.
+    // Keep only values that the loaded catalog actually backs; non-series
+    // options expose no levels.
     const series = await page.locator('#seriesSelect option:not([disabled])').evaluateAll(items =>
       items.map(item => item.value).filter(value => window.LEVELS.levels.some(level => level.series === value)));
     const expected = levels.filter(level => series.includes(level.series));

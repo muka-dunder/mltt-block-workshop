@@ -34,7 +34,7 @@
       ...base, id: 'journey_iota_unit', title: 'Unit computation', titleZh: '单元类型的计算',
       tag: 'ι computation', tagZh: 'ι 计算',
       story: 'The eliminator meets ★, so it reduces to the base case c.',
-      storyZh: '消去子遇到 ★，就会化简成基本情况 c。把 c 填到右边。',
+      storyZh: '消去子（eliminator）遇到 ★，就会化简成基本情况 c。把 c 填到右边。',
       givensRaw: [{ name: 'C', ty: pi('_', UNITo, Uo(0)) }, { name: 'c', ty: app(v('C'), STARo) }],
       equationLeftRaw: unitrec(STARo, v('C'), v('c')),
       equationLeftTypeRaw: app(v('C'), STARo),
@@ -266,9 +266,9 @@
       goalRaw: sigma('x', v('A'), app(v('B'), v('x'))),
       solutionRaw: pair(v('a'), v('b')), solutionText: '⟨a, b⟩',
       hints: [
-        'You must build a dependent pair Σ x : A. B x from the supplied a and b.',
-        'The first slot has type A, so place a there; that fixes the second slot type to B a.',
-        'Since b : B a matches the specialized second slot, use the pair block to combine a and b.',
+        'The goal is the dependent pair type Σ x : A. B x, and the context supplies a and b.',
+        'The first slot has type A; choose a, then the second slot type becomes B a.',
+        'b : B a fits the second slot; pack both with the pair block.',
       ],
       palette: ['tt_pair', 'tt_var'],
     },
@@ -311,9 +311,9 @@
       solutionRaw: apply(ref('suc_cong'), add(v('k'), ZEROo), v('k'), v('ih')),
       solutionText: 'suc_cong (add k 0) k ih',
       hints: [
-        'The goal is the inductive step add (suc k) 0 = suc k, with k and the hypothesis ih already in scope.',
-        'Use the suc_cong card, which turns an equality into the equality of their successors.',
-        'Apply suc_cong to (add k 0), k, and ih; add (suc k) 0 computes to suc (add k 0), matching the goal.',
+        'The goal is the inductive step add (suc k) 0 = suc k; k and ih are already in scope.',
+        'add (suc k) 0 computes to suc (add k 0), so you need a lemma that applies suc to both sides.',
+        'Feed (add k 0), k, and ih to the suc_cong card to finish the step.',
       ],
       palette: ['tt_app', 'tt_var', 'tt_card', 'tt_zero', 'tt_suc', 'tt_refl'], cardNames: ['add', 'suc_cong', 'add_zero'],
       scaffoldPaths: [['A']],
@@ -332,10 +332,10 @@
       palette: ['tt_eliminator_ind_nat', 'tt_lam', 'tt_var', 'tt_app', 'tt_card', 'tt_refl'],
       cardNames: ['add', 'suc_cong'], requireBlock: 'tt_eliminator_ind_nat',
       hints: [
-        'ind_{ℕ} walks along n and needs four inputs: the number n, a motive, the base case, and the step.',
-        'The motive λk. Id ℕ (add k 0) k must mention k; a motive that ignores k cannot specialize the goal at suc k, and ih would never fit.',
+        'The goal is Id ℕ (add n 0) n; ind_{ℕ} walks along n and needs a motive, a base case, and a step.',
+        'The motive must mention the induction variable k so the goal at suc k becomes the equation for suc k; a fixed motive using n will not fit.',
         'Base case: add 0 0 computes to 0, so refl proves Id ℕ 0 0.',
-        'Step λk. λih.: add (suc k) 0 computes to suc (add k 0), so feed ih to suc_cong to obtain Id ℕ (suc (add k 0)) (suc k).',
+        'Step: at suc k, add (suc k) 0 computes to suc (add k 0); use suc_cong on ih to get the successor equation.',
       ],
     },
     {
@@ -459,7 +459,7 @@
   // level, so only the short computation lessons keep a concise story override.
   const concise = {
     journey_beta: ['The left side is fixed. Compute (λx. x) y and put the result on the right.', '左边已经固定。先算 (λx. x) y，再把算出来的结果填到右边。'],
-    journey_iota_unit: ['The eliminator meets ★, so it reduces to the base case c.', '消去子遇到 ★，就会化简成基本情况 c。把 c 填到右边。'],
+    journey_iota_unit: ['The eliminator meets ★, so it reduces to the base case c.', '消去子（eliminator）遇到 ★，就会化简成基本情况 c。把 c 填到右边。'],
     journey_delta: ['add is transparent. Compute 2 + 2 and fill in the result.', 'add 是透明的，会真的去算。把 2 + 2 的结果填到右边。'],
     journey_eta_fun: ['λx. f x does exactly what f does, so they are definitionally equal. Put f on the right.', 'λx. f x 和 f 做的是同一件事，所以定义相等。右边填 f。'],
   };
@@ -478,6 +478,7 @@
   byId.get('L21').recommendedBranch = 'identity';
   byId.get('R1').recommendedBranch = 'dependent';
   Object.assign(byId.get('L13'), {
+    story: 'Open the package p : Σ x : A. B x with with_pair and return its first item, of type A.',
     answerBindersRaw: [type('A'), family, { name: 'p', ty: sigma('x', v('A'), app(v('B'), v('x'))) }],
     goalRaw: v('A'), goalText: 'A',
     solutionRaw: apply(ref('with_pair'), v('A'), v('B'), v('p'), lam('a', lam('b', v('a')))),
@@ -487,10 +488,18 @@
     hints: ['The package p is already in the context.', 'with_pair opens p and gives the branch a : A and b : B a.', 'Return the item whose type is A.'],
   });
   Object.assign(byId.get('L19'), {
+    story: 'If x and y are equal, anything in B x can be transported to B y. Use the transport card with p to carry b.',
     solutionRaw: apply(ref('transport'), v('A'), v('B'), v('x'), v('y'), v('p'), v('b')),
     solutionText: 'transport A B x y p b',
     palette: ['tt_app', 'tt_var', 'tt_card'], cardNames: ['transport'], newBlocks: [], scaffoldPaths: [['A']],
     hints: ['transport already contains the equality-elimination machinery.', 'The missing input must have type B x.', 'The context provides exactly that starting material.'],
   });
+  Object.assign(byId.get('L0'), { story: 'The left side of the answer slot has a local variable x : A: hover over x to pop out its block, then drag it into the answer slot.', hints: ['The goal ? : A asks for a term of type A.', 'Find x : A to the left of the answer slot; hover over x to pop out a variable block.', 'Drag that variable block into the answer slot and press Check; it binds automatically to the slot\'s x.'] });
+  Object.assign(byId.get('L7'), { hints: ['The given term is f a; the empty slot on the right asks for its type.', 'Because f\'s result type mentions the input variable x, substituting a gives a type built from B and a.', 'Fill the type slot with B a using the application block on B and a.'] });
+  Object.assign(byId.get('L21'), { hints: ['Goal: Id A x z, with p : Id A x y and q : Id A y z in the context.', 'Eliminate q with ind_eq using its left endpoint y as the base point; choose a motive that keeps x fixed on the left.', 'The base evidence is p : Id A x y; at endpoint z the motive specializes to Id A x z.'] });
+  Object.assign(byId.get('prop_set'), { hints: ['The goal is isSet A: for every x y : A, show that the type Id A x y is a proposition.', 'First use H : isProp A with a fixed x to make A contractible; the relevant card adds a point to a proposition.', 'Next transport contractibility to the path space Id A x y, then use that every contractible type is a proposition.'] });
+  Object.assign(byId.get('nat_code_prop'), { hints: ['Goal: prove Π m k : ℕ. isProp (code m k); code compares m and k through eqb and selects 1 or 0.', 'Induct on m first; keep the motive as a Π over k so the inner induction still works for any k.', 'In the inner induction on k, equal zero cases compute code to 1 (use isProp_unit) and mismatched zero/successor cases compute to 0 (use isProp_empty).', 'In the suc/suc case code reduces to code m1 j, exactly the inner induction hypothesis.'] });
+  Object.assign(byId.get('nat_set'), { hints: ['Goal: isSet ℕ—for any x y and any two paths p, q : Id ℕ x y, prove p = q.', 'Use the encode–decode pair from the previous lesson: encode turns a path into code x y, and decode brings it back.', 'decode_encode says decode (encode p) = p, and code_prop says any two codes in code x y are equal.', 'Chain p = decode (encode p), apply decode to the equality of encodings, and finish with decode (encode q) = q.'] });
+  Object.assign(byId.get('swap_equiv'), { hints: ['Goal: (A × B) ≃ (B × A); by the quasi-inverse definition you need a forward map, an inverse, and two homotopies.', 'Both directions can use the same swap function that exchanges the two components.', 'Swapping twice returns the original pair by pair η, so both homotopies are refl.'] }); Object.assign(byId.get('curry_equiv'), { hints: ['Goal: (A × B → C) ≃ (A → B → C); you need a forward map, an inverse, and two homotopies.', 'Curry by taking a, b and passing the pair to h; uncurry by taking a pair and passing its projections to k.', 'Both composites return to the original function by pair η and function η, so both homotopies are refl.'] }); Object.assign(byId.get('prod_unit'), { hints: ['Goal: (A × 1) ≃ A—give a forward map, an inverse, and two homotopies.', 'Use fst for the forward direction and λa. ⟨a, ★⟩ for the inverse; the composite on A computes to a, so that homotopy is refl.', 'For the composite on A × 1, eliminate the pair p into (a, b); then use unit_contr b and cong to prove ⟨a, ★⟩ = ⟨a, b⟩.'] });
   return all;
 });

@@ -2,7 +2,7 @@
 (function (global) {
   'use strict';
   const en = {
-    check: 'Check', viewAnswer: 'View answer', hint: 'Hint', reset: 'Reset', previous: 'Previous level', next: 'Next level',
+    check: 'Check', viewAnswer: 'View answer', hint: 'Show hint', reset: 'Reset', previous: 'Previous level', next: 'Next level',
     selectLevel: 'Select level', language: 'Language', stars: 'Stars for this level', stay: 'Stay here',
     nextAction: 'Next level →', back: 'Back to level 1', brand: 'Block Workshop',
     Types: 'Types', Terms: 'Terms', Eliminators: 'Eliminators', Lemmas: 'Theorems', Given: 'Given', Rules: 'Inference rules',
@@ -15,12 +15,13 @@
     empty: 'The "answer" slot is still empty: drag an expression in from the left.',
     internal: 'Internal error: {message}', failed: 'Check failed', highlighted: '(highlighted the failing block)',
     correct: '✓ Correct type.', counts: '{count} blocks · target {par} blocks · ',
-    hintsUsed: 'used {count} hints', noHints: 'no hints', holes: 'There are {count} holes left to fill.',
+    hintsUsed: 'used {count} hints', hintsDone: 'All hints shown', noHints: 'no hints', holes: 'There are {count} holes left to fill.',
+    fit: 'Fit problem to canvas', levelComplete: 'Level complete',
     passed: '"{title}" passed · {count} blocks', clear: 'Clear all blocks in this level?',
     looksRight: '✓ Looks right. Press Check to confirm.', fatal: 'Blockly failed to load. Please reload the page.'
   };
   const zh = {
-    check: '检查', viewAnswer: '查看答案', hint: '提示', reset: '重置', previous: '上一关', next: '下一关',
+    check: '检查', viewAnswer: '查看答案', hint: '看提示', reset: '重置', previous: '上一关', next: '下一关',
     selectLevel: '选择关卡', language: '语言', stars: '本关星数', stay: '留在本关',
     nextAction: '下一关 →', back: '返回第一关', brand: '积木工坊',
     Types: '类型', Terms: '项', Eliminators: '消去子', Lemmas: '定理', Given: '已知', Rules: '推导规则',
@@ -33,7 +34,8 @@
     empty: '答案槽还是空的：请从左侧拖入一个表达式。',
     internal: '内部错误：{message}', failed: '检查失败', highlighted: '（已高亮出错的积木）',
     correct: '✓ 类型正确。', counts: '{count} 块积木 · 目标 {par} 块 · ',
-    hintsUsed: '使用了 {count} 条提示', noHints: '未使用提示', holes: '还有 {count} 处空槽需要填写。',
+    hintsUsed: '使用了 {count} 条提示', hintsDone: '全部提示已显示', noHints: '未使用提示', holes: '还有 {count} 处空槽需要填写。',
+    fit: '适配题目到画布', levelComplete: '关卡完成',
     passed: '“{title}”通过 · {count} 块积木', clear: '清空本关的所有积木？',
     looksRight: '✓ 看起来正确，点击“检查”确认。', fatal: 'Blockly 加载失败，请刷新页面重试。'
   };

@@ -46,10 +46,10 @@ Keep an eye on x's scope: x belongs strictly to this λ's body. Dragging it outs
 2. Right slot (argument): holds x. From x : A, x matches the exact input type that f requires.
 3. Combined result: applying f to x yields a term of type B, matching the goal!
 
-Click f, x, and the enclosing application block on the canvas to watch the type feedback move from A → B and A to B. This also teaches a handy problem-solving habit: when you don't already have an object of your target type, look for a function that produces it—its input type immediately tells you what ingredient to find next!`
+Click f, x, and the enclosing application block on the canvas to watch the type feedback move from A → B and A to B. This also teaches a handy problem-solving habit: when you don't already have an object of your goal type, look for a function that produces it—its input type immediately tells you what ingredient to find next!`
   },
   L7: {
-    'zh-CN': `这一课是依赖类型（Dependent Types）的第一课——冒号右边的答案槽里填的是 B a，一块用应用积木把类型族 B 和参数 a 组合起来的类型表达式！为什么这里要填写一个“应用”呢？
+    'zh-CN': `目标是推断项 f a 的类型：冒号右边的答案槽里填的是 B a，一块用应用积木把类型族 B 和参数 a 组合起来的类型表达式！为什么这里要填写一个“应用”呢？
 
 1. 先看 B 的类型：B : A → Type 0，说明 B 是一台“吃进一个 A，吐出一个具体类型”的类型族机器。
 2. 再看 f 的类型：f : Π x : A. B x，说明当你把任意参数 x 交给 f 时，返回值的类型会跟着变成 B x。
@@ -57,8 +57,8 @@ Click f, x, and the enclosing application block on the canvas to watch the type 
 
 为什么不能只填一个单独的 B？因为单独的 B 还是一台没收到参数的类型族（类型为 A → Type 0），只有用应用积木把 a 传给它，得到的 B a 才真正是一个具体类型（Type 0）。对比冒号两边：左边的 f a 是项层面的应用，右边的 B a 是类型层面的应用，参数不仅参与计算，也参与决定结果的类型！
 
-（小提示：如果你对“把函数应用到参数”“推断函数类型”还不太熟，可以先做函数工坊的 L2–L6；这一课作为依赖类型的第一课，只额外需要把同样的应用用于依赖函数和类型族。）`,
-    en: `This lesson opens Dependent types—the missing type on the right of the colon is B a, built with an application block combining the type family B and the argument a! Let's trace why:
+（前置提示：如果你对“把函数应用到参数”“推断函数类型”还不太熟，可以先做函数系列的 L2–L6。）`,
+    en: `Goal: infer the type of f a—the type on the right of the colon is B a, built with an application block combining the type family B and the argument a! Let's trace why:
 
 1. Check B's declaration: B : A → Type 0 means B is a type family that takes an A and returns a concrete type.
 2. Check f's dependent type: f : Π x : A. B x means the return type depends on whichever argument x is passed to f.
@@ -66,7 +66,7 @@ Click f, x, and the enclosing application block on the canvas to watch the type 
 
 Why isn't bare B enough? Alone, B is still a family waiting for an input (with type A → Type 0). Applying B to a produces the concrete type B a (in Type 0). Compare both sides of the colon: f a is application at the term level, and B a is application at the type level—the argument shapes both the value and its type!
 
-(Friendly note: if applying functions or inferring function types is still new, try Function workshop lessons L2–L6 first; this lesson opens Dependent types and only adds dependent application on top of that.)`
+(Prerequisite note: if applying functions or inferring function types is still new, try Function series L2–L6 first.)`
   },
   L8: {
     'zh-CN': `答案槽里躺着一颗五角星 ★，完整的判断是 Γ ∅ ⊢ ★ : 1。即使条件清单空空如也（∅），我们也能直接构造出单元类型的标准值：
@@ -174,7 +174,7 @@ One neat bonus: refl isn't limited to expressions that look identical character-
 2. p（桥梁）：提供“x 与 y 相等”的证据 Id A x y；
 3. b（起点货物）：真正要被运过去的实物，类型为 B x。
 
-好奇 transport 卡片里面藏着什么吗？右键选择“查看类型与构造…”，你会看到它展开成等式消去子 ind_eq（通常简记为 J，积木上显示为 ind_{=}）的应用：J A x (λw. λq. B w) b y p。其中的目标族 λw. λq. B w 规定“到了任意位置 w，就要交出一个 B w”；而当终点刚好停在起点 x、相等证据是 refl 时，起点处的 b 就已经够用了！ind_eq 正是把“起点 x 处已有的材料 b”沿着任意相等证明 p 推广到终点 y，从而安全地交出 B y。`,
+好奇 transport 卡片里面藏着什么吗？右键选择“查看类型与构造…”，你会看到它展开成等式消去子 ind_eq（equality eliminator，通常简记为 J，积木上显示为 ind_{=}）的应用：J A x (λw. λq. B w) b y p。其中的目标族 λw. λq. B w 规定“到了任意位置 w，就要交出一个 B w”；而当终点刚好停在起点 x、相等证据是 refl 时，起点处的 b 就已经够用了！ind_eq 正是把“起点 x 处已有的材料 b”沿着任意相等证明 p 推广到终点 y，从而安全地交出 B y。`,
     en: `The final cargo slot is filled with b, completing transport A B x y p b. Starting from b : B x, the equality bridge p : Id A x y carries it safely into B y!
 
 Three distinct roles work together here—each has its own type and cannot be swapped:
@@ -192,11 +192,11 @@ Right-click transport and choose “View type and construction…” to peek ins
 3. 为什么和目标 add (suc k) 0 = suc k 对得上？因为加法 add 是按第一个参数递归定义的，遇到 suc k 时会自动展开计算：add (suc k) 0 ≡ suc (add k 0)。类型检查器算完这一步后，立刻认出两边是同一个等式目标！
 
 这正是完整定理 add_zero 的后继一步！右键点击卡片库里的 add_zero（选择“查看类型与构造…”），就能看到整份证明如何用 refl 搞定起点 0（因为 add 0 0 ≡ 0），再用 ind_nat 把你刚才这一招反复接力到所有自然数上；顺便还可以右键 suc_cong 查看“相等两边同取后继”的证明。它们全都是由最基础的积木搭成、经过严格检查且不依赖任何额外公理的真正证明！`,
-    en: `The missing evidence slot is filled with ih, completing suc_cong (add k 0) k ih! Let's trace how this induction relay hits the target:
+    en: `The missing evidence slot is filled with ih, completing suc_cong (add k 0) k ih! Let's trace how this induction relay hits the goal:
 
 1. Hold the baton ih: in Γ, ih : Id ℕ (add k 0) k is already proved, guaranteeing add k 0 = k.
 2. Advance with suc_cong: given the two numbers (add k 0 and k) and their equality proof ih, suc_cong applies suc to both sides, producing Id ℕ (suc (add k 0)) (suc k)!
-3. Why does that match the goal add (suc k) 0 = suc k? Because add recurses on its first argument, it computes add (suc k) 0 ≡ suc (add k 0). The checker performs that computation and sees the exact same equality target!
+3. Why does that match the goal add (suc k) 0 = suc k? Because add recurses on its first argument, it computes add (suc k) 0 ≡ suc (add k 0). The checker performs that computation and sees the exact same equality goal!
 
 You just built the inductive step of the full theorem add_zero! Right-click add_zero in the card shelf (“View type and construction…”) to see how refl proves the base case 0 (since add 0 0 ≡ 0) and ind_nat chains this exact relay step across every natural number—and right-click suc_cong to see how successor-congruence is proved too. Every piece is genuinely checked from ordinary blocks with zero hidden axioms!`
   },

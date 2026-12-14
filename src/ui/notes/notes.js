@@ -138,6 +138,34 @@ export function createNotes({ workspace, host, locale, getLevel, getAnswer, onCh
     b.addEventListener('click', e => { e.stopPropagation(); action(); });
     return b;
   }
+  // Split a guide at its first "\n\n<detail heading>\n" so the extra reading
+  // material becomes a collapsed <details>. The DOM textContent still equals
+  // the exact source string (newline text node between summary and body).
+  const GUIDE_DETAIL_RE = /\n\n(详细一点[：:][^\n]*|More detail[：:][^\n]*)\n/;
+  function renderGuide(container, source) {
+    const wasOpen = !!container.querySelector('details.guide-details')?.open;
+    container.replaceChildren();
+    const match = GUIDE_DETAIL_RE.exec(source);
+    if (!match) { container.textContent = source; return; }
+    const before = source.slice(0, match.index + 2);
+    const bodyText = source.slice(match.index + match[0].length);
+    if (before) container.append(document.createTextNode(before));
+    const details = document.createElement('details');
+    details.className = 'guide-details';
+    const summary = document.createElement('summary');
+    summary.textContent = match[1];
+    const body = document.createElement('div');
+    body.className = 'guide-details-body';
+    body.textContent = bodyText;
+    details.append(summary, document.createTextNode('\n'), body);
+    details.open = wasOpen;
+    details.addEventListener('toggle', () => {
+      if (destroyed) return;
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(layout);
+      else layout();
+    });
+    container.append(details);
+  }
   function updateCard(note) {
     const card = cards.get(note.id);
     const answerMode = note.tutorial && getAnswerMode();
@@ -199,7 +227,7 @@ export function createNotes({ workspace, host, locale, getLevel, getAnswer, onCh
     if (note.tutorial) {
       curBody.readOnly = true;
       curBody.tabIndex = note.collapsed ? -1 : 0;
-      curBody.textContent = (tutorials[levelId]?.[locale()] || tutorials[levelId]?.en || '');
+      renderGuide(curBody, tutorials[levelId]?.[locale()] || tutorials[levelId]?.en || '');
     } else {
       curBody.readOnly = false;
       curBody.tabIndex = note.collapsed ? -1 : 0;

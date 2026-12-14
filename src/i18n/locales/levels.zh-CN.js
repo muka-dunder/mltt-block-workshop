@@ -3,94 +3,94 @@
   'use strict';
   const LEVELS_ZH_CN = {
     R1: {
-      title: '横线里面的判断', tag: '前提与判断',
+      title: '规则里的判断', tag: '前提与判断',
       story: '提交槽内的函数应用横线卡嵌着两张 ⊢ 判断卡。在第一张里填 f，第二张里填 x；横线下面由这两个判断得到 f x : B。',
       hints: ['紫色卡片上半部列条件，⊢ 后的槽填写这个判断中的项。', '第一张判断卡填 f，第二张填 x；两张卡使用相同的已知条件。', '把 Π-elim 放进规则槽，再在下方判断中填入 f x；检查器会验证结论与规则推出的结果一致。']
     },
     R0: {
-      title: '第一步推导', tag: '函数应用规则 · Π 消去',
+      title: '你的第一张推导', tag: '函数应用规则 · Π 消去',
       story: '补全横线上方的两个前提，在横线右侧插入 Π-elim，并在下方构造结论 f x : B。',
       hints: ['第一个前提需要函数，把 f 拖进横线上方的第一个槽。', '第二个前提需要参数，把 x 拖进第二个槽。', '将 Π-elim 拖入规则槽，再用函数应用积木构造 f x，填进下方结论的空槽。']
     },
     L0: {
       title: '你是谁', tag: '变量',
-      story: '答案槽里已经有局部变量 x : A，直接把它拖进来。',
-      hints: ['答案槽左侧写着 x : A，这就是它的局部变量。', '将鼠标悬停在 x 上会弹出变量积木；把它拖进答案槽。', '变量积木会自动绑定到答案槽的 x，这就是 LBM 的作用域规则。']
+      story: '答案槽左边有局部变量 x : A：悬停 x 弹出变量积木，再把它拖进答案槽。',
+      hints: ['目标 ? : A 要一个类型为 A 的项。', '在答案槽左边找到 x : A；把鼠标悬停在 x 上会弹出变量积木。', '把变量积木拖进答案槽并点“检查”；它会自动绑定到答案槽的 x。']
     },
     L1: {
-      title: '创建变量', tag: 'λ 与作用域',
+      title: '原样返回', tag: 'λ 与作用域',
       story: '局部变量在 λ 中诞生：它的名字只在函数体内可见。',
       hints: ['目标是 A → A：你需要一个接受 A 并返回 A 的函数。', '把 λ 拖进答案槽，将它绑定的变量命名为 x。', '在 λ 的函数体内放一个变量积木：下拉菜单里只有它自己的 x。']
     },
     L2: {
-      title: '外层的 x', tag: 'λ 与外层变量',
+      title: '外层变量', tag: 'λ 与外层变量',
       story: 'λ 会绑定一个新变量；答案槽中的 x 位于外层，仍然可以使用。',
       hints: ['上下文中已经有 x : A；目标是 B → A。', '先用 λ 引入 y : B。', '函数体必须返回一个 A：使用外层的 x，不要用 y。']
     },
     L3: {
-      title: '使用函数', tag: '应用',
+      title: '使用一个函数', tag: '应用',
       story: '函数等待接受参数：f 接受一个 A，而 x 恰好是 A。',
       hints: ['答案槽里有局部变量 f : A → B 和 x : A。', '把应用积木拖进答案槽：函数放左边，参数放右边。', '将鼠标悬停在 f / x 上获取变量积木，然后构造 f x。']
     },
     L4: {
-      title: '两层应用', tag: '连续应用',
+      title: '连续应用', tag: '连续应用',
       story: 'f 先接受一个 A，再接受一个 B；x 和 y 恰好是这两个参数。',
       hints: ['答案槽里有局部变量 f : A → B → C、x : A 和 y : B。', '先计算 f x：它得到一个类型为 B → C 的函数。', '再传入 y：f x y（应用按左结合）。']
     },
     L5: {
-      title: '柯里化', tag: '部分应用',
+      title: '多参数与部分应用', tag: '部分应用',
       story: 'f 接受一个 A 后，剩下的 B → C 本身就是答案；这就是柯里化。',
       hints: ['目标是 B → C；注意 f x 已经具有这个类型。', 'f : A → B → C 接受一个 A，剩下的就是 B → C。', '无需 λ：用应用积木构造 f x 即可。']
     },
     L6: {
-      title: '推断应用的类型', tag: '类型推断',
+      title: '推断类型', tag: '类型推断',
       story: '给定项 f x。推断它的类型并提交类型本身。',
       hints: ['项是 f x。由于 f : A → B 且 x : A，应用结果是 B。', '这里填写的是类型：提交 f x 的结果类型 B。', 'B 是答案槽中的局部变量。将鼠标悬停在 B 上，把变量积木拖进类型空槽。']
     },
     L7: {
-      title: '推断 Pi 应用的类型', tag: '依赖函数应用',
+      title: '类型跟着参数变', tag: '依赖函数应用',
       story: '现在 f 是依赖函数。将它应用于 a 并推断结果类型：值域会随参数变化。',
-      hints: ['f : (x : A) → B x。将 f 应用于 a 得到类型 B a，这是随参数变化的类型。', '这里填写的是类型：用应用积木构造 B a。', '从局部变量中拖出 B 和 a；B 是类型族，a 是参数。']
+      hints: ['给定项是 f a；冒号右边的空槽要你填写它的类型。', 'f 的结果类型提到了输入变量 x，代入 a 后得到由 B 和 a 组成的类型。', '用应用积木把 B 和 a 组合成 B a，填进类型槽。']
     },
     L8: {
-      title: '单元类型：引入', tag: '1（单元类型）',
+      title: '唯一的一颗星', tag: '1（单元类型）',
       story: '单元类型 1 恰好有一个规范元素：★。',
       hints: ['目标是单元类型 1。', '它的引入规则给出 ★ : 1。', '把 ★ 拖进答案槽。']
     },
     L9: {
-      title: '单元类型：消去', tag: '1-消去',
+      title: '拆开单元', tag: '1-消去',
       story: '使用类型族 C 消去一个单元类型的值。由 c : C ★ 可得项 ind_unit u C c 的类型为 C u。',
       hints: ['C : 1 → Type 是一个类型族，u : 1，且 c : C ★。', '使用消去规则：ind_unit u C c。', '它返回 C u，即把类型族应用于这个单元值。']
     },
     L10: {
       title: '单元类型：计算', tag: '1-计算',
       story: '当输入为 ★ 时，ind_unit 计算为基本情况：ind_unit ★ C c ≡ c。',
-      hints: ['目标是 C ★。c 已经具有这个类型，但本关要求使用计算规则。', '构造 ind_unit ★ C c：当 u = ★ 时，消去子会化简为基本情况 c。', '用普通应用积木依次给 ind_unit 传入 ★、类型族 C 和基本情况 c。']
+      hints: ['目标是 C ★。c 已经具有这个类型，但本关要求使用计算规则。', '构造 ind_unit ★ C c：当 u = ★ 时，消去子（eliminator）会化简为基本情况 c。', '用普通应用积木依次给 ind_unit 传入 ★、类型族 C 和基本情况 c。']
     },
     L11: {
-      title: '空类型：消去', tag: '0-消去',
+      title: '从空推出一切', tag: '0-消去',
       story: '空类型 0 没有元素。从 e : 0 可以推出任何结论。',
       hints: ['0 是空类型：它没有引入规则。', '消去规则：由 e : 0 可构造任意类型 A 的项 absurd e。', '拖出 absurd，把 e 放进去。']
     },
     L12: {
-      title: '积类型：引入', tag: 'x（积类型）',
+      title: '打包两个东西', tag: 'x（积类型）',
       story: '积类型 A x B 将一个 A 和一个 B 配成一对。',
       hints: ['目标是积类型 A x B（非依赖的 Sigma 类型）。', '引入规则：把一个 A 和一个 B 配成一对。', '拖出配对积木，然后把 a 和 b 放进两个槽中。']
     },
     L13: {
-      title: 'Sigma：用归纳定义 fst', tag: 'Sigma 消去',
-      story: '使用 ind_sigma 为依赖对定义 fst。',
-      hints: ['用 λ 引入 p。目标变为 A。', '用 ind_sigma 消去 p；动机恒为 A。', '在归纳步骤中绑定 a : A 和 b : B a，然后返回 a。']
+      title: '拆开一个包裹', tag: 'Sigma 消去',
+      story: '用 with_pair 拆开包裹 p : Σ x : A. B x，再从分支 λa. λb. ? 里返回类型为 A 的第一项 a。',
+      hints: ['包裹 p 已经在上下文里。', 'with_pair 打开 p，给分支提供 a : A 和 b : B a。', '返回类型为 A 的那一项。']
     },
     L14: {
-      title: 'Sigma：用归纳定义 snd', tag: 'Sigma 消去',
+      title: '用 ind_sigma 取第二项', tag: 'Sigma 消去',
       story: '对积形式的 Sigma 类型使用 ind_sigma 定义 snd。',
       hints: ['用 λ 引入 p。目标变为 B。', '用 ind_sigma 消去 p；动机恒为 B。', '在归纳步骤中绑定 a : A 和 b : B，然后返回 b。']
     },
     L15: {
-      title: '同一类型：引入', tag: 'Id',
-      story: 'refl 证明定义相等，因此它是 Id A a a 的一个项。',
-      hints: ['Id A a a 是证明 a 等于 a 的类型。', '它的引入规则是 refl。', '把 refl 拖进答案槽。']
+      title: '相等类型：引入', tag: 'Id',
+      story: '相等类型 Id A a a 表示“a 等于 a”这一命题；refl 证明定义相等，是它的一个项。',
+      hints: ['相等类型 Id A a a 是证明 a 等于 a 的类型。', '它的引入规则是 refl。', '把 refl 拖进答案槽。']
     },
     L16: {
       title: '宇宙', tag: 'Type 0 : Type 1',
@@ -108,9 +108,9 @@
       hints: ['目标两边已经写好；你需要让检查器确认它们相等。', 'add 是透明的，所以检查器会计算它：add 2 2 化简为 4。', '因此 refl 就够了：它证明定义相等，无需归纳。']
     },
     L19: {
-      title: '传输', tag: '传输',
-      story: '如果 x 和 y 相等，就可以将 B x 中的任何项传输到 B y。这是 J 最实用的用途。',
-      hints: ['以 x 为基点，对 p 进行消去。', '动机是 λw q. B w。', 'd 就是 b：它已经属于 B x。']
+      title: '相等可以拿来用', tag: '传输',
+      story: '如果 x 和 y 相等，B x 中的项就能沿着相等证据搬到 B y。用 transport 卡片搬运 b。',
+      hints: ['transport 卡片已经封装好等式消去机制。', '缺少的输入槽需要一个类型为 B x 的项。', '上下文正好提供了这份起点材料。']
     },
     L20: {
       title: '类型也是项', tag: '宇宙',
@@ -118,9 +118,9 @@
       hints: ['对任意类型 A，A 自然等于 A。', '直接使用 refl。', '注意 Id 的第一个参数是 Type 0 本身。']
     },
     L21: {
-      title: 'BOSS：传递性', tag: '两次消去',
+      title: '传递性', tag: '两次消去',
       story: '最终挑战：给定 x = y 和 y = z，证明 x = z。基点和动机都要选对。',
-      hints: ['这次对 q 进行消去：q 连接 y 和 z。', '选择 y 作为基点，动机就是 λw r. Id A x w。', 'd 就是 p，它的类型恰好是 Id A x y。']
+      hints: ['目标是 Id A x z，上下文里有 p : Id A x y 和 q : Id A y z。', '对 q 做 ind_eq 消去，以左端 y 为基点；动机把 x 固定在等式左端。', '起点证据用 p : Id A x y；走到终点 z 时，动机正好实例化为 Id A x z。']
     },
     L22: {
       title: '三重否定', tag: '直觉主义与经典逻辑',
@@ -130,7 +130,7 @@
     journey_ind_nat: {
       title: '用原始归纳规则', tag: '归纳',
       story: '用原始的自然数消去子证明 add n 0 = n。动机必须提到 k：归纳走到哪个数 k，就证哪个数的等式 add k 0 = k。',
-      hints: ['ind_{ℕ} 沿着 n 走一遍，需要四样东西：自然数 n、动机、起点和接力步。', '动机 λk. Id ℕ (add k 0) k 必须提到 k；不依赖 k 的动机无法在 suc k 处把目标变成 ih 能用的形状。', '起点：add 0 0 会算成 0，所以 refl 就能证明 Id ℕ 0 0。', '接力 λk. λih.：add (suc k) 0 会算成 suc (add k 0)，把 ih 交给 suc_cong，就得到 Id ℕ (suc (add k 0)) (suc k)。']
+      hints: ['目标是 Id ℕ (add n 0) n；ind_{ℕ} 沿 n 走一遍，需要动机、起点和接力步。', '动机必须提到归纳变量 k，这样走到 suc k 时目标才变成 suc k 的等式；写死 n 的动机接不上。', '起点：add 0 0 计算成 0，所以 refl 证明 Id ℕ 0 0。', '接力：在 suc k 处 add (suc k) 0 计算成 suc (add k 0)；把 ih 交给 suc_cong，得到同取后继的等式。']
     },
     id_sym: {
       title: '反向相等', tag: '相等 · J',
@@ -160,42 +160,42 @@
     prop_contr: {
       title: '命题加点即可缩', tag: '命题加点',
       story: '命题至多有一个点。给它一个点 a，再用 H a x 作为收缩。',
-      hints: ['收缩的中心就是已知的 a。', '对任意 x，H a x 是一条 a = x 的路径。', '把中心和收缩打包成序对；不需要任何消去子。']
+      hints: ['目标是构造 isContr A = Σ c : A. Π x : A. Id A c x，上下文有 H : isProp A 和 a : A。', '取 a 作中心；对任意 x，H a x : Id A a x 就是收缩。', '用配对积木把中心和收缩打包；不需要消去子。']
     },
     contr_path: {
-      title: '可缩类型的相等', tag: '可缩的相等类型',
+      title: '可缩类型的相等（进阶）', tag: '可缩的相等类型',
       story: '在可缩类型中，先从 x 走到中心，再走到 y。收缩消去 q，并在起点情形使用 sym_trans。',
       hints: ['把 c 拆成 <a, s>，其中 s : Π x. a = x。', 'x = y 的中心是 trans (sym (s x)) (s y)。', '在基点 x 处用 J 消去 q。', '动机必须在每个终点 z 处重新计算中心。', '在起点情形，中心化简为 trans (sym (s x)) (s x)，也就是 sym_trans (s x)。']
     },
     prop_set: {
       title: '命题是集合', tag: '命题 → 集合',
       story: '展开 isSet：由 H 和 x 得到可缩的 A，再取其可缩的相等类型，最后用“可缩即命题”。',
-      hints: ['展开 isSet：对 x y : A，证明 x = y 是命题。', 'H : isProp A 与 x : A 通过 isContr_of_isProp 让 A 可缩。', 'isContr_path 把可缩性带到相等类型上。', '最后用 isProp_of_isContr：可缩类型是命题。']
+      hints: ['目标是 isSet A：对任意 x、y : A，证明类型 Id A x y 是命题。', '先用 H : isProp A 和固定的 x 让 A 可缩；找那张“命题加点即可缩”的卡片。', '再把可缩性带到路径空间 Id A x y，最后用“可缩类型是命题”收尾。']
     },
     prod_unit: {
       title: '乘积与单元', tag: '等价 · A × 1',
       story: '等价由一个函数、一个逆和两个逐点同伦组成。用 fst 与 λa. <a, ★>，再消去序对。',
-      hints: ['取 f := fst，g := λa. <a, ★>。', 'f (g a) 会计算成 a，所以这一侧的同伦是 refl。', '要证 g (f p) = p，用 ind_sigma 消去 p，于是 p = <a, b>。', '把 cong (λu. <a, u>) 用在 unit_contr b 上，就得到 <a, ★> = <a, b>。']
+      hints: ['目标是等价 (A × 1) ≃ A：给出正向函数、逆和两条同伦。', '正向用 fst，逆向用 λa. ⟨a, ★⟩；在 A 上的复合计算成 a，同伦填 refl。', '在 A × 1 上的复合要把序对 p 拆成 (a, b)；用 unit_contr b 和 cong 证明 ⟨a, ★⟩ = ⟨a, b⟩。']
     },
     swap_equiv: {
       title: '交换乘积', tag: '等价 · 交换',
       story: '交换在定义上就是自己的逆。序对 η 让两个复合都等于恒等，所以两个同伦都是 refl。',
-      hints: ['定义 swap p := <snd p, fst p>。', '交换在定义上就是自己的逆。', 'swap (swap p) 是 <fst p, snd p>，由序对 η 等于 p。', '因此两个同伦都是 refl。']
+      hints: ['目标是等价 (A × B) ≃ (B × A)；按准逆定义需要正向函数、逆和两条同伦。', '两个方向都可以用交换两个分量的 swap 函数。', '交换两次由配对 η 定义地回到原配对，所以两条同伦都是 refl。']
     },
     curry_equiv: {
       title: '柯里化等价', tag: '等价 · 柯里化',
       story: '柯里化与反柯里化在 β 和 η 下互逆。两个复合都化简为恒等，所以两个同伦都是 refl。',
-      hints: ['f h := λa b. h <a, b>；g k := λp. k (fst p) (snd p)。', 'g (f h) 是 λp. h <fst p, snd p>，由序对 η 与函数 η 等于 h。', 'f (g k) 是 λa b. k a b，由 β 与函数 η 等于 k。', '完全不需要归纳：两个同伦都是 refl。']
+      hints: ['目标是等价 (A × B → C) ≃ (A → B → C)；需要正向函数、逆和两条同伦。', '柯里化取 a、b 后把序对交给 h；反柯里化取序对后把两个投影交给 k。', '两个复合由配对 η 和函数 η 回到原函数，所以两条同伦都是 refl。']
     },
     nat_code_prop: {
-      title: '自然数相等的编码', tag: '自然数 · 编码族',
+      title: '自然数相等的编码（进阶）', tag: '自然数 · 编码族',
       story: 'code 是一个 Bool 测试，而不是递归类型族。先对 m、再对 k 做归纳，证明 Π m k. isProp (code m k)。',
-      hints: ['code m k 就是若 eqb m k 则 1 否则 0，并在 Type 0 处标注。', '先对 m 归纳；动机是 Π k. isProp (code m k)，这样内层归纳仍能看到 k。', 'm = 0、k = 0 时 code 计算成 1，用 isProp_unit。', 'm = 0、k = suc j 以及对偶情形都计算成 0，用 isProp_empty。', 'suc/suc 会化简为 code m1 j，用内层归纳假设。']
+      hints: ['目标是证明 Π m k : ℕ. isProp (code m k)；code 用 eqb 比较 m 和 k，并在 1 与 0 之间选择。', '外层先对 m 归纳；动机要保留对 k 的 Π，这样内层归纳对任意 k 都仍然可用。', '内层对 k 归纳：相等的零情形 code 算成 1，用 isProp_unit；不匹配的零/后继情形算成 0，用 isProp_empty。', 'suc/suc 情形 code 化简为 code m1 j，正好交给内层归纳假设。']
     },
     nat_set: {
-      title: '自然数是集合', tag: '自然数 · 集合性',
+      title: '自然数是集合（最终挑战）', tag: '自然数 · 集合性',
       story: '先把路径编码进 code 族，再解码回来。code_prop 说明两个编码相等，于是 p 与 q 相等。',
-      hints: ['encode 把 m = k 送到 code m k；decode 把 code m k 送回 m = k。', 'decode_encode 说明 decode (encode p) = p。', 'code_prop 说明 code m k 中任意两个元素都相等。', '用 sym、cong 和 trans 串起 p = decode (encode p) = decode (encode q) = q。']
+      hints: ['目标是 isSet ℕ：对任意 x、y 和任意两条路径 p、q : Id ℕ x y，证明 p = q。', '使用上一课的 encode–decode 对：encode 把路径送进 code x y，decode 再把它送回来。', 'decode_encode 说明 decode (encode p) = p；code_prop 说明 code x y 中任意两个编码相等。', '用等式串起来：p = decode (encode p)，再对两个编码应用 decode，最后接回 decode (encode q) = q。']
     },
     journey_beta: {
       title: '第一次计算', tag: 'β 计算',
@@ -204,7 +204,7 @@
     },
     journey_iota_unit: {
       title: '单元类型的计算', tag: 'ι 计算',
-      story: '消去子遇到 ★，就会化简成基本情况 c。把 c 填到右边。',
+      story: '消去子（eliminator）遇到 ★，就会化简成基本情况 c。把 c 填到右边。',
       hints: ['消去子遇到 ★ 时会直接化简成基本情况，不再看类型族。', '右边填 c；ind_unit ★ C c 会计算成 c。']
     },
     journey_delta: {
@@ -275,7 +275,7 @@
     journey_pair: {
       title: '第二格看第一格', tag: '依赖序对',
       story: '第一格装什么，决定第二格应该装哪种东西。把已经配好的 a 和 b 装进同一个序对吧！',
-      hints: ['题目要由已知的 a 和 b 构造依赖序对 Σ x : A. B x。', '第一格类型是 A，所以把 a 放进去；这样第二格的类型就确定为 B a。', 'b : B a 正好符合确定后的第二格，用配对积木把 a 和 b 组合起来。']
+      hints: ['目标是依赖序对类型 Σ x : A. B x，上下文提供了 a 和 b。', '第一格类型是 A；选 a，第二格的类型就变成 B a。', 'b : B a 符合第二格；用配对积木把两者打包。']
     },
     journey_nat: {
       title: '从零开始', tag: '自然数',
@@ -290,7 +290,7 @@
     journey_induction: {
       title: '第一次归纳', tag: '归纳证明',
       story: '起点已经站稳，这关专心练习归纳的接力一步：用 ih，把 k + 0 = k 推进到下一阶。完整归纳证明可以在 add_zero 定理的详情里查看。',
-      hints: ['目标是归纳接力步 add (suc k) 0 = suc k，k 和归纳假设 ih 已经在作用域里。', '使用 suc_cong 卡片，它能把一个等式变成两边同时取后继后的等式。', '把 (add k 0)、k 和 ih 交给 suc_cong；add (suc k) 0 会计算成 suc (add k 0)，正好与目标一致。']
+      hints: ['目标是归纳接力步 add (suc k) 0 = suc k；k 和 ih 已在作用域里。', 'add (suc k) 0 计算成 suc (add k 0)，所以需要一个把等式两边同取后继的引理。', '把 (add k 0)、k 和 ih 交给 suc_cong 卡片，完成这一步。']
     },
     function_compose: {
       title: '函数复合', tag: '函数复合',

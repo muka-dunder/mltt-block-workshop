@@ -53,6 +53,13 @@ export function createHintPanel({ getLevel }) {
     }
     refresh();
   }
+  function paintButton() {
+    const done = shown >= hints.length;
+    const label = done ? t('hintsDone') : t('hint') + ' ' + (shown + 1) + '/' + hints.length;
+    btn.disabled = done;
+    btn.textContent = label;
+    btn.setAttribute('aria-label', label);
+  }
   function refresh() {
     const lv = getLevel();
     const custom = lv && lv.custom;
@@ -65,15 +72,7 @@ export function createHintPanel({ getLevel }) {
       item.textContent = hints[i];
       list.appendChild(item);
     }
-    if (!custom && !empty) {
-      btn.disabled = false;
-      if (shown >= hints.length) {
-        btn.textContent = t('hintsUsed', { count: hints.length });
-        btn.disabled = true;
-      } else {
-        btn.textContent = t('hint') + ' ' + (shown + 1) + '/' + hints.length;
-      }
-    }
+    if (!custom && !empty) paintButton();
   }
   function reveal() {
     if (!hints.length || shown >= hints.length) return;
@@ -82,12 +81,7 @@ export function createHintPanel({ getLevel }) {
     list.appendChild(item);
     shown++;
     saveShown();
-    if (shown >= hints.length) {
-      btn.textContent = t('hintsUsed', { count: hints.length });
-      btn.disabled = true;
-    } else {
-      btn.textContent = t('hint') + ' ' + (shown + 1) + '/' + hints.length;
-    }
+    paintButton();
   }
   btn.addEventListener('click', reveal);
   return { init: sync, render: sync, destroy() { btn.removeEventListener('click', reveal); } };

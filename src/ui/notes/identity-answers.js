@@ -1,7 +1,7 @@
 // Worked explanations for the HoTT identity-type lessons, split out of journey-answers.js to stay within the file line budget.
 export const IDENTITY_ANSWERS = {
   id_sym: {
-    'zh-CN': `一句话：答案是 J A x (λw q. Id A w x) refl y p；起点在 x，动机把终点 w 放回左端，终点 y 就得到 y = x。
+    'zh-CN': `目标：已知 p : Id A x y，证明 Id A y x。
 
 1. 目标 Id A y x；手头只有 p : Id A x y，所以对 p 做 J。
 2. 起点 a := x：这是 p 的左端，也是 J 唯一能提供 refl 的地方。
@@ -11,7 +11,7 @@ export const IDENTITY_ANSWERS = {
 6. 完整项：J A x (λw q. Id A w x) refl y p。
 7. 为什么不能直接 refl：y 与 x 是不同变量，不定义相等；J 把 x 处的平凡证明沿 p 搬到 y，才把方向反过来。
 8. 检查一下动机：若写成 λw q. Id A x w，终点给的是 x = y，方向反了；若动机忽略 w，终点不会替换端点。动机里的 w 是让结果类型随终点变化的关键。`,
-    en: `In one line: the answer is J A x (λw q. Id A w x) refl y p; the base point is x, the motive puts the endpoint w back on the left, and the endpoint y yields y = x.
+    en: `Goal: given p : Id A x y, prove Id A y x.
 
 1. The goal is Id A y x; the only path available is p : Id A x y, so eliminate p with J.
 2. Base point a := x: the left endpoint of p, and the only place where J can use refl.
@@ -23,9 +23,9 @@ export const IDENTITY_ANSWERS = {
 8. Check the motive: with λw q. Id A x w the endpoint gives x = y, the wrong direction; with a motive that ignores w the endpoint is never replaced. The w inside the motive is what makes the result type depend on the endpoint.`
   },
   id_trans: {
-    'zh-CN': `一句话：答案是 J A y (λw r. Id A x w) p z q；起点在 y，起点证据是 p，终点 z 就得到 x = z。
+    'zh-CN': `目标：已知 p : Id A x y 与 q : Id A y z，证明 Id A x z。
 
-如果你已经做过“传递性（BOSS: transitivity）”那一关，这里就是把同一个证明作为路径代数的第二步再走一遍：对 q 做 J，动机 λw r. Id A x w，起点证据 p；这次重点看动机和起点证据如何配合。
+如果你已经做过“传递性（Transitivity）”那一关，这里就是把同一个证明作为路径代数的第二步再走一遍：对 q 做 J，动机 λw r. Id A x w，起点证据 p；这次重点看动机和起点证据如何配合。
 
 1. 目标 Id A x z；两条路径 p : x = y、q : y = z 共享中点 y。
 2. 选择消去 q：它的起点是 y，而 p 的终点正是 y，p 可以直接当起点证据。
@@ -36,10 +36,10 @@ export const IDENTITY_ANSWERS = {
 7. 完整项：J A y (λw r. Id A x w) p z q。
 8. 关键点：起点证据不一定是 refl。本关起点处两端是 x、y，不定义相等，所以必须交 p；这正是 J 比 refl 强的地方。
 9. 为什么消去 q 而不是 p：消去 p 时起点 x 处需要的正是目标 x = z 本身，没有独立的起点证据；q 的起点 y 处则有 p 可用。
-10. 这与“传递性（BOSS: transitivity）”卡片内部的构造一致；这里把它拆成原始 J，看清动机和起点证据如何配合。`,
-    en: `In one line: the answer is J A y (λw r. Id A x w) p z q; the base point is y, the base evidence is p, and the endpoint z yields x = z.
+10. 这与“传递性（Transitivity）”卡片内部的构造一致；这里把它拆成原始 J，看清动机和起点证据如何配合。`,
+    en: `Goal: given p : Id A x y and q : Id A y z, prove Id A x z.
 
-If you have already done the “BOSS: transitivity” level, this walks the same proof once more as the second step of the path algebra: eliminate q with J, motive λw r. Id A x w, base evidence p; this time focus on how the motive and base evidence cooperate.
+If you have already done the “Transitivity” level, this walks the same proof once more as the second step of the path algebra: eliminate q with J, motive λw r. Id A x w, base evidence p; this time focus on how the motive and base evidence cooperate.
 
 1. The goal is Id A x z; the paths p : x = y and q : y = z share the midpoint y.
 2. Choose to eliminate q: it starts at y, and p ends at y, so p can serve directly as the base evidence.
@@ -50,10 +50,10 @@ If you have already done the “BOSS: transitivity” level, this walks the same
 7. Full term: J A y (λw r. Id A x w) p z q.
 8. The key point: base evidence need not be refl. At this base point the two sides are x and y, which are not definitionally equal, so p must be supplied. That is exactly where J is stronger than refl.
 9. Why eliminate q rather than p: eliminating p would ask at the base point x for the goal x = z itself, so there is no independent base evidence; q has p ready at its base point y.
-10. This matches the construction inside the “BOSS: transitivity” card; here it is unpacked into raw J so the motive and base evidence are visible.`
+10. This matches the construction inside the “Transitivity” card; here it is unpacked into raw J so the motive and base evidence are visible.`
   },
   id_cong: {
-    'zh-CN': `一句话：答案是 J A x (λw q. Id B (f x) (f w)) refl y p；起点在 x，终点 y 把 f y 放进右端。
+    'zh-CN': `目标：已知 f : A → B 与 p : Id A x y，证明 Id B (f x) (f y)。
 
 1. 目标 Id B (f x) (f y)；有 f : A → B 和 p : x = y。
 2. 对 p 做 J，起点 a := x。
@@ -63,7 +63,7 @@ If you have already done the “BOSS: transitivity” level, this walks the same
 6. 完整项：J A x (λw q. Id B (f x) (f w)) refl y p。
 7. 为什么动机不能写成常量 Id B (f x) (f y)：那样起点处就要求 f x = f y，而这不是定义相等的，refl 给不出来，J 无法启动。
 8. 这就是 cong；在“乘积与单元（A × 1 is A）”一课里，它把 unit_contr b 送成 (a,★) = (a,b)；在“自然数是集合（Nat is a set）”一课里，它把编码的相等送成路径的相等。`,
-    en: `In one line: the answer is J A x (λw q. Id B (f x) (f w)) refl y p; the base point is x, and the endpoint y puts f y on the right.
+    en: `Goal: given f : A → B and p : Id A x y, prove Id B (f x) (f y).
 
 1. The goal is Id B (f x) (f y); we have f : A → B and p : x = y.
 2. Eliminate p with J, base point a := x.
@@ -75,7 +75,7 @@ If you have already done the “BOSS: transitivity” level, this walks the same
 8. This is cong; in “A × 1 is A” it turns unit_contr b into (a,★) = (a,b), and in “Nat is a set” it turns equality of codes into equality of paths.`
   },
   id_sym_trans: {
-    'zh-CN': `一句话：答案是 J A a (λw q. Id (Id A w w) (trans (sym q) q) refl) refl x u；起点在 a，那里整条环计算成 refl。
+    'zh-CN': `目标：已知 u : Id A a x，证明 Id (Id A x x) (trans (sym u) u) refl。
 
 1. 目标 Id (Id A x x) (trans (sym u) u) refl；这是两条路径之间的等式。
 2. 对 u : a = x 做 J，起点 a := a。
@@ -85,7 +85,7 @@ If you have already done the “BOSS: transitivity” level, this walks the same
 6. 完整项：J A a (λw q. Id (Id A w w) (trans (sym q) q) refl) refl x u。
 7. 为什么不能直接 refl：对抽象 u，trans (sym u) u 不会定义地化成 refl；只有消去到起点，计算才会发生。
 8. 这条引理是“一去一回”的减法律；“可缩类型的相等（Paths in a contractible type）”用它把中心路径在 x = x 处形成的环压成 refl。`,
-    en: `In one line: the answer is J A a (λw q. Id (Id A w w) (trans (sym q) q) refl) refl x u; the base point is a, where the whole loop computes to refl.
+    en: `Goal: given u : Id A a x, prove Id (Id A x x) (trans (sym u) u) refl.
 
 1. The goal is Id (Id A x x) (trans (sym u) u) refl, an equation between two paths.
 2. Eliminate u : a = x with J, base point a := a.
@@ -97,7 +97,7 @@ If you have already done the “BOSS: transitivity” level, this walks the same
 8. This lemma is the there-and-back cancellation law; “Paths in a contractible type” uses it to flatten the loop formed by the center path at x = x.`
   },
   contr_prop: {
-    'zh-CN': `一句话：答案是 λx y. J A a (λw q. Id A w y) (s y) x (s x)，其中 a := fst c、s := snd c；一个 J 就把中心的路径搬到 x。
+    'zh-CN': `目标：已知 c : isContr A，证明 A 是命题（isProp A）。
 
 1. 目标 isProp A = Π x y. Id A x y；c : isContr A = Σ a. Π x. a = x。
 2. 拆开 c：a := fst c 是中心，s := snd c 是收缩，s z : Id A a z。
@@ -109,7 +109,7 @@ If you have already done the “BOSS: transitivity” level, this walks the same
 8. 完整项：λx y. J A a (λw q. Id A w y) (s y) x (s x)。
 9. 为什么动机是 w = y：J 用终点 x 替换 w；写成常量 a = y 终点仍是 a = y，写成 a = w 终点给出 a = x，都到不了 x = y。
 10. 这正是本关的核心：整个证明只有一个 J。y 固定作右端，s y 提供起点证据，J 只负责把左端的 a 换成 x。`,
-    en: `In one line: the answer is λx y. J A a (λw q. Id A w y) (s y) x (s x), where a := fst c and s := snd c; a single J carries the center's path to x.
+    en: `Goal: given c : isContr A, prove that A is a proposition (isProp A).
 
 1. The goal is isProp A = Π x y. Id A x y; c : isContr A = Σ a. Π x. a = x.
 2. Unpack c: a := fst c is the center, s := snd c is the contraction, and s z : Id A a z.
@@ -123,7 +123,7 @@ If you have already done the “BOSS: transitivity” level, this walks the same
 10. That is the core of this lesson: the whole proof has a single J. y is fixed as the right endpoint, s y supplies the base evidence, and J only replaces the left side a by x.`
   },
   prop_contr: {
-    'zh-CN': `一句话：答案是 pair a (λx. H a x)；中心就是给定的 a，收缩是命题假设 H 给出的 a = x。
+    'zh-CN': `目标：已知命题 H : isProp A 和点 a : A，构造 isContr A。
 
 1. 目标 isContr A = Σ c : A. Π x : A. Id A c x。
 2. 中心取 c := a（上下文里的那个点）。
@@ -132,7 +132,7 @@ If you have already done the “BOSS: transitivity” level, this walks the same
 5. 完整项：pair a (λx. H a x)。
 6. 为什么不需要 J：H 已经直接给出任意两点相等；把 a 选作中心后，H a x 就是到每个 x 的路径。没有新的路径需要消去。
 7. 注意方向：这是“命题 + 一个点 → 可缩”，不是“命题 → 可缩”。空命题 0 是命题但没有中心，不可缩；所以不要把它说成无条件等价。`,
-    en: `In one line: the answer is pair a (λx. H a x); the center is the given a, and the contraction is the path a = x supplied by the proposition hypothesis H.
+    en: `Goal: given a proposition H : isProp A and a point a : A, construct isContr A.
 
 1. The goal is isContr A = Σ c : A. Π x : A. Id A c x.
 2. Take the center c := a, the point from the context.
@@ -143,7 +143,7 @@ If you have already done the “BOSS: transitivity” level, this walks the same
 7. Mind the direction: this is “proposition + a point → contractible”, not “proposition → contractible”. The empty proposition 0 is a proposition but has no center and is not contractible, so this is not an unconditional equivalence.`
   },
   contr_path: {
-    'zh-CN': `一句话：答案是 λx y. pair (trans (sym (s x)) (s y)) (λq. J A x (λz r. Id (Id A x z) (trans (sym (s x)) (s z)) r) (sym_trans (s x)) y q)；中心是绕道中心的路径，收缩把每条 q 搬到中心。
+    'zh-CN': `目标：已知可缩类型 c : isContr A，证明对任意 x、y : A，相等类型 Id A x y 也可缩。
 
 1. 目标 Π x y. isContr (Id A x y)；c = (a, s)，s z : a = z。
 2. 固定 x、y。中心路径取
@@ -157,7 +157,7 @@ If you have already done the “BOSS: transitivity” level, this walks the same
 8. 完整项：λx y. pair (center x y) (λq. J A x (λz r. Id (Id A x z) (center x z) r) (sym_trans (s x)) y q)。
 9. 为什么需要 sym_trans：中心在 x = x 处是一个往返环，对抽象的 s x 不会定义地化简成 refl；sym_trans 把它压平，J 才有起点证据。
 10. 没有用 K/UIP：只用了 c 的收缩和路径归纳；这正说明可缩类型的路径空间可缩。`,
-    en: `In one line: the answer is λx y. pair (trans (sym (s x)) (s y)) (λq. J A x (λz r. Id (Id A x z) (trans (sym (s x)) (s z)) r) (sym_trans (s x)) y q); the center is the path through the center, and the contraction sends every q to it.
+    en: `Goal: given a contractible type c : isContr A, show that for any x, y : A the equality type Id A x y is contractible.
 
 1. The goal is Π x y. isContr (Id A x y); c = (a, s) with s z : a = z.
 2. Fix x and y. Take the center path
@@ -173,7 +173,7 @@ If you have already done the “BOSS: transitivity” level, this walks the same
 10. Neither K nor UIP is used: only the contraction from c and path induction, which shows that path spaces of a contractible type are contractible.`
   },
   prop_set: {
-    'zh-CN': `一句话：答案是 λx y. isProp_of_isContr (Id A x y) (isContr_path A (isContr_of_isProp A H x) x y)；三步卡片链把“x = y 是命题”证出来。
+    'zh-CN': `目标：已知 H : isProp A，证明 A 是集合（isSet A）。
 
 1. 目标 isSet A = Π x y. isProp (Id A x y)。
 2. 用 λx y 固定两点。
@@ -184,7 +184,7 @@ If you have already done the “BOSS: transitivity” level, this walks the same
 7. 为什么能说明“命题是集合”：命题里任意两点相等，所以 A 以 x 为中心可缩；可缩类型的路径空间可缩；可缩类型是命题。于是任意两点间的路径类型是命题，即任意两条路径相等。
 8. 方向不要反：命题 → 集合成立；集合 → 命题不成立（ℕ 是集合但有不同的点）。
 9. 这一关的证明项里没有显式的 J，但卡片内部有两个：isContr_path 一个、isProp_of_isContr 一个——这正是本关的核心。isContr_of_isProp 只是配对。`,
-    en: `In one line: the answer is λx y. isProp_of_isContr (Id A x y) (isContr_path A (isContr_of_isProp A H x) x y); the three-card chain proves that x = y is a proposition.
+    en: `Goal: given H : isProp A, show that A is a set (isSet A).
 
 1. The goal is isSet A = Π x y. isProp (Id A x y).
 2. Use λx y to fix the two points.
@@ -197,7 +197,7 @@ If you have already done the “BOSS: transitivity” level, this walks the same
 9. The proof term has no explicit J, but two Js are hidden in the cards: one in isContr_path and one in isProp_of_isContr—that is the core of this lesson. isContr_of_isProp is only a pair.`
   },
   prod_unit: {
-    'zh-CN': `一句话：答案是 pair fst (pair (λa. (a,★)) (pair h1 h2))，其中 h2 := λa. refl，h1 用 ind_sigma、unit_contr 和 cong 构造。
+    'zh-CN': `目标：构造等价 (A × 1) ≃ A。
 
 1. 目标 (A × 1) ≃ A。按准逆定义，要交 f、g、g∘f ~ id、f∘g ~ id 四部分。
 2. 正向 f := λp. fst p。
@@ -208,7 +208,7 @@ If you have already done the “BOSS: transitivity” level, this walks the same
 7. 完整项：pair (λp. fst p) (pair (λa. (a,★)) (pair h1 h2))，其中 h1、h2 如上。
 8. 为什么 h2 可以 refl：fst (a,★) 会计算成 a；为什么 h1 不能 refl：b 是抽象变量，★ 与 b 不定义相等，必须用 unit_contr。
 9. 这个等价不是纯定义相等；也说明等价证明的套路：先给两个方向，再分别检查复合。`,
-    en: `In one line: the answer is pair fst (pair (λa. (a,★)) (pair h1 h2)), where h2 := λa. refl and h1 is built with ind_sigma, unit_contr, and cong.
+    en: `Goal: construct an equivalence (A × 1) ≃ A.
 
 1. The goal is (A × 1) ≃ A. By the quasi-inverse definition, supply f, g, g∘f ~ id, and f∘g ~ id.
 2. Forward f := λp. fst p.
@@ -221,7 +221,7 @@ If you have already done the “BOSS: transitivity” level, this walks the same
 9. This equivalence is not purely definitional; it also shows the recipe: give the two directions, then check both composites.`
   },
   swap_equiv: {
-    'zh-CN': `一句话：答案是 pair swap (pair swap (pair (λp. refl) (λq. refl)))，其中 swap p := (snd p, fst p)；两次交换由配对 η 定义地回到原配对。
+    'zh-CN': `目标：构造等价 (A × B) ≃ (B × A)。
 
 1. 目标 (A × B) ≃ (B × A)。
 2. 正向 f := λp. (snd p, fst p)。
@@ -231,7 +231,7 @@ If you have already done the “BOSS: transitivity” level, this walks the same
 6. 完整项：pair swap (pair swap (pair (λp. refl) (λq. refl)))。
 7. 为什么两条都要写：虽然 f 与 g 是同一个表达式，但两条同伦的类型不同（一条在 A × B，一条在 B × A）；等价结构分别记录两个方向。
 8. 为什么都是 refl：交换两次再把投影重新配对，就是原来的配对；这是配对 η 的直接应用，不需要函数 η、funext 或归纳。`,
-    en: `In one line: the answer is pair swap (pair swap (pair (λp. refl) (λq. refl))), where swap p := (snd p, fst p); two swaps return to the original pair definitionally by pair η.
+    en: `Goal: construct an equivalence (A × B) ≃ (B × A).
 
 1. The goal is (A × B) ≃ (B × A).
 2. Forward f := λp. (snd p, fst p).
@@ -243,7 +243,7 @@ If you have already done the “BOSS: transitivity” level, this walks the same
 8. Why both are refl: swapping twice and reassembling the projections is the original pair, a direct use of pair η; no function η, funext, or induction is needed.`
   },
   curry_equiv: {
-    'zh-CN': `一句话：答案是 pair f (pair g (pair (λh. refl) (λk. refl)))，其中 f h := λa b. h (a,b)、g k := λp. k (fst p) (snd p)；两个复合都由配对 η 与函数 η 定义地回到原函数。
+    'zh-CN': `目标：构造等价 (A × B → C) ≃ (A → B → C)。
 
 1. 目标 (A × B → C) ≃ (A → B → C)。
 2. 正向 f := λh. λa. λb. h (a, b)。
@@ -253,7 +253,7 @@ If you have already done the “BOSS: transitivity” level, this walks the same
 6. 完整项：pair (λh. λa. λb. h (a,b)) (pair (λk. λp. k (fst p) (snd p)) (pair (λh. refl) (λk. refl)))。
 7. 为什么全填 refl：β 负责应用 λ，配对 η 负责 (fst p, snd p) ≡ p，函数 η 负责 λx. f x ≡ f；这些全是定义相等。
 8. 没有用 funext：本关不是“逐点相等推出函数相等”，而是两个复合直接计算成恒等函数；引擎提供函数 η，所以同伦是 refl。`,
-    en: `In one line: the answer is pair f (pair g (pair (λh. refl) (λk. refl))), where f h := λa b. h (a,b) and g k := λp. k (fst p) (snd p); both composites return to the original function by pair η and function η.
+    en: `Goal: construct an equivalence (A × B → C) ≃ (A → B → C).
 
 1. The goal is (A × B → C) ≃ (A → B → C).
 2. Forward f := λh. λa. λb. h (a, b).
@@ -265,9 +265,9 @@ If you have already done the “BOSS: transitivity” level, this walks the same
 8. No funext is used: this is not “pointwise equality implies function equality”; the two composites compute directly to the identity function, and the engine provides function η, so the homotopies are refl.`
   },
   nat_code_prop: {
-    'zh-CN': `一句话：答案是 λm0 k0. natrec m0 (λm1. Π k1. isProp (code m1 k1)) (内层对 k 的 natrec) (λm1 ih1. λk1. 内层 natrec) k0；四种情形分别用 isProp_unit、isProp_empty 和 ih1。
+    'zh-CN': `目标：证明对任意自然数 m、k，相等测试选出的类型至多有一个元素（它是命题）。
 
-1. 目标 Π m k. isProp (code m k)。
+1. 要证的是 Π m k. isProp (code m k)。
 2. 外层对 m0 做 natrec，动机 C := λm1. Π k1. isProp (code m1 k1)。动机是 Π 类型，内层归纳才能对任意 k 工作。
 3. 起点 m = 0：对 k 做内层 natrec：
    · k = 0：code 0 0 计算为 1，用 isProp_unit；
@@ -279,9 +279,9 @@ If you have already done the “BOSS: transitivity” level, this walks the same
 6. 为什么 code 不用递归定义：natrec 的动机只能落在 U 0，不能返回 Type；code 用 eqb 的 Bool 结果做 if，小消去留在 eqb 卡片内部。
 7. 为什么没有遗漏：在每个归纳分支里，code 只会归约到 1、0 或 code m1 j；前两种由 isProp_unit/isProp_empty 解决，第三种由归纳假设解决。
 8. 这里没有 K、没有证明无关性、没有 Prop 宇宙；isProp_unit 由 unit_contr 拼出，isProp_empty 由 absurd 消去。`,
-    en: `In one line: the answer is λm0 k0. natrec m0 (λm1. Π k1. isProp (code m1 k1)) (the inner natrec on k) (λm1 ih1. λk1. the inner natrec) k0; the four cases use isProp_unit, isProp_empty, and ih1.
+    en: `Goal: prove that for any natural numbers m and k, the type selected by the equality test has at most one element (it is a proposition).
 
-1. The goal is Π m k. isProp (code m k).
+1. The statement to prove is Π m k. isProp (code m k).
 2. Outer natrec on m0 with motive C := λm1. Π k1. isProp (code m1 k1). The motive is a Π type so the inner induction still works for arbitrary k.
 3. Base m = 0: inner natrec on k:
    · k = 0: code 0 0 computes to 1, use isProp_unit;
@@ -295,9 +295,9 @@ If you have already done the “BOSS: transitivity” level, this walks the same
 8. There is no K, no proof irrelevance, and no Prop universe here; isProp_unit is assembled from unit_contr, and isProp_empty eliminates with absurd.`
   },
   nat_set: {
-    'zh-CN': `一句话：答案是 λx y p q. trans (sym (decode_encode p)) (trans (cong (λc. decode x y c) (code_prop x y (encode p) (encode q))) (decode_encode q))；三步链把 p 和 q 都接到 decode (encode ·) 上。
+    'zh-CN': `目标：证明自然数类型 ℕ 是集合：任意两个自然数之间，任意两条相等证明都相等。
 
-1. 目标 isSet ℕ = Π x y. isProp (Id ℕ x y)，即对 p、q : Id ℕ x y 证 p = q。
+1. 要证的是 isSet ℕ = Π x y. isProp (Id ℕ x y)，即对 p、q : Id ℕ x y 证 p = q。
 2. 先看 p = decode (encode p)：decode_encode p : decode (encode p) = p，取 sym 得到 p = decode (encode p)。decode_encode 的证明是对 p 做 J（动机 λz r. Id (Id ℕ x z) (decode x z (encode x z r)) r），起点证据在对角线上对 m 做 natrec（动机 λm1. Id (Id ℕ m1 m1) (decode m1 m1 (code_refl m1)) refl）：0 处是 refl，后继用 cong suc。
 3. 再看两个编码：encode p、encode q : code x y。code_prop x y 给出它们相等；用 cong (λc. decode x y c) 把编码的相等送成路径的相等：
    decode (encode p) = decode (encode q)。
@@ -311,9 +311,9 @@ If you have already done the “BOSS: transitivity” level, this walks the same
 7. 为什么这能证明集合性：code_prop 说编码类型至多一个元素，所以 p、q 的编码相同；decode 是函数，保持相等；decode_encode 又把 decode(encode p) 认回 p、decode(encode q) 认回 q。于是任意两条路径相等。
 8. 这不是 Hedberg：没有用可判定相等去造常值端映射，也没有截断、K、证明无关性或 funext；用的是 code 家族和 encode/decode 的截面—收缩对。
 9. 所用消去子只有 J、natrec 和 absurd，全部在检查器能力范围内。这正是本关的核心：展开后正好是三个 J：encode 一个，decode_encode 外层一个、对角线后继步一个。ℕ 的集合性是被证明的，不是被假设的。`,
-    en: `In one line: the answer is λx y p q. trans (sym (decode_encode p)) (trans (cong (λc. decode x y c) (code_prop x y (encode p) (encode q))) (decode_encode q)); the three-step chain links both p and q to decode (encode ·).
+    en: `Goal: prove that the type of natural numbers ℕ is a set: between any two numbers, any two equality proofs are equal.
 
-1. The goal is isSet ℕ = Π x y. isProp (Id ℕ x y), i.e. prove p = q for p, q : Id ℕ x y.
+1. The statement to prove is isSet ℕ = Π x y. isProp (Id ℕ x y), i.e. prove p = q for p, q : Id ℕ x y.
 2. First, p = decode (encode p): decode_encode p : decode (encode p) = p, so sym gives p = decode (encode p). The proof of decode_encode is J on p with motive λz r. Id (Id ℕ x z) (decode x z (encode x z r)) r, whose base evidence is a natrec on the diagonal with motive λm1. Id (Id ℕ m1 m1) (decode m1 m1 (code_refl m1)) refl: refl at 0, and cong suc at the successor step.
 3. Next, the two codes: encode p, encode q : code x y. code_prop x y says they are equal; cong (λc. decode x y c) turns equality of codes into equality of paths:
    decode (encode p) = decode (encode q).

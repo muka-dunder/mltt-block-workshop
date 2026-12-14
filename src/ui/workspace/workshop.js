@@ -9,13 +9,13 @@ const workshopMessages = {
     common: '积木：本关常用', all: '积木：全部', libraryLabel: '积木范围',
     known: '已知符号', local: '局部变量', select: '选择一个积木，查看它的类型。', pending: '尚未完成', answerTitle: '题目', locateAnswer: '定位题目',
     dependent: '类型正确；使用额外假设：', selected: '当前目标：', cannotInfer: '这个构造需要目标类型；把它放进答案或类型标注积木后检查。',
-    notesTitle: '画布注释', addNote: '+ 注释', notesHelp: '注释可以拖动、折叠和附着到积木。你的笔记会自动保存，重置答案也会保留。', },
+    notesTitle: '画布注释', addNote: '+ 注释', notesHelp: '注释会自动保存；重置答案不会删除注释。', },
   en: {
     workshopTitle: 'Construction workshop', selectionTitle: 'Type feedback',
     common: 'Blocks: suggested', all: 'Blocks: all', libraryLabel: 'Block library',
     known: 'Given symbols', local: 'Local variables', select: 'Select a block to inspect its type.', pending: 'Incomplete', answerTitle: 'Problems', locateAnswer: 'Locate problem',
     dependent: 'Type correct; uses extra assumptions: ', selected: 'Current goal: ', cannotInfer: 'This construction needs an expected type. Put it in the answer or a type annotation and check it.',
-    notesTitle: 'Canvas notes', addNote: '+ Note', notesHelp: 'Move, collapse, or attach notes to blocks. Your notes are saved automatically and survive answer resets.', }
+    notesTitle: 'Canvas notes', addNote: '+ Note', notesHelp: 'Notes are saved automatically and survive answer resets.', }
 };
 export const wt = (key) => workshopMessages[window.I18N.locale][key];
 
